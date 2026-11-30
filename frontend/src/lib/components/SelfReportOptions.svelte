@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Pairing } from '#lib/model/Pairing.ts';
 	import type { Stage } from '#lib/model/Stage.ts';
-	import { type ScoreReport, scorePresets } from '#lib/model/ScoreReport.ts';
+	import { page } from '$app/state';
+	import { type ScoreReport, selfReportPresets } from '#lib/model/ScoreReport.ts';
 	import ModalDialog from './ModalDialog.svelte';
 
 	let {
@@ -15,12 +16,8 @@
 	} = $props();
 
 	let customReporting = $state(false);
-	let left_player = $derived(
-		pairing.player2.side === 'corp' && stage.is_single_sided ? pairing.player2 : pairing.player1
-	);
-	let right_player = $derived(
-		pairing.player2.side === 'corp' && stage.is_single_sided ? pairing.player1 : pairing.player2
-	);
+	let iAmPlayer1 = $derived(pairing.player1.user_id === page.data.user?.id);
+	let opponent = $derived(iAmPlayer1 ? pairing.player2 : pairing.player1);
 	// svelte-ignore state_referenced_locally
 	let customReport: ScoreReport = $state({
 		score1: pairing.score1,
@@ -32,6 +29,8 @@
 		score2_corp: 0
 	});
 
+	let presets = $derived(selfReportPresets(stage, pairing, page.data.user?.id));
+
 	function onCustomReportClicked() {
 		customReporting = !customReporting;
 	}
@@ -39,69 +38,37 @@
 
 <button
 	type="button"
-	class="btn btn-primary"
+	class="btn btn-primary text-nowrap"
 	data-toggle="modal"
 	data-target="#reportModal-{pairing.id}"
 >
 	Report Score
 </button>
 
-<ModalDialog id="reportModal-{pairing.id}" headerText="Report Score">
-	<p>Please click the button for the result to report this pairing:</p>
-	<p>
-		{left_player.name_with_pronouns} vs. {right_player.name_with_pronouns}
-	</p>
-	<div style="gap: 20px;" class="d-flex flex-row w-100 justify-content-center">
+<ModalDialog id="reportModal-{pairing.id}" headerText="Report Score" dialogClass="modal-lg">
+	<div style="gap: 20px;" class="d-flex flex-row flex-wrap w-100 justify-content-center">
 		{#if !customReporting}
-			{#each scorePresets(stage, pairing) as report (report.label)}
-				<button
-					type="button"
-					class="btn btn-primary"
-					data-dismiss="modal"
-					onclick={() => {
-						reportScoreCallback?.(pairing.id, report, true);
-					}}
-				>
-					{report.extra_self_report_label ?? report.label}
-				</button>
+			{#each presets as report (report.label)}
+				{@render presetButton(report)}
 			{/each}
+			{@render customToggle()}
 		{:else}
-			{#if left_player === pairing.player1}
-				<input
-					type="text"
-					id="name"
-					style="width: 2.5em;"
-					class="form-control"
-					bind:value={customReport.score1}
-				/>
-				<p>-</p>
-				<input
-					type="text"
-					id="name"
-					style="width: 2.5em;"
-					class="form-control"
-					bind:value={customReport.score2}
-				/>
-			{:else}
-				<input
-					type="text"
-					id="name"
-					style="width: 2.5em;"
-					class="form-control"
-					bind:value={customReport.score2}
-				/>
-				<p>-</p>
-				<input
-					type="text"
-					id="name"
-					style="width: 2.5em;"
-					class="form-control"
-					bind:value={customReport.score1}
-				/>
-			{/if}
+			<div class="d-flex flex-row align-items-center" style="gap: 8px;">
+				<label for="myScore-{pairing.id}" class="mb-0 text-nowrap">My Points:</label>
+				{@render scoreInput(`myScore-${pairing.id}`, iAmPlayer1 ? 'score1' : 'score2')}
+			</div>
+			<div class="d-flex flex-row align-items-center" style="gap: 8px;">
+				<label for="opponentScore-{pairing.id}" class="mb-0 text-nowrap"
+					>{opponent.name}'s Points:</label
+				>
+				{@render scoreInput(
+					`opponentScore-${pairing.id}`,
+					iAmPlayer1 ? 'score2' : 'score1'
+				)}
+			</div>
 			<button
 				type="button"
-				class="btn btn-primary"
+				class="btn btn-primary text-nowrap"
 				data-dismiss="modal"
 				id="option-custom"
 				onclick={() => {
@@ -110,14 +77,56 @@
 			>
 				Submit
 			</button>
+			{@render customToggle()}
 		{/if}
-		<button
-			type="button"
-			class="btn btn-primary"
-			id="option-custom"
-			onclick={onCustomReportClicked}
-		>
-			{customReporting ? 'Presets' : 'Custom'}
-		</button>
 	</div>
 </ModalDialog>
+
+{#snippet presetButton(report: ScoreReport)}
+	<button
+		type="button"
+		class="btn btn-primary text-nowrap"
+		data-dismiss="modal"
+		onclick={() => {
+			reportScoreCallback?.(pairing.id, report, true);
+		}}
+	>
+		{report.extra_self_report_label ?? report.label}
+	</button>
+{/snippet}
+
+{#snippet customToggle()}
+	<button
+		type="button"
+		class="btn btn-primary text-nowrap"
+		id="option-custom"
+		onclick={onCustomReportClicked}
+	>
+		{customReporting ? 'Back to Presets' : 'Custom'}
+	</button>
+{/snippet}
+
+{#snippet scoreInput(id: string, field: 'score1' | 'score2')}
+	<input
+		type="number"
+		min="0"
+		{id}
+		style="width: 4em;"
+		class="form-control score-input"
+		bind:value={customReport[field]}
+	/>
+{/snippet}
+
+<style>
+	/* Hide the number spinner arrows on the custom score inputs. */
+	.score-input {
+		appearance: textfield;
+		-moz-appearance: textfield;
+	}
+
+	.score-input::-webkit-outer-spin-button,
+	.score-input::-webkit-inner-spin-button {
+		-webkit-appearance: none;
+		margin: 0;
+	}
+</style>

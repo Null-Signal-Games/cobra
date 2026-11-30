@@ -30,6 +30,9 @@ import {
 } from './RoundsTestData.ts';
 import type { TournamentPolicies } from '#lib/model/Tournament.ts';
 
+// Signed in as player 1 of MockPairing1; self-reports are only shown to players in the pairing.
+vi.mock('$app/state', () => ({ page: { data: { user: { id: 1 } } } }));
+
 vi.mock('$app/env/public', () => {
 	return {
 		CLIENT_COBRA_API_ENDPOINT: 'http://localhost:3000'
@@ -176,10 +179,10 @@ describe('Rounds', () => {
 			});
 
 			describe.each([
-				[MockSelfReportPlayer1Sweep, '6-0'],
-				[MockSelfReportCorpSplit, '3-3 (C)'],
-				[MockSelfReportRunnerSplit, '3-3 (R)'],
-				[MockSelfReportPlayer2Sweep, '0-6']
+				[MockSelfReportPlayer1Sweep, 'I Swept'],
+				[MockSelfReportCorpSplit, 'Corp Split'],
+				[MockSelfReportRunnerSplit, 'Runner Split'],
+				[MockSelfReportPlayer2Sweep, 'They Swept']
 			])('using preset score', (scoreReport: ScoreReport, buttonText: string) => {
 				it(scoreReport.label ?? '', async () => {
 					const { rerender } = renderRounds();
