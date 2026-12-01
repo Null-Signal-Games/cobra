@@ -6,7 +6,7 @@
 	import PlayerDisplay from '#lib/components/PlayerDisplay.svelte';
 	import SelfReportOptions from '#lib/components/SelfReportOptions.svelte';
 	import { betaApi } from '#lib/api/beta.ts';
-	import type { ScoreReport } from '#lib/model/ScoreReport.ts';
+	import { selfReportDisplay, type ScoreReport } from '#lib/model/ScoreReport.ts';
 	import Identity from '#lib/components/identity/Identity.svelte';
 	import {
 		CreateMyTournamentSummary,
@@ -290,7 +290,12 @@
 														/>
 													{/if}
 													{#if myPairing.self_reports && myPairing.self_reports.length !== 0}
-														Report: {myPairing.self_reports[0].label}
+														Report: {selfReportDisplay(
+															myPairing.stage,
+															myPairing,
+															myPairing.self_reports[0],
+															userId
+														)}
 													{/if}
 												{/if}
 											</td>

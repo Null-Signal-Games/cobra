@@ -5,7 +5,8 @@
 	import type { Round } from '#lib/model/Round.ts';
 	import { type Pairing } from '#lib/model/Pairing.ts';
 	import type { Tournament } from '#lib/model/Tournament.ts';
-	import { readableReportScore, type ScoreReport } from '#lib/model/ScoreReport.ts';
+	import { selfReportDisplay, type ScoreReport } from '#lib/model/ScoreReport.ts';
+	import { page } from '$app/state';
 	import PlayerDisplay from '#lib/components/PlayerDisplay.svelte';
 	import { resolve } from '$app/paths';
 	import ScoreDisplay from '#lib/components/ScoreDisplay.svelte';
@@ -29,6 +30,12 @@
 	);
 	let rightPlayer = $derived(
 		stage.is_single_sided && pairing.player2.side == 'corp' ? pairing.player1 : pairing.player2
+	);
+	// Self-reports are only shown to the players in the pairing.
+	let isMyPairing = $derived(
+		page.data.user != null &&
+			(pairing.player1.user_id === page.data.user.id ||
+				pairing.player2.user_id === page.data.user.id)
 	);
 </script>
 
@@ -82,12 +89,8 @@
 		<!-- Self-reporting -->
 		{#if pairing.policy.self_report}
 			<SelfReportOptions {stage} {pairing} {reportScoreCallback} />
-		{:else if pairing.self_reports && pairing.self_reports.length !== 0}
-			Report: {readableReportScore(
-				pairing.self_reports[0],
-				pairing.player1.side,
-				stage.is_single_sided
-			)}
+		{:else if isMyPairing && pairing.self_reports?.length}
+			Report: {selfReportDisplay(stage, pairing, pairing.self_reports[0], page.data.user?.id)}
 		{:else}
 			<ScoreDisplay {pairing} />
 		{/if}
