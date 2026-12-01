@@ -4,13 +4,7 @@ module Beta
   class PlayersController < ApplicationController # rubocop:disable Metrics/ClassLength,Style/Documentation
     before_action :set_tournament
     before_action :set_player,
-                  only: %i[show update destroy lock_registration unlock_registration drop reinstate nrdb_decks]
-
-    def show
-      authorize @player, :update?
-
-      render json: @player
-    end
+                  only: %i[update destroy lock_registration unlock_registration drop reinstate nrdb_decks]
 
     def players_data
       authorize @tournament, :update?
