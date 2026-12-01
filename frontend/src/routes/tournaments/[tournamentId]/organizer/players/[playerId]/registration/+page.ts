@@ -1,11 +1,12 @@
 import { Deck } from '#lib/model/Deck.ts';
 import { sortCards } from '#lib/utils/decks.svelte.ts';
 import { betaApi } from '#lib/api/beta.ts';
+import { v1Api } from '#lib/api/v1.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ params, fetch }) => {
 	// Load player
-	const player = await betaApi.loadPlayer(
+	const player = await v1Api.loadPlayer(
 		parseInt(params.tournamentId),
 		parseInt(params.playerId),
 		fetch
