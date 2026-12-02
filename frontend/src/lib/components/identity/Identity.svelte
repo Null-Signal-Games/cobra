@@ -21,12 +21,12 @@
 </script>
 
 {#if identity && (identity.name || name_if_missing)}
-	<div class={gray_out ? '' : identity.faction}>
+	<div class="d-flex align-items-center {gray_out ? '' : identity.faction}">
 		{#if include_icon}
 			{#if identity.faction}
-				<i class="fa icon icon-{identity.faction}"></i>
+				<i class="fa icon icon-{identity.faction} mr-1"></i>
 			{:else if icon_if_missing}
-				<i class="fa icon icon-{icon_if_missing}"></i>
+				<i class="fa icon icon-{icon_if_missing} mr-1"></i>
 			{/if}
 		{/if}
 
