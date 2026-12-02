@@ -350,11 +350,12 @@
 							<img
 								src={getCardTypeImage(card.card_type_id)}
 								alt={card.card_type_id}
+								class="mr-1"
 							/>
 							<i
 								class="fa icon icon-{adjustFactionId(
 									card.faction_id
-								)} {adjustFactionId(card.faction_id)}"
+								)} {adjustFactionId(card.faction_id)} mr-1"
 							></i>
 							{card.title}
 						</EditableCard>
