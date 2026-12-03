@@ -105,12 +105,13 @@
 
 	async function copyToClipboard() {
 		await navigator.clipboard.writeText(
-			deck.cards.reduce(
-				(text: string, card: Card) => `${text}${card.quantity} ${card.title}\n`,
-				''
-			)
+			`${deck.details.identity_title}\n` +
+				deck.cards.reduce(
+					(text: string, card: Card) => `${text}${card.quantity} ${card.title}\n`,
+					''
+				)
 		);
-		alert('Copied to clipboard');
+		alert('Deck copied to clipboard');
 	}
 
 	function downloadCsv() {
@@ -223,41 +224,29 @@
 					{#if deck.details.name}
 						{deck.details.name}
 						<div class="float-right dontprint">
-							<span class="dropdown">
-								<button
-									type="button"
-									title="Export deck"
-									class="btn btn-link p-0"
-									data-toggle="dropdown"
-									aria-haspopup="true"
-									aria-expanded="false"
-								>
-									<FontAwesomeIcon icon="download" />
-								</button>
-								<div class="dropdown-menu">
-									<button
-										type="button"
-										class="dropdown-item"
-										onclick={copyToClipboard}
-									>
-										Copy to clipboard in NetrunnerDB format
-									</button>
-									<button
-										type="button"
-										class="dropdown-item"
-										onclick={downloadCsv}
-									>
-										Download as a CSV spreadsheet
-									</button>
-								</div>
-							</span>
+							<button
+								type="button"
+								title="Copy to clipboard in NetrunnerDB format"
+								class="btn btn-link text-info p-0"
+								onclick={copyToClipboard}
+							>
+								<FontAwesomeIcon icon="copy" />
+							</button>
+							<button
+								type="button"
+								title="Download as CSV spreadsheet"
+								class="btn btn-link text-info p-0 pl-2"
+								onclick={downloadCsv}
+							>
+								<FontAwesomeIcon icon="download" />
+							</button>
 							{#if deck.details.mine}
 								<a
 									href="https://netrunnerdb.com/en/deck/edit/{deck.details
 										.nrdb_uuid}"
 									target="_blank"
 									title="Edit Deck"
-									class="ml-2"
+									class="pl-2"
 								>
 									<FontAwesomeIcon icon="external-link" />
 								</a>
@@ -361,11 +350,12 @@
 							<img
 								src={getCardTypeImage(card.card_type_id)}
 								alt={card.card_type_id}
+								class="mr-1"
 							/>
 							<i
 								class="fa icon icon-{adjustFactionId(
 									card.faction_id
-								)} {adjustFactionId(card.faction_id)}"
+								)} {adjustFactionId(card.faction_id)} mr-1"
 							></i>
 							{card.title}
 						</EditableCard>

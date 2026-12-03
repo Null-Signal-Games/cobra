@@ -38,7 +38,7 @@
 	}
 </script>
 
-<div class="d-flex">
+<div class="d-flex align-items-center">
 	{#if editing}
 		<Svelecte
 			controlClass="form-control"
@@ -58,7 +58,7 @@
 			<FontAwesomeIcon icon="close" />
 		</button>
 	{:else}
-		<div class="w-100">
+		<div class="w-100 d-flex align-items-center">
 			{@render children()}
 		</div>
 		{#if allowEdit}
