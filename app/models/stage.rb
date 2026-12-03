@@ -2,7 +2,7 @@
 
 class Stage < ApplicationRecord # rubocop:disable Style/Documentation
   belongs_to :tournament, touch: true
-  has_many :rounds, dependent: :destroy
+  has_many :rounds, -> { order(:number) }, dependent: :destroy # rubocop:disable Rails/InverseOf
   has_many :registrations, dependent: :destroy
   has_many :players, through: :registrations
   has_many :users, through: :players
