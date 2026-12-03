@@ -14,7 +14,6 @@ export interface Pairing {
 	score2: number;
 	score2_corp: number;
 	score2_runner: number;
-	score_label: string;
 	intentional_draw: boolean;
 	two_for_one: boolean;
 	self_reports: ScoreReport[] | null;

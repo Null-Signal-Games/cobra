@@ -110,7 +110,6 @@ describe('transformations', () => {
 										score1_runner: 0,
 										score2_corp: 0,
 										score2_runner: 0,
-										score_label: 'Bye',
 										player1: evie,
 										player2: bye
 									}
