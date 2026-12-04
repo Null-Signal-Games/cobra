@@ -29,32 +29,41 @@
 		height: number;
 	} = $props();
 
-	function parseWinnerSide(scoreLabel: string | null | undefined): 'corp' | 'runner' | null {
-		if (!scoreLabel) return null;
-		const res = /\((C|R)\)/.exec(scoreLabel);
-		if (!res) return null;
-		return res[1] === 'C' ? 'corp' : 'runner';
-	}
+	let winningSide = $derived.by(() => {
+		const corp_score = (match.score1_corp || 0) + (match.score2_corp || 0);
+		const runner_score = (match.score1_runner || 0) + (match.score2_runner || 0);
+		if (corp_score - runner_score === 0) {
+			return null;
+		} else if (corp_score - runner_score < 0) {
+			return 'R';
+		}
+		return 'C';
+	});
+	let winningSideLong = $derived(winningSide === 'C' ? 'corp' : 'runner');
+	let scoreLabel = $derived.by(() => {
+		if (!match.score1 && !match.score2) {
+			return '-';
+		}
+
+		if (!winningSide) {
+			return `${match.score1} - ${match.score2}`;
+		}
+
+		return match && match.player1?.side !== 'corp'
+			? `${match.score2} - ${match.score1} (${winningSide})`
+			: `${match.score1} - ${match.score2} (${winningSide})`;
+	});
 
 	function hasWinner(match: BracketPairing): boolean {
-		return !!(
-			match.score_label &&
-			(match.score_label.includes('R') || match.score_label.includes('C'))
-		);
+		return match.score1 !== 0 || match.score2 !== 0;
 	}
 
 	function isWinner(player: Player | undefined | null): boolean {
-		if (!player) return false;
-		if (!hasWinner(match)) return false;
-		const winnerSide = parseWinnerSide(match.score_label);
-		return winnerSide === player.side;
+		return !!player && hasWinner(match) && winningSideLong === player.side;
 	}
 
 	function isLoser(player: Player | undefined | null): boolean {
-		if (!player) return false;
-		if (!hasWinner(match)) return false;
-		const winnerSide = parseWinnerSide(match.score_label);
-		return winnerSide !== player.side;
+		return !!player && hasWinner(match) && winningSideLong !== player.side;
 	}
 
 	function getIdentity(player: Player): Identity | undefined | null {
@@ -70,10 +79,10 @@
 	let bottomPlayer = $derived(match.player1?.side === 'corp' ? match.player2 : match.player1);
 
 	function getPlayerBySide(match: BracketPairing, isWinner: boolean): Player | null {
-		if (!hasWinner(match)) return null;
-		if (!match.player1 || !match.player2) return null;
-		const winnerSide = parseWinnerSide(match.score_label);
-		const player1IsWinner = match.player1.side === winnerSide;
+		if (!match.player1 || !match.player2 || !hasWinner(match)) {
+			return null;
+		}
+		const player1IsWinner = match.player1.side === winningSideLong;
 		return player1IsWinner === isWinner ? match.player1 : match.player2;
 	}
 
@@ -125,13 +134,11 @@
 		<div xmlns="http://www.w3.org/1999/xhtml" class="small content">
 			<div class="player-line d-flex" class:mb-1={$showIdentities}>
 				<div
-					class="flex-fill pr-2 {match.score_label
-						? !hasWinner(match)
-							? ''
-							: isWinner(topPlayer)
-								? 'winner'
-								: 'loser'
-						: ''}"
+					class="flex-fill pr-2 {!hasWinner(match)
+						? ''
+						: isWinner(topPlayer)
+							? 'winner'
+							: 'loser'}"
 				>
 					{#if topPlayer}
 						{@const identity = getIdentity(topPlayer)}
@@ -174,13 +181,11 @@
 			</div>
 			<div class="player-line d-flex">
 				<div
-					class="flex-fill pr-2 {match.score_label
-						? !hasWinner(match)
-							? ''
-							: isWinner(bottomPlayer)
-								? 'winner'
-								: 'loser'
-						: ''}"
+					class="flex-fill pr-2 {!hasWinner(match)
+						? ''
+						: isWinner(bottomPlayer)
+							? 'winner'
+							: 'loser'}"
 				>
 					{#if bottomPlayer}
 						{@const identity = getIdentity(bottomPlayer)}
