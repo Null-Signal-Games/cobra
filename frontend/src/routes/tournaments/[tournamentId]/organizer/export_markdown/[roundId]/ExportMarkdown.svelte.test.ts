@@ -12,7 +12,7 @@ import { TournamentPolicies } from '#lib/model/Tournament.ts';
 function createPlayer(name: string, sideLabel?: string): Player {
 	const p = new Player();
 	p.name = name;
-	p.name_with_pronouns = `${name} (they/them)`;
+	p.pronouns = 'they/them';
 	p.side_label = sideLabel ?? null;
 	return p;
 }

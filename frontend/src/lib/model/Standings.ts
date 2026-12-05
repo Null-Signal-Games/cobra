@@ -22,8 +22,9 @@ export interface CutStage extends Stage {
 
 export interface StandingsPlayer {
 	id: number;
+	name: string;
+	pronouns?: string;
 	active: boolean;
-	name_with_pronouns: string;
 	corp_id: Identity | null;
 	runner_id: Identity | null;
 }
@@ -51,4 +52,8 @@ export interface CutStanding {
 
 export interface StandingPolicies {
 	view_decks: boolean;
+}
+
+export function name_with_pronouns(player: StandingsPlayer) {
+	return player.pronouns ? `${player.name} (${player.pronouns})` : player.name;
 }

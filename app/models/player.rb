@@ -103,11 +103,13 @@ class Player < ApplicationRecord # rubocop:disable Style/Documentation
   end
 
   def name_with_pronouns
-    if pronouns?
-      "#{name} (#{pronouns})"
-    else
-      name
-    end
+    # if pronouns?
+    #   "#{name} (#{pronouns})"
+    # else
+    #   name
+    # end
+
+    'Player'
   end
 
   private

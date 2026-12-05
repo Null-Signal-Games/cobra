@@ -18,8 +18,9 @@ describe('Standings Page Container', () => {
 				position: 1,
 				player: {
 					id: 101,
+					name: 'plural',
+					pronouns: 'he/him',
 					active: true,
-					name_with_pronouns: 'plural (he/him)',
 					corp_id: { name: 'Near-Earth Hub', faction: 'nbn' },
 					runner_id: { name: 'Arissana', faction: 'shaper' }
 				},
@@ -46,8 +47,9 @@ describe('Standings Page Container', () => {
 				seed: 1,
 				player: {
 					id: 201,
+					name: 'Lia',
+					pronouns: 'she/her',
 					active: true,
-					name_with_pronouns: 'Lia (she/her)',
 					corp_id: { name: 'Ob Superheavy Logistics', faction: 'weyland' },
 					runner_id: { name: 'Lat', faction: 'shaper' }
 				},

@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import MatchSlips from './+page.svelte';
-import { Player } from '#lib/model/Player.ts';
+import { name_with_pronouns, Player } from '#lib/model/Player.ts';
 import type { Pairing } from '#lib/model/Pairing.ts';
 import type { Round } from '#lib/model/Round.ts';
 import { TournamentPolicies } from '#lib/model/Tournament.ts';
@@ -16,9 +16,11 @@ describe('MatchSlips', () => {
 	beforeAll(() => {
 		mockPairings = Array.from({ length: 8 }, (_, i) => {
 			const player1 = new Player();
-			player1.name_with_pronouns = `Player ${i * 2 + 1}`;
+			player1.id = i * 2 + 1;
+			player1.name = `Player ${i * 2 + 1}`;
 			const player2 = new Player();
-			player2.name_with_pronouns = `Player ${i * 2 + 2}`;
+			player2.id = i * 2 + 2;
+			player2.name = `Player ${i * 2 + 2}`;
 
 			return {
 				id: i + 1,
@@ -91,8 +93,12 @@ describe('MatchSlips', () => {
 		expect(matchSlips.length).toBe(8);
 		for (let i = 0; i < 8; i++) {
 			expect(matchSlips[i]).toHaveTextContent(`Round ____ - Table ____`);
-			expect(matchSlips[i]).not.toHaveTextContent(mockPairings[i].player1.name_with_pronouns);
-			expect(matchSlips[i]).not.toHaveTextContent(mockPairings[i].player2.name_with_pronouns);
+			expect(matchSlips[i]).not.toHaveTextContent(
+				name_with_pronouns(mockPairings[i].player1)
+			);
+			expect(matchSlips[i]).not.toHaveTextContent(
+				name_with_pronouns(mockPairings[i].player2)
+			);
 		}
 	});
 
@@ -104,8 +110,8 @@ describe('MatchSlips', () => {
 		expect(matchSlips.length).toBe(8);
 		for (let i = 0; i < 8; i++) {
 			expect(matchSlips[i]).toHaveTextContent(`Round 1 - Table ${i + 1}`);
-			expect(matchSlips[i]).toHaveTextContent(mockPairings[i].player1.name_with_pronouns);
-			expect(matchSlips[i]).toHaveTextContent(mockPairings[i].player2.name_with_pronouns);
+			expect(matchSlips[i]).toHaveTextContent(name_with_pronouns(mockPairings[i].player1));
+			expect(matchSlips[i]).toHaveTextContent(name_with_pronouns(mockPairings[i].player2));
 		}
 	});
 
@@ -121,10 +127,10 @@ describe('MatchSlips', () => {
 			const tableIndex = collatedOrder[i];
 			expect(matchSlips[i]).toHaveTextContent(`Round 1 - Table ${tableIndex + 1}`);
 			expect(matchSlips[i]).toHaveTextContent(
-				mockPairings[tableIndex].player1.name_with_pronouns
+				name_with_pronouns(mockPairings[tableIndex].player1)
 			);
 			expect(matchSlips[i]).toHaveTextContent(
-				mockPairings[tableIndex].player2.name_with_pronouns
+				name_with_pronouns(mockPairings[tableIndex].player2)
 			);
 		}
 	});

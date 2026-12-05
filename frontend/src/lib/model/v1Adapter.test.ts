@@ -174,7 +174,6 @@ describe('v1Adapter', () => {
 			expect(player.id).toBe(42);
 			expect(player.name).toBe('Evie');
 			expect(player.pronouns).toBe('she/her');
-			expect(player.name_with_pronouns).toBe('Evie (she/her)');
 			expect(player.user_id).toBe(10);
 			expect(player.fixed_table_number).toBe(5);
 			expect(player.include_in_stream).toBe(true);
@@ -234,7 +233,6 @@ describe('v1Adapter', () => {
 			expect(player.corp_id.faction).toBe('haas-bioroid');
 			expect(player.runner_id.name).toBe('Zahya Sadeghi: Versatile Smuggler');
 			expect(player.runner_id.faction).toBe('criminal');
-			expect(player.name_with_pronouns).toBe('plural');
 		});
 	});
 });

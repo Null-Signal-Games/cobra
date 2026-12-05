@@ -18,7 +18,6 @@ const MockPlayerAlice: Player = {
 	id: 1,
 	name: 'Alice',
 	pronouns: 'she/her',
-	name_with_pronouns: 'Alice (she/her)',
 	side: null,
 	user_id: 1,
 	side_label: null,

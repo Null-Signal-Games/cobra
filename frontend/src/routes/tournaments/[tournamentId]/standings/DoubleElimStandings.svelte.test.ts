@@ -18,8 +18,9 @@ describe('DoubleElimStandings', () => {
 				seed: 3,
 				player: {
 					id: 201,
+					name: 'wiggles',
+					pronouns: 'he/him',
 					active: true,
-					name_with_pronouns: 'wiggles (he/him)',
 					corp_id: { name: 'Ob Superheavy Logistics', faction: 'weyland' },
 					runner_id: { name: 'Lat', faction: 'shaper' }
 				},

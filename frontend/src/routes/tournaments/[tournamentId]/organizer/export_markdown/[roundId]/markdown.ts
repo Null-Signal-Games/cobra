@@ -1,10 +1,10 @@
 import type { Pairing } from '#lib/model/Pairing.ts';
-import type { Player } from '#lib/model/Player.ts';
+import { name_with_pronouns, type Player } from '#lib/model/Player.ts';
 
 export const MAX_MARKDOWN_PAGE_LENGTH = 2000;
 
 export function pairingPlayerMarkdown(player: Player, isSingleSided: boolean): string {
-	let markdown = `**${player.name_with_pronouns || player.name}**`;
+	let markdown = `**${name_with_pronouns(player) || player.name}**`;
 	if (isSingleSided && player.side_label) {
 		markdown += ` - ${player.side_label}`;
 	}

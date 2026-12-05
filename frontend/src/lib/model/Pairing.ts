@@ -1,4 +1,4 @@
-import type { Player } from './Player.ts';
+import { name_with_pronouns, type Player } from './Player.ts';
 import type { ScoreReport } from './ScoreReport.ts';
 
 export interface Pairing {
@@ -52,7 +52,7 @@ export function formatPlayerDisplay(
 	if (!player) {
 		return '(Bye)';
 	}
-	const name = player.name_with_pronouns || player.name || '(Bye)';
+	const name = name_with_pronouns(player) || player.name || '(Bye)';
 	if (isSingleSided && player.side_label) {
 		const trimmed = player.side_label.trim();
 		return `${name} ${trimmed}`;
