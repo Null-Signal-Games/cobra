@@ -13,7 +13,6 @@ export class Player {
 	id: number | null = 0;
 	name = '';
 	pronouns = '';
-	// name_with_pronouns = ''; // TODO: Remove
 	user_id = 0;
 	corp_id = new Identity();
 	runner_id = new Identity();

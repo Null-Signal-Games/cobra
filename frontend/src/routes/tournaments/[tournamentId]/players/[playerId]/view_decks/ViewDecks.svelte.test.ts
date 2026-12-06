@@ -135,7 +135,7 @@ describe('View Player Decks', () => {
 		const props = {
 			params: {
 				tournamentId: '1',
-				playerId: MockPlayerAlice.id.toString()
+				playerId: MockPlayerAlice.id?.toString() ?? ''
 			},
 			data: MockPageData
 		};

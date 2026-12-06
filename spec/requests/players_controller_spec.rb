@@ -25,9 +25,9 @@ RSpec.describe PlayersController do
                 'any_decks_viewable' => false,
                 'rounds_complete' => 0,
                 'standings' => [
-                  standing_with_no_score(1, player_with_hidden_ids('Alice (she/her)')),
-                  standing_with_no_score(2, player_with_hidden_ids('Bob (he/him)')),
-                  standing_with_no_score(3, player_with_hidden_ids('Charlie (she/her)'))
+                  standing_with_no_score(1, player_with_no_ids('Alice', 'she/her')),
+                  standing_with_no_score(2, player_with_no_ids('Bob', 'he/him')),
+                  standing_with_no_score(3, player_with_no_ids('Charlie', 'she/her'))
                 ] }
             ]
           )
@@ -46,9 +46,9 @@ RSpec.describe PlayersController do
                 'any_decks_viewable' => false,
                 'rounds_complete' => 0,
                 'standings' => [
-                  standing_with_no_score(1, player_with_hidden_ids('Alice (she/her)')),
-                  standing_with_no_score(2, player_with_hidden_ids('Bob (he/him)')),
-                  standing_with_no_score(3, player_with_hidden_ids('Charlie (she/her)'))
+                  standing_with_no_score(1, player_with_no_ids('Alice', 'she/her')),
+                  standing_with_no_score(2, player_with_no_ids('Bob', 'he/him')),
+                  standing_with_no_score(3, player_with_no_ids('Charlie', 'she/her'))
                 ] }
             ]
           )
@@ -67,9 +67,9 @@ RSpec.describe PlayersController do
                 'any_decks_viewable' => false,
                 'rounds_complete' => 0,
                 'standings' => [
-                  standing_with_no_score(1, player_with_hidden_ids('Alice (she/her)')),
-                  standing_with_no_score(2, player_with_hidden_ids('Bob (he/him)')),
-                  standing_with_no_score(3, player_with_hidden_ids('Charlie (she/her)'))
+                  standing_with_no_score(1, player_with_no_ids('Alice', 'she/her')),
+                  standing_with_no_score(2, player_with_no_ids('Bob', 'he/him')),
+                  standing_with_no_score(3, player_with_no_ids('Charlie', 'she/her'))
                 ] }
             ]
           )
@@ -100,11 +100,11 @@ RSpec.describe PlayersController do
                 'rounds_complete' => 1,
                 'standings' => [
                   standing_with_custom_score(1, points: 6, sos: '0.0', extended_sos: '6.0',
-                                                player: player_with_no_ids('Charlie (she/her)')),
+                                                player: player_with_no_ids('Charlie', 'she/her')),
                   standing_with_custom_score(2, points: 6, bye_points: 6, sos: '0.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Alice (she/her)')),
+                                                player: player_with_no_ids('Alice', 'she/her')),
                   standing_with_custom_score(3, points: 0, sos: '6.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Bob (he/him)'))
+                                                player: player_with_no_ids('Bob', 'he/him'))
                 ] }
             ]
           )
@@ -145,11 +145,11 @@ RSpec.describe PlayersController do
                 'rounds_complete' => 1,
                 'standings' => [
                   standing_with_custom_score(1, points: 6, sos: '0.0', extended_sos: '6.0',
-                                                player: player_with_no_ids('Charlie (she/her)')),
+                                                player: player_with_no_ids('Charlie', 'she/her')),
                   standing_with_custom_score(2, points: 6, bye_points: 6, sos: '0.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Alice (she/her)')),
+                                                player: player_with_no_ids('Alice', 'she/her')),
                   standing_with_custom_score(3, points: 0, sos: '6.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Bob (he/him)'))
+                                                player: player_with_no_ids('Bob', 'he/him'))
                 ] }
             ]
           )
@@ -189,18 +189,18 @@ RSpec.describe PlayersController do
                   standing_at_cut_position(1, player: nil, seed: nil),
                   standing_at_cut_position(2, player: nil, seed: nil),
                   standing_at_cut_position(3, seed: 3,
-                                              player: player_with_no_ids('Bob (he/him)'))
+                                              player: player_with_no_ids('Bob', 'he/him'))
                 ] },
               { 'format' => 'swiss',
                 'any_decks_viewable' => false,
                 'rounds_complete' => 1,
                 'standings' => [
                   standing_with_custom_score(1, points: 6, sos: '0.0', extended_sos: '6.0',
-                                                player: player_with_no_ids('Charlie (she/her)')),
+                                                player: player_with_no_ids('Charlie', 'she/her')),
                   standing_with_custom_score(2, points: 6, bye_points: 6, sos: '0.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Alice (she/her)')),
+                                                player: player_with_no_ids('Alice', 'she/her')),
                   standing_with_custom_score(3, points: 0, sos: '6.0', extended_sos: '0.0',
-                                                player: player_with_no_ids('Bob (he/him)'))
+                                                player: player_with_no_ids('Bob', 'he/him'))
                 ] }
             ]
           )
@@ -259,18 +259,10 @@ RSpec.describe PlayersController do
     }
   end
 
-  def player_with_hidden_ids(name_with_pronouns)
+  def player_with_no_ids(name, pronouns)
     {
-      'name_with_pronouns' => name_with_pronouns,
-      'corp_id' => { 'faction' => nil, 'name' => nil },
-      'runner_id' => { 'faction' => nil, 'name' => nil },
-      'active' => true
-    }
-  end
-
-  def player_with_no_ids(name_with_pronouns)
-    {
-      'name_with_pronouns' => name_with_pronouns,
+      'name' => name,
+      'pronouns' => pronouns,
       'corp_id' => { 'faction' => nil, 'name' => nil },
       'runner_id' => { 'faction' => nil, 'name' => nil },
       'active' => true

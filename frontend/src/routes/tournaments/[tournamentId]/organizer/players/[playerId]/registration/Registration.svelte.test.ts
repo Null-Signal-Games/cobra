@@ -72,7 +72,7 @@ describe('Registration', () => {
 		const props = {
 			params: {
 				tournamentId: MockTournament.id.toString(),
-				playerId: MockPlayerBob.id.toString()
+				playerId: MockPlayerBob.id?.toString() ?? ''
 			},
 			data: MockPageData
 		};
