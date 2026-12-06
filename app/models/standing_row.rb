@@ -6,7 +6,7 @@ class StandingRow < ApplicationRecord # rubocop:disable Style/Documentation
 
   default_scope { order(position: :asc) }
 
-  delegate :name, :pronouns, :name_with_pronouns, :manual_seed, to: :player
+  delegate :name, :pronouns, :manual_seed, to: :player
 
   def corp_identity
     player.corp_identity_object

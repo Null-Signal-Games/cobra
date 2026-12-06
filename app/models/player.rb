@@ -102,16 +102,6 @@ class Player < ApplicationRecord # rubocop:disable Style/Documentation
     registrations.any? { |r| r.stage.decks_visible_to?(user) }
   end
 
-  def name_with_pronouns
-    # if pronouns?
-    #   "#{name} (#{pronouns})"
-    # else
-    #   name
-    # end
-
-    'Player'
-  end
-
   private
 
   def destroy_pairings

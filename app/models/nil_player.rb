@@ -5,8 +5,8 @@ class NilPlayer # rubocop:disable Style/Documentation
     '(Bye)'
   end
 
-  def name_with_pronouns
-    name
+  def pronouns
+    nil
   end
 
   def pairings
