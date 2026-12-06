@@ -93,7 +93,7 @@ describe('EditRound', () => {
 	function renderEditRound() {
 		const props = {
 			params: {
-				tournamentId: MockRoundData.tournament.id.toString(),
+				tournamentId: '0',
 				roundId: MockRoundData.round.id.toString()
 			},
 			data: MockPageData
@@ -302,7 +302,7 @@ describe('EditRound', () => {
 			await user.click(screen.getByRole('button', { name: /Save/ }));
 
 			expect(betaApi.saveSOSWeighting).toHaveBeenCalledExactlyOnceWith(
-				MockRoundData.tournament.id,
+				0,
 				MockRoundData.round.id,
 				0.8
 			);

@@ -33,8 +33,8 @@ vi.mock('$app/navigation', () => ({
 			await rerenderFn({
 				params: { tournamentId: '1' },
 				data: {
+					tournamentData: { tournament: clonedTournament },
 					players: {
-						tournament: clonedTournament,
 						tournamentPolicies: {
 							update: true
 						},
@@ -204,7 +204,6 @@ describe('Players', () => {
 			mockBob = createMockBob();
 
 			const playersData: PlayersData = $state({
-				tournament,
 				tournamentPolicies: {
 					update: true
 				},
@@ -216,6 +215,7 @@ describe('Players', () => {
 				props: {
 					params: { tournamentId: '1' },
 					data: {
+						tournamentData: { tournament: new Tournament(currentTournament) },
 						players: playersData,
 						identities: MockIdentityNames
 					} as PageProps['data']
@@ -487,7 +487,6 @@ describe('Players', () => {
 			mockBob = createMockBob();
 
 			const playersData: PlayersData = $state({
-				tournament,
 				tournamentPolicies: {
 					update: true
 				},
@@ -499,6 +498,7 @@ describe('Players', () => {
 				props: {
 					params: { tournamentId: '1' },
 					data: {
+						tournamentData: { tournament: new Tournament(currentTournament) },
 						players: playersData,
 						identities: MockIdentityNames
 					} as PageProps['data']

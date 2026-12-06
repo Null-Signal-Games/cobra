@@ -70,7 +70,6 @@ module Beta
 
       render json: {
         policy: helpers.tournament_policies_json(@tournament),
-        tournament: helpers.tournament_json(@tournament),
         stages: pairings_data_stages,
         warnings: ([@tournament.current_stage&.validate_table_count].compact if policy(@tournament).update?)
       }
@@ -88,7 +87,6 @@ module Beta
         policy: {
           update: @tournament.user == current_user
         },
-        tournament: helpers.tournament_json(@tournament),
         stage: {
           id: stage.id,
           name: stage.format.titleize,

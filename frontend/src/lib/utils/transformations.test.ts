@@ -77,7 +77,6 @@ describe('transformations', () => {
 
 		it('processes a bye correctly', () => {
 			const data: PairingsData = {
-				// tournament: {} as never,
 				policy: { update: false },
 				stages: [
 					{
@@ -157,7 +156,6 @@ describe('transformations', () => {
 			});
 
 			const data: PairingsData = {
-				// tournament: {} as never,
 				policy: { update: false },
 				stages: [
 					{
