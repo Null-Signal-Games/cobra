@@ -34,7 +34,8 @@ describe('BracketDisplay', () => {
 						score2_runner: 0,
 						player1: {
 							id: 1,
-							name_with_pronouns: 'evie (she/her)',
+							name: 'evie',
+							pronouns: 'she/her',
 							seed: 1,
 							side: 'corp',
 							user_id: '1',
@@ -44,7 +45,8 @@ describe('BracketDisplay', () => {
 						},
 						player2: {
 							id: 4,
-							name_with_pronouns: 'spiderbro (he/him)',
+							name: 'spiderbro',
+							pronouns: 'he/him',
 							seed: 4,
 							side: 'runner',
 							user_id: '4',
@@ -68,7 +70,8 @@ describe('BracketDisplay', () => {
 						score2_runner: 0,
 						player1: {
 							id: 2,
-							name_with_pronouns: 'wiggles (he/him)',
+							name: 'wiggles',
+							pronouns: 'he/him',
 							seed: 2,
 							side: 'corp',
 							user_id: '2',
@@ -78,7 +81,8 @@ describe('BracketDisplay', () => {
 						},
 						player2: {
 							id: 3,
-							name_with_pronouns: 'locks (they/them)',
+							name: 'locks',
+							pronouns: 'they/them',
 							seed: 3,
 							side: 'runner',
 							user_id: '3',
@@ -156,7 +160,8 @@ describe('BracketDisplay', () => {
 						bracket_type: 'upper',
 						player1: {
 							id: 1,
-							name_with_pronouns: 'evie (she/her)',
+							name: 'evie',
+							pronouns: 'she/her',
 							seed: 1,
 							side: 'corp',
 							user_id: '1',

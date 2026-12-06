@@ -41,7 +41,8 @@ export interface BracketPairing {
 
 export interface Player {
 	id: number;
-	name_with_pronouns: string;
+	name: string;
+	pronouns: string;
 	seed?: number;
 	side: string | null;
 	user_id: string | null;
@@ -56,3 +57,10 @@ export interface PlayerSource {
 }
 
 export type PredecessorMap = Record<number, PlayerSource[]>;
+
+export function name_with_pronouns(player: Player) {
+	if (!player.id) {
+		return '(Bye)';
+	}
+	return player.pronouns ? `${player.name} (${player.pronouns})` : player.name;
+}

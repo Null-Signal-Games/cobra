@@ -1,9 +1,10 @@
 <script lang="ts">
-	import type {
-		BracketPairing,
-		Player,
-		PlayerSource,
-		PredecessorMap
+	import {
+		type BracketPairing,
+		type Player,
+		type PlayerSource,
+		type PredecessorMap,
+		name_with_pronouns
 	} from '#lib/model/Bracket.ts';
 	import type { Identity } from '#lib/model/Identity.ts';
 	import IdentityComponent from '#lib/components/identity/Identity.svelte';
@@ -82,7 +83,7 @@
 		if (!sourceMatch) return null;
 
 		const player = source.method === 'winner' ? getWinner(sourceMatch) : getLoser(sourceMatch);
-		return player ? player.name_with_pronouns : null;
+		return player ? name_with_pronouns(player) : null;
 	}
 
 	function getFallbackText(source: PlayerSource | null): string | null {
@@ -135,7 +136,7 @@
 								/>
 							{/if}
 							<span class="truncate">
-								{topPlayer.name_with_pronouns}
+								{name_with_pronouns(topPlayer)}
 							</span>
 						</div>
 						{#if $showIdentities}
@@ -182,7 +183,7 @@
 								/>
 							{/if}
 							<span class="truncate">
-								{bottomPlayer.name_with_pronouns}
+								{name_with_pronouns(bottomPlayer)}
 							</span>
 						</div>
 						{#if $showIdentities}

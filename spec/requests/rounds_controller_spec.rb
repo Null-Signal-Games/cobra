@@ -542,7 +542,7 @@ RSpec.describe RoundsController do
   def player_with_no_ids(name, pronouns, side: nil, side_label: nil, seed: nil)
     {
       'name' => name,
-      'name_with_pronouns' => "#{name} (#{pronouns})",
+      'pronouns' => pronouns,
       'user_id' => nil,
       'corp_id' => { 'faction' => nil, 'name' => nil },
       'runner_id' => { 'faction' => nil, 'name' => nil },
@@ -555,7 +555,7 @@ RSpec.describe RoundsController do
   def bye_player
     {
       'name' => nil,
-      'name_with_pronouns' => '(Bye)',
+      'pronouns' => nil,
       'user_id' => nil,
       'corp_id' => nil,
       'runner_id' => nil,

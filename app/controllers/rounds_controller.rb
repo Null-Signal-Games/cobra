@@ -202,7 +202,7 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
     {
       id: (player['id'] if player),
       name: (player['name'] if player),
-      name_with_pronouns: name_with_pronouns(player),
+      pronouns: (player['pronouns'] if player),
       seed: (player['seed'] if player),
       side:,
       user_id: (player['user_id'] if player),
@@ -210,17 +210,6 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
       corp_id: id(player, 'corp'),
       runner_id: id(player, 'runner')
     }
-  end
-
-  def name_with_pronouns(player)
-    # if player.nil?
-    #   '(Bye)'
-    # elsif player['pronouns'].present?
-    #   "#{player['name']} (#{player['pronouns']})"
-    # else
-    #   player['name']
-    # end
-    'RoundsController'
   end
 
   def id(player, side)

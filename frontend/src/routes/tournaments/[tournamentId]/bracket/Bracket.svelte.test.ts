@@ -30,7 +30,8 @@ describe('Bracket Page Container', () => {
 						bracket_type: 'upper',
 						player1: {
 							id: 1,
-							name_with_pronouns: 'lia (she/her)',
+							name: 'lia',
+							pronouns: 'she/her',
 							seed: 1,
 							side: 'corp',
 							user_id: '1',
@@ -40,7 +41,8 @@ describe('Bracket Page Container', () => {
 						},
 						player2: {
 							id: 4,
-							name_with_pronouns: 'wiggles (he/him)',
+							name: 'wiggles',
+							pronouns: 'he/him',
 							seed: 4,
 							side: 'runner',
 							user_id: '4',
