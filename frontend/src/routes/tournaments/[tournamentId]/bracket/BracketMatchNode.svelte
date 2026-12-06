@@ -32,26 +32,7 @@
 	let winningSide = $derived.by(() => {
 		const corp_score = (match.score1_corp || 0) + (match.score2_corp || 0);
 		const runner_score = (match.score1_runner || 0) + (match.score2_runner || 0);
-		if (corp_score - runner_score === 0) {
-			return null;
-		} else if (corp_score - runner_score < 0) {
-			return 'R';
-		}
-		return 'C';
-	});
-	let winningSideLong = $derived(winningSide === 'C' ? 'corp' : 'runner');
-	let scoreLabel = $derived.by(() => {
-		if (!match.score1 && !match.score2) {
-			return '-';
-		}
-
-		if (!winningSide) {
-			return `${match.score1} - ${match.score2}`;
-		}
-
-		return match && match.player1?.side !== 'corp'
-			? `${match.score2} - ${match.score1} (${winningSide})`
-			: `${match.score1} - ${match.score2} (${winningSide})`;
+		return corp_score - runner_score <= 0 ? 'runner' : 'corp';
 	});
 
 	function hasWinner(match: BracketPairing): boolean {
@@ -59,11 +40,11 @@
 	}
 
 	function isWinner(player: Player | undefined | null): boolean {
-		return !!player && hasWinner(match) && winningSideLong === player.side;
+		return !!player && hasWinner(match) && winningSide === player.side;
 	}
 
 	function isLoser(player: Player | undefined | null): boolean {
-		return !!player && hasWinner(match) && winningSideLong !== player.side;
+		return !!player && hasWinner(match) && winningSide !== player.side;
 	}
 
 	function getIdentity(player: Player): Identity | undefined | null {
@@ -82,7 +63,7 @@
 		if (!match.player1 || !match.player2 || !hasWinner(match)) {
 			return null;
 		}
-		const player1IsWinner = match.player1.side === winningSideLong;
+		const player1IsWinner = match.player1.side === winningSide;
 		return player1IsWinner === isWinner ? match.player1 : match.player2;
 	}
 
