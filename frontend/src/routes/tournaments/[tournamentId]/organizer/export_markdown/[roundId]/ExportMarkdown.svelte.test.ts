@@ -9,8 +9,9 @@ import type { Round } from '#lib/model/Round.ts';
 import type { Stage } from '#lib/model/Stage.ts';
 import { TournamentPolicies } from '#lib/model/Tournament.ts';
 
-function createPlayer(name: string, sideLabel?: string): Player {
+function createPlayer(id: number, name: string, sideLabel?: string): Player {
 	const p = new Player();
+	p.id = id;
 	p.name = name;
 	p.pronouns = 'they/them';
 	p.side_label = sideLabel ?? null;
@@ -48,8 +49,8 @@ function createPairing(id: number, tableNumber: number, player1: Player, player2
 
 describe('generateMarkdownPages', () => {
 	it('generates markdown for pairings in a round', () => {
-		const p1 = createPlayer('Alice', 'Corp');
-		const p2 = createPlayer('Bob', 'Runner');
+		const p1 = createPlayer(1, 'Alice', 'Corp');
+		const p2 = createPlayer(2, 'Bob', 'Runner');
 		const pairing = createPairing(1, 1, p1, p2);
 
 		const pages = generateMarkdownPages('Swiss', 1, [pairing], false);
@@ -62,8 +63,8 @@ describe('generateMarkdownPages', () => {
 	});
 
 	it('includes side labels when is_single_sided is true', () => {
-		const p1 = createPlayer('Alice', 'Corp');
-		const p2 = createPlayer('Bob', 'Runner');
+		const p1 = createPlayer(1, 'Alice', 'Corp');
+		const p2 = createPlayer(2, 'Bob', 'Runner');
 		const pairing = createPairing(1, 1, p1, p2);
 
 		const pages = generateMarkdownPages('Swiss', 2, [pairing], true);
@@ -77,8 +78,8 @@ describe('generateMarkdownPages', () => {
 			createPairing(
 				i + 1,
 				i + 1,
-				createPlayer(`Player${i * 2 + 1}`),
-				createPlayer(`Player${i * 2 + 2}`)
+				createPlayer(i * 2 + 1, `Player${i * 2 + 1}`),
+				createPlayer(i * 2 + 2, `Player${i * 2 + 2}`)
 			)
 		);
 
@@ -118,8 +119,8 @@ describe('ExportMarkdown Page Component', () => {
 		number: 3,
 		completed: false,
 		pairings: [
-			createPairing(1, 1, createPlayer('Alice'), createPlayer('Bob')),
-			createPairing(2, 2, createPlayer('Charlie'), createPlayer('David'))
+			createPairing(1, 1, createPlayer(1, 'Alice'), createPlayer(2, 'Bob')),
+			createPairing(2, 2, createPlayer(3, 'Charlie'), createPlayer(4, 'David'))
 		],
 		pairings_reported: 0,
 		length_minutes: 65,
