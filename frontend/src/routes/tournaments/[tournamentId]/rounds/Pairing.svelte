@@ -92,7 +92,7 @@
 		{:else if isMyPairing && pairing.self_reports?.length}
 			Report: {selfReportDisplay(stage, pairing, pairing.self_reports[0], page.data.user?.id)}
 		{:else}
-			<ScoreDisplay {pairing} />
+			<ScoreDisplay {pairing} isSingleSided={stage.is_single_sided} />
 		{/if}
 	</div>
 

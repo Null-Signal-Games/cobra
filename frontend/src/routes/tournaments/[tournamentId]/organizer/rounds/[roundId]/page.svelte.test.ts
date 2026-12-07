@@ -502,7 +502,6 @@ describe('EditRound', () => {
 			vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(true);
 			vi.spyOn(Pairing1, 'score1', 'get').mockReturnValue(score1);
 			vi.spyOn(Pairing1, 'score2', 'get').mockReturnValue(score2);
-			vi.spyOn(Pairing1, 'score_label', 'get').mockReturnValue(`{score1} - {score2}`);
 
 			const { table1Row, editDialog } = await openEditPairingDialog();
 
@@ -522,7 +521,7 @@ describe('EditRound', () => {
 					name: /intentional draw/i
 				})
 			).not.toBeChecked();
-			expect(table1Row).toContainElement(queryByText(table1Row, `{score1} - {score2}`));
+			expect(table1Row).toContainElement(queryByText(table1Row, `${score1} - ${score2}`));
 		});
 	});
 
@@ -555,7 +554,6 @@ describe('EditRound', () => {
 			vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(true);
 			vi.spyOn(Pairing1, 'score1', 'get').mockReturnValue(1);
 			vi.spyOn(Pairing1, 'score2', 'get').mockReturnValue(2);
-			vi.spyOn(Pairing1, 'score_label', 'get').mockReturnValue('1 - 2');
 
 			const { table1Row, editDialog } = await openEditPairingDialog();
 
@@ -644,7 +642,6 @@ describe('EditRound', () => {
 				vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(true);
 				vi.spyOn(Pairing1, 'score1', 'get').mockReturnValue(3);
 				vi.spyOn(Pairing1, 'score2', 'get').mockReturnValue(0);
-				vi.spyOn(Pairing1, 'score_label', 'get').mockReturnValue('3 - 0');
 				await user.click(aliceAcceptButton);
 
 				await rerender({ data: structuredClone(MockPageData) });
@@ -691,7 +688,6 @@ describe('EditRound', () => {
 				vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(true);
 				vi.spyOn(Pairing1, 'score1', 'get').mockReturnValue(3);
 				vi.spyOn(Pairing1, 'score2', 'get').mockReturnValue(0);
-				vi.spyOn(Pairing1, 'score_label', 'get').mockReturnValue('3 - 0');
 				await user.click(aliceAcceptButton);
 
 				await rerender({ data: structuredClone(MockPageData) });

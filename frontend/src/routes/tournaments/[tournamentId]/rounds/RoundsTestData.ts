@@ -85,7 +85,6 @@ export const MockPairing1: Pairing = {
 	score2: 0,
 	score2_corp: 0,
 	score2_runner: 0,
-	score_label: '',
 	intentional_draw: false,
 	two_for_one: false,
 	self_reports: null,
