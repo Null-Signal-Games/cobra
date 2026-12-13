@@ -5,6 +5,7 @@ export class Tournament {
 	abr_code: string | null = null;
 	private = false;
 	user_id = 0;
+	current_user_role: 'organizer' | 'player' | null = null;
 	tournament_organizer = '';
 	date = '';
 	time_zone: string | null = null;

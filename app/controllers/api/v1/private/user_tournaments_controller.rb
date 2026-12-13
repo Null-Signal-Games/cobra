@@ -13,8 +13,10 @@ module Api
         private
 
         def tournaments_base_scope
-          Tournament.includes(:deckbuilding_restriction, :format, :official_prize_kit,
-                              :user).where(user_id: current_user.id)
+          tournaments = Tournament.left_outer_joins(:players).distinct
+          tournaments.includes(:deckbuilding_restriction, :format, :official_prize_kit, :user)
+                     .where(user_id: current_user.id)
+                     .or(tournaments.where(players: { user_id: current_user.id }))
         end
       end
     end

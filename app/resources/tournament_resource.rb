@@ -76,6 +76,14 @@ class TournamentResource < ApplicationResource
     @object.players.dropped.count
   end
 
+  attribute :current_user_role, :string do
+    next nil unless context.current_user
+    next 'organizer' if @object.user_id == context.current_user.id
+    next 'player' if @object.players.find_by(user_id: context.current_user.id)
+
+    nil
+  end
+
   attribute :created_at, :datetime
   attribute :updated_at, :datetime
 
