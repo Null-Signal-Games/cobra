@@ -28,6 +28,11 @@
 			{#if tournament.attributes.private}
 				<span class="badge badge-secondary ml-2">Private</span>
 			{/if}
+			{#if tournament.attributes.current_user_role === 'organizer'}
+				<div class="badge badge-secondary">Organizer</div>
+			{:else if tournament.attributes.current_user_role === 'player'}
+				<div class="badge badge-secondary">Player</div>
+			{/if}
 		</h4>
 
 		<h6 class="card-subtitle mb-2 text-muted">
