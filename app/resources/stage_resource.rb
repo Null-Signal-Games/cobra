@@ -15,6 +15,24 @@ class StageResource < ApplicationResource
   attribute :tournament_id, :integer
   attribute :number, :integer
   attribute :format, :string
+  attribute :name, :string, filterable: false, sortable: false do
+    @object.format.titleize
+  end
+  attribute :is_single_sided, :boolean, filterable: false, sortable: false do
+    @object.single_sided?
+  end
+  attribute :is_elimination, :boolean, filterable: false, sortable: false do
+    @object.elimination?
+  end
+  # Depends on the viewer.
+  attribute :view_decks, :boolean, filterable: false, sortable: false do
+    @object.decks_visible_to?(viewer)
+  end
+
+  # Only for the tournament organizer, and only when requested with extra_fields[stages]=table_count_warning.
+  extra_attribute :table_count_warning, :string do
+    @object.validate_table_count if tournament_organizer?(@object.tournament)
+  end
 
   attribute :created_at, :datetime
   attribute :updated_at, :datetime

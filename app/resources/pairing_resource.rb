@@ -20,6 +20,13 @@ class PairingResource < ApplicationResource
   attribute :side, :string
   attribute :score1, :integer
   attribute :score2, :integer
+  attribute :score1_corp, :integer
+  attribute :score1_runner, :integer
+  attribute :score2_corp, :integer
+  attribute :score2_runner, :integer
+  attribute :table_label, :string, filterable: false, sortable: false do
+    @object.table_label
+  end
   attribute :player1_id, :integer
   attribute :player2_id, :integer
   attribute :reported, :boolean do
@@ -27,6 +34,18 @@ class PairingResource < ApplicationResource
   end
   attribute :intentional_draw, :boolean
   attribute :two_for_one, :boolean
+
+  # Whether the viewer is one of the two players.
+  attribute :viewer_in_pairing, :boolean, filterable: false, sortable: false do
+    viewer_in_pairing?(@object)
+  end
+  # Same rule as SelfReporting.self_report_allowed, plus the pairing is unreported and the tournament allows it.
+  attribute :can_self_report, :boolean, filterable: false, sortable: false do
+    viewer_in_pairing?(@object) && !@object.reported? && @object.tournament.allow_self_reporting &&
+      viewer_reported_pairing_ids.exclude?(@object.id)
+  end
+
+  has_many :self_reports, resource: SelfReportResource, link: false
 
   belongs_to :round, resource: RoundResource do
     link do |pairing|
@@ -44,6 +63,15 @@ class PairingResource < ApplicationResource
     link do |pairing|
       "/api/v1/public/tournaments/#{pairing.round.tournament_id}/players/#{pairing.player2_id}" if pairing.player2_id
     end
+  end
+
+  def viewer_in_pairing?(pairing)
+    viewer.present? && [pairing.player1.user_id, pairing.player2.user_id].include?(viewer.id)
+  end
+
+  # One query per request instead of one per pairing.
+  def viewer_reported_pairing_ids
+    @viewer_reported_pairing_ids ||= SelfReport.where(report_player_id: viewer&.id).pluck(:pairing_id).to_set
   end
 
   # Enforce the tournament_id filter as required

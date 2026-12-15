@@ -37,4 +37,62 @@ RSpec.describe 'Public API Stages' do
       missing_record("/api/v1/public/tournaments/#{tournament.id}/stages/999999")
     end
   end
+
+  describe 'pairings page fields' do
+    def stage_attributes(stage, query = '')
+      get "/api/v1/public/tournaments/#{stage.tournament_id}/stages/#{stage.id}#{query}"
+      jsonapi_body['data']['attributes']
+    end
+
+    it 'describes a swiss stage' do
+      expect(stage_attributes(stage)).to include(
+        'name' => 'Swiss', 'is_single_sided' => false, 'is_elimination' => false
+      )
+    end
+
+    it 'describes an elimination stage' do
+      cut = create(:stage, tournament:, number: 2, format: :double_elim)
+      expect(stage_attributes(cut)).to include(
+        'name' => 'Double Elim', 'is_single_sided' => true, 'is_elimination' => true
+      )
+    end
+
+    it 'shows public decks to a signed out user' do
+      tournament.swiss_decks_public!
+      expect(stage_attributes(stage)['view_decks']).to be(true)
+    end
+
+    it 'shows open decks to the tournament organizer but not to a signed out user' do
+      tournament.swiss_decks_open!
+      expect(stage_attributes(stage)['view_decks']).to be(false)
+      sign_in_api(tournament.user)
+      expect(stage_attributes(stage)['view_decks']).to be(true)
+    end
+
+    describe 'table_count_warning' do
+      let(:current_stage) { tournament.current_stage }
+      let(:warning_query) { '?extra_fields[stages]=table_count_warning' }
+
+      before do
+        %w[plural spiderbro jo_z lia].each { |name| create(:player, tournament:, name:) }
+        TableRange.create!(stage: current_stage, first_table: 1, last_table: 1)
+      end
+
+      it 'is absent unless requested' do
+        sign_in_api(tournament.user)
+        expect(stage_attributes(current_stage)).not_to have_key('table_count_warning')
+      end
+
+      it 'warns the tournament organizer when the tables do not cover the players' do
+        sign_in_api(tournament.user)
+        expect(stage_attributes(current_stage, warning_query)['table_count_warning'])
+          .to eq('There are not enough tables to cover all players (players without byes: 4, tables: 1).')
+      end
+
+      it 'is nil for another player' do
+        sign_in_api(create(:user))
+        expect(stage_attributes(current_stage, warning_query)['table_count_warning']).to be_nil
+      end
+    end
+  end
 end

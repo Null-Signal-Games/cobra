@@ -14,4 +14,14 @@ class ApplicationResource < Graphiti::Resource
   self.endpoint_namespace = '/api/v1/public'
   self.autolink = true
   link(:self) { |resource| "#{endpoint[:url]}/#{resource.id}" } if endpoint[:actions].include?(:show)
+
+  # The signed-in user making the request, or nil for a signed out user.
+  def viewer
+    context.respond_to?(:current_user) ? context.current_user : nil
+  end
+
+  # TODO(plural): Move this to Tournament#staff? check when we add it.
+  def tournament_organizer?(tournament)
+    viewer.present? && tournament&.user_id == viewer.id
+  end
 end

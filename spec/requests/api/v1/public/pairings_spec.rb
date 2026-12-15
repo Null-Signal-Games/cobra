@@ -56,7 +56,8 @@ RSpec.describe 'Public API Pairings' do
         "/api/v1/public/tournaments/#{tournament.id}/pairings/#{pairing.id}",
         round: 'rounds',
         player1: '/api/v1/public/tournaments/',
-        player2: '/api/v1/public/tournaments/'
+        player2: '/api/v1/public/tournaments/',
+        self_reports: nil
       )
     end
 
@@ -72,6 +73,102 @@ RSpec.describe 'Public API Pairings' do
 
       it 'does not match a pairing in an unauthorized private tournament' do
         missing_record("/api/v1/public/tournaments/#{private_tournament.id}/pairings/#{private_pairing.id}")
+      end
+    end
+  end
+
+  describe 'pairings page fields' do
+    let(:pairing_path) { "/api/v1/public/tournaments/#{tournament.id}/pairings/#{pairing.id}" }
+
+    def pairing_attributes
+      get pairing_path
+      jsonapi_body['data']['attributes']
+    end
+
+    it 'includes side scores and the table label' do
+      expect(pairing_attributes).to include(
+        'score1_corp' => 3, 'score1_runner' => 0, 'score2_corp' => 0, 'score2_runner' => 0,
+        'table_label' => 'Table 1'
+      )
+    end
+
+    it 'labels elimination tables as games' do
+      stage.update!(format: :single_elim)
+      expect(pairing_attributes['table_label']).to eq('Game 1')
+    end
+
+    describe 'viewer_in_pairing' do
+      it 'is false for a signed out user' do
+        expect(pairing_attributes['viewer_in_pairing']).to be(false)
+      end
+
+      it 'is true for one of the players' do
+        player1.update!(user: create(:user))
+        sign_in_api(player1.user)
+        expect(pairing_attributes['viewer_in_pairing']).to be(true)
+      end
+
+      it 'is false for another player' do
+        sign_in_api(create(:user))
+        expect(pairing_attributes['viewer_in_pairing']).to be(false)
+      end
+    end
+
+    describe 'can_self_report' do
+      let(:player_user) { create(:user) }
+
+      before do
+        tournament.update!(allow_self_reporting: true)
+        player1.update!(user: player_user)
+        pairing.update!(score1: nil, score2: nil, score1_corp: nil, score1_runner: nil,
+                        score2_corp: nil, score2_runner: nil)
+      end
+
+      it 'is true for a player in an unreported pairing' do
+        sign_in_api(player_user)
+        expect(pairing_attributes['can_self_report']).to be(true)
+      end
+
+      it 'is false once the player has reported' do
+        SelfReport.create!(pairing:, report_player_id: player_user.id, score1: 3, score2: 0)
+        sign_in_api(player_user)
+        expect(pairing_attributes['can_self_report']).to be(false)
+      end
+
+      it 'is false when the tournament does not allow self reporting' do
+        tournament.update!(allow_self_reporting: false)
+        sign_in_api(player_user)
+        expect(pairing_attributes['can_self_report']).to be(false)
+      end
+
+      it 'is false for a signed out user' do
+        expect(pairing_attributes['can_self_report']).to be(false)
+      end
+    end
+
+    describe 'self_reports sideload' do
+      let(:evie) { create(:user) }
+      let(:sindarin) { create(:user) }
+      let!(:evie_report) { SelfReport.create!(pairing:, report_player_id: evie.id, score1: 3, score2: 0) }
+      let!(:sindarin_report) { SelfReport.create!(pairing:, report_player_id: sindarin.id, score1: 0, score2: 3) }
+
+      def sideloaded_report_ids
+        get "#{pairing_path}?include=self_reports"
+        (jsonapi_body['included'] || []).select { |r| r['type'] == 'self_reports' }.pluck('id')
+      end
+
+      it 'shows every report to the tournament organizer' do
+        sign_in_api(user)
+        expect(sideloaded_report_ids).to contain_exactly(evie_report.id.to_s, sindarin_report.id.to_s)
+      end
+
+      it 'shows a player only their own report' do
+        sign_in_api(evie)
+        expect(sideloaded_report_ids).to eq([evie_report.id.to_s])
+      end
+
+      it 'shows a signed out user no reports' do
+        expect(sideloaded_report_ids).to eq([])
       end
     end
   end

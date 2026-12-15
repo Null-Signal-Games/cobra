@@ -67,6 +67,12 @@ module ApiHelpers
     # Check for expected relationships
     relationships_to_check.each do |rel_name, expected_route_part|
       expect(relationships).to have_key(rel_name.to_s)
+      # nil means the relationship is present but only reachable through an explicit include (like SelfReportResource).
+      if expected_route_part.nil?
+        expect(relationships[rel_name.to_s]).not_to have_key('links')
+        next
+      end
+
       expect(relationships[rel_name.to_s]).to have_key('links')
       expect(relationships[rel_name.to_s]['links']).to have_key('related')
       expect(relationships[rel_name.to_s]['links']['related']).to include(expected_route_part)
