@@ -38,7 +38,7 @@
 
 <button
 	type="button"
-	class="btn btn-primary text-nowrap"
+	class="btn btn-primary"
 	data-toggle="modal"
 	data-target="#reportModal-{pairing.id}"
 >
