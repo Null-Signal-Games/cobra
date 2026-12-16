@@ -29,7 +29,11 @@
 		pairing: Pairing;
 		deleteCallback?: (pairingId: number) => void;
 		changePlayerSideCallback?: (pairingId: number, side: string) => void;
-		reportScoreCallback?: (pairingId: number, report: ScoreReport, selfReport: boolean) => void;
+		reportScoreCallback?: (
+			pairingId: number,
+			report: ScoreReport,
+			selfReport: boolean
+		) => Promise<boolean>;
 		resetReportsCallback?: (pairingId: number) => void;
 	} = $props();
 
@@ -41,20 +45,13 @@
 		stage.is_single_sided && pairing.player2.side == 'corp' ? pairing.player1 : pairing.player2
 	);
 
-	function changePlayerSide(player: Player, side: string) {
-		if (
-			!changePlayerSideCallback ||
-			!confirm(`Are you sure you want to switch ${player.name} to ${side}?`)
-		) {
-			return;
-		}
-
+	async function changePlayerSide(player: Player, side: string) {
 		let adjSide = side;
 		if (player !== pairing.player1) {
 			adjSide = side === 'corp' ? 'runner' : 'corp';
 		}
 
-		changePlayerSideCallback(pairing.id, adjSide);
+		changePlayerSideCallback?.(pairing.id, adjSide);
 	}
 
 	onMount(async () => {
@@ -184,7 +181,7 @@
 		self_reporting_enabled={tournament.allow_self_reporting}
 		{reportScoreCallback}
 		{resetReportsCallback}
-		{changePlayerSide}
+		changePlayerSideCallback={changePlayerSide}
 		{deleteCallback}
 	/>
 </div>
