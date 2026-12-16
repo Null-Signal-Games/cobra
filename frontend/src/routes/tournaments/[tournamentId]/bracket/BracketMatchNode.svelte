@@ -36,7 +36,7 @@
 	});
 
 	function hasWinner(match: BracketPairing): boolean {
-		return match.score1 !== 0 || match.score2 !== 0;
+		return match.score1 !== match.score2;
 	}
 
 	function isWinner(player: Player | undefined | null): boolean {
