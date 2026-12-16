@@ -137,6 +137,40 @@ describe('ApiBase with StatusOr', () => {
 			expect(res.status).toBe(0);
 			expect(res.error?.message).toBe('Network failed');
 		});
+
+		it('uses JSON:API error details in the message', async () => {
+			mockFetch.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						errors: [
+							{
+								status: '404',
+								title: 'Graphiti::Errors::RecordNotFound',
+								detail: 'Specified Record Not Found'
+							}
+						]
+					}),
+					{ status: 404 }
+				)
+			);
+			const res = await api.get('/api/v1/public/tournaments/1');
+			expect(res.ok).toBe(false);
+			expect(res.error?.message).toBe('Specified Record Not Found');
+		});
+
+		it('uses beta error details in the message', async () => {
+			mockFetch.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						errors: ['error 1', 'error 2']
+					}),
+					{ status: 404 }
+				)
+			);
+			const res = await api.get('/api/v1/public/tournaments/1');
+			expect(res.ok).toBe(false);
+			expect(res.error?.message).toBe('error 1, error 2');
+		});
 	});
 
 	describe('getOrThrow', () => {
