@@ -158,6 +158,30 @@ describe('ApiBase with StatusOr', () => {
 			expect(res.error?.message).toBe('Specified Record Not Found');
 		});
 
+		it('uses JSON:API error details in 422 validation errors', async () => {
+			mockFetch.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						errors: [
+							{
+								status: '422',
+								title: 'Validation Error',
+								detail: "Name can't be blank"
+							},
+							{ status: '422', title: 'Validation Error' }
+						]
+					}),
+					{ status: 422 }
+				)
+			);
+			const res = await api.get('/api/v1/public/tournaments/1');
+			expect(res.error?.message).toBe("Name can't be blank, Validation Error");
+			expect((res.error as ValidationError).errors.base).toEqual([
+				"Name can't be blank",
+				'Validation Error'
+			]);
+		});
+
 		it('uses beta error details in the message', async () => {
 			mockFetch.mockResolvedValueOnce(
 				new Response(

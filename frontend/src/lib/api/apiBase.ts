@@ -132,7 +132,7 @@ export class ApiBase {
 						errorMessage = parsed.errors.map(errorText).join(', ');
 						if (response.status === 422) {
 							validationError = new ValidationError(
-								{ base: parsed.errors.map(String) },
+								{ base: parsed.errors.map(errorText) },
 								errorMessage
 							);
 						}
