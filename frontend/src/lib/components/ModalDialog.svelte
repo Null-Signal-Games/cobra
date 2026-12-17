@@ -5,13 +5,13 @@
 	let {
 		id,
 		headerText,
-		dialogClass,
+		class: className = '',
 		children,
 		footer
 	}: {
 		id: string;
 		headerText: string;
-		dialogClass?: string;
+		class?: string;
 		children?: Snippet;
 		footer?: Snippet;
 	} = $props();
@@ -45,7 +45,7 @@
 </script>
 
 <div {id} class="modal fade" role="dialog" tabindex="-1" use:portal>
-	<div class="modal-dialog modal-dialog-centered {dialogClass}" role="document">
+	<div class="modal-dialog modal-dialog-centered {className}" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h4>{headerText}</h4>
