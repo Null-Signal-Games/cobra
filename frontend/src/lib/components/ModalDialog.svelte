@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import FontAwesomeIcon from './FontAwesomeIcon.svelte';
 
 	let {
@@ -17,6 +17,16 @@
 	} = $props();
 
 	let closeButton = $state<HTMLButtonElement | undefined>();
+
+	onMount(() => {
+		return () => {
+			// Ensure that the Bootstrap backdrop is always removed when this is destroyed
+			document.querySelectorAll('.modal-backdrop').forEach((e) => e.remove());
+			document.body.classList.remove('modal-open');
+			document.body.style.removeProperty('overflow');
+			document.body.style.removeProperty('padding-right');
+		};
+	});
 
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
