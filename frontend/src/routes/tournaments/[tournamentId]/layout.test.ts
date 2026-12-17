@@ -1,15 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { betaApi } from '#lib/api/beta.ts';
 import { v1Api } from '#lib/api/v1.ts';
 import { makeAuthUser, makePlayer, makeRoundTimer, makeTournament } from '#lib/testing/fixtures.ts';
 import { makeLoadEvent } from '#lib/testing/loaders.ts';
 import { load } from './+layout.ts';
 
-vi.mock('#lib/api/beta.ts', () => ({
-	betaApi: { loadCurrentRoundTimer: vi.fn() }
-}));
 vi.mock('#lib/api/v1.ts', () => ({
-	v1Api: { loadTournament: vi.fn(), loadPlayerByUserId: vi.fn() }
+	v1Api: { loadCurrentRoundTimer: vi.fn(), loadPlayerByUserId: vi.fn(), loadTournament: vi.fn() }
 }));
 
 describe('tournament layout load', () => {
@@ -18,8 +14,8 @@ describe('tournament layout load', () => {
 
 	beforeEach(() => {
 		vi.resetAllMocks();
+		vi.mocked(v1Api.loadCurrentRoundTimer).mockResolvedValue(timer);
 		vi.mocked(v1Api.loadTournament).mockResolvedValue({ tournament });
-		vi.mocked(betaApi.loadCurrentRoundTimer).mockResolvedValue(timer);
 	});
 
 	it("loads the tournament, timer and the signed-in player's registration", async () => {
@@ -35,9 +31,9 @@ describe('tournament layout load', () => {
 			})
 		);
 
-		expect(v1Api.loadTournament).toHaveBeenCalledWith(7, fetch);
-		expect(betaApi.loadCurrentRoundTimer).toHaveBeenCalledWith(7, fetch);
+		expect(v1Api.loadCurrentRoundTimer).toHaveBeenCalledWith(7, fetch);
 		expect(v1Api.loadPlayerByUserId).toHaveBeenCalledWith(7, 3, fetch);
+		expect(v1Api.loadTournament).toHaveBeenCalledWith(7, fetch);
 		expect(result).toEqual({ tournamentData: { tournament }, timer, player });
 	});
 

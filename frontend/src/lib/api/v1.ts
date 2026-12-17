@@ -1,17 +1,20 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type {
-	CurrentUserResponse,
-	IdentitiesResponse,
-	IdentityInfo,
-	PlayerResponse,
-	PlayersResponse,
-	TournamentResponse,
-	TournamentsResponse,
-	TournamentTypeInfo,
-	TournamentTypesResponse
+import {
+	DEFAULT_TIMER,
+	type CurrentUserResponse,
+	type IdentitiesResponse,
+	type IdentityInfo,
+	type PlayerResponse,
+	type PlayersResponse,
+	type RoundsResponse,
+	type TournamentResponse,
+	type TournamentsResponse,
+	type TournamentTypeInfo,
+	type TournamentTypesResponse
 } from '#lib/api/v1ApiTypes.ts';
 import type { IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
+import type { RoundTimer } from '#lib/model/Round.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { v1Adapter } from '#lib/model/v1Adapter.ts';
 import { addError } from '#lib/utils/GlobalMessageState.svelte.ts';
@@ -115,6 +118,18 @@ export class V1Api {
 		}
 
 		return res.data;
+	}
+
+	async loadCurrentRoundTimer(tournamentId: number, altFetch = fetch): Promise<RoundTimer> {
+		const res = await this.api.get<RoundsResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/rounds?sort=-id&page[size]=1&extra_fields[rounds]=timer`,
+			{
+				altFetch,
+				headers: JSON_API_HEADERS
+			}
+		);
+
+		return res.data?.data[0]?.attributes.timer ?? DEFAULT_TIMER;
 	}
 
 	async loadIdentities(altFetch = fetch): Promise<IdentityInfo[]> {
