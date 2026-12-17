@@ -191,10 +191,11 @@ module Beta
           player1: helpers.player_hash_json(players[player1_id], player1_side(side)),
           player2: helpers.player_hash_json(players[player2_id], player2_side(side)),
           score1:,
+          score1_corp:,
+          score1_runner:,
           score2:,
-          score_label: score_label(@tournament.swiss_format, player1_side(side),
-                                   score1, score1_corp, score1_runner,
-                                   score2, score2_corp, score2_runner),
+          score2_corp:,
+          score2_runner:,
           intentional_draw:,
           two_for_one:,
           self_reports:,
@@ -257,38 +258,6 @@ module Beta
         nil
       else
         (pairing_side == 'player1_is_corp' ? 'runner' : 'corp')
-      end
-    end
-
-    def score_label(swiss_format, player1_side, score1, score1_corp, score1_runner, score2, score2_corp, score2_runner) # rubocop:disable Metrics/ParameterLists
-      # No scores reported.
-      return '-' if score1.nil? && score2.nil?
-
-      ws = winning_side(score1_corp, score1_runner, score2_corp, score2_runner)
-
-      # No winning side means double-sided swiss.
-      return "#{score1} - #{score2}" unless ws
-
-      if swiss_format == 'single_sided'
-        # Player 1 is on the right when corp.
-        return "#{score1} - #{score2} (#{ws})" if player1_side == 'corp'
-
-        return "#{score2} - #{score1} (#{ws})"
-      end
-
-      "#{score1} - #{score2} (#{ws})"
-    end
-
-    def winning_side(score1_corp, score1_runner, score2_corp, score2_runner)
-      corp_score = (score1_corp || 0) + (score2_corp || 0)
-      runner_score = (score1_runner || 0) + (score2_runner || 0)
-
-      if (corp_score - runner_score).zero?
-        nil
-      elsif (corp_score - runner_score).negative?
-        'R'
-      else
-        'C'
       end
     end
   end

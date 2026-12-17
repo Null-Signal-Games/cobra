@@ -341,9 +341,6 @@ describe('Rounds', () => {
 					vi.spyOn(MockPairing1, 'reported', 'get').mockReturnValue(true);
 					vi.spyOn(MockPairing1, 'score1', 'get').mockReturnValue(score1);
 					vi.spyOn(MockPairing1, 'score2', 'get').mockReturnValue(score2);
-					vi.spyOn(MockPairing1, 'score_label', 'get').mockReturnValue(
-						`{score1} - {score2}`
-					);
 
 					const { table1Row, editDialog } = await openEditPairingDialog();
 
@@ -367,7 +364,7 @@ describe('Rounds', () => {
 						getByRole(editDialog, 'checkbox', { name: /2 for 1/i })
 					).not.toBeChecked();
 					expect(table1Row).toContainElement(
-						queryByText(table1Row, `{score1} - {score2}`)
+						queryByText(table1Row, `${score1} - ${score2}`)
 					);
 				});
 			});
@@ -383,9 +380,6 @@ describe('Rounds', () => {
 					vi.spyOn(MockPairing1, 'reported', 'get').mockReturnValue(true);
 					vi.spyOn(MockPairing1, 'score1', 'get').mockReturnValue(score1);
 					vi.spyOn(MockPairing1, 'score2', 'get').mockReturnValue(score2);
-					vi.spyOn(MockPairing1, 'score_label', 'get').mockReturnValue(
-						`{score1} - {score2}`
-					);
 					vi.spyOn(MockPairing1, 'intentional_draw', 'get').mockReturnValue(id);
 					vi.spyOn(MockPairing1, 'two_for_one', 'get').mockReturnValue(twoForOne);
 
@@ -448,7 +442,7 @@ describe('Rounds', () => {
 						).not.toBeChecked();
 					}
 					expect(table1Row).toContainElement(
-						queryByText(table1Row, `{score1} - {score2}`)
+						queryByText(table1Row, `${score1} - ${score2}`)
 					);
 				});
 			});
@@ -669,7 +663,6 @@ describe('Rounds', () => {
 					vi.spyOn(MockPairing1, 'reported', 'get').mockReturnValue(true);
 					vi.spyOn(MockPairing1, 'score1', 'get').mockReturnValue(6);
 					vi.spyOn(MockPairing1, 'score2', 'get').mockReturnValue(0);
-					vi.spyOn(MockPairing1, 'score_label', 'get').mockReturnValue('6 - 0');
 					await user.click(aliceAcceptButton);
 
 					await rerender({ data: structuredClone(MockPageData) });
@@ -716,7 +709,6 @@ describe('Rounds', () => {
 					vi.spyOn(MockPairing1, 'reported', 'get').mockReturnValue(true);
 					vi.spyOn(MockPairing1, 'score1', 'get').mockReturnValue(6);
 					vi.spyOn(MockPairing1, 'score2', 'get').mockReturnValue(0);
-					vi.spyOn(MockPairing1, 'score_label', 'get').mockReturnValue('6 - 0');
 					await user.click(aliceAcceptButton);
 
 					await rerender({ data: structuredClone(MockPageData) });

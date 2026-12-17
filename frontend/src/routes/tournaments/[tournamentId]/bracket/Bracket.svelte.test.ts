@@ -47,7 +47,13 @@ describe('Bracket Page Container', () => {
 							side_label: 'Runner',
 							corp_id: { name: 'Jinteki PE', faction: 'jinteki' },
 							runner_id: { name: 'Hoshiko', faction: 'anarch' }
-						}
+						},
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0
 					}
 				]
 			}

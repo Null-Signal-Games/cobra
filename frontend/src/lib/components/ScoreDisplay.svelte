@@ -1,10 +1,17 @@
 <script lang="ts">
 	import type { Pairing } from '#lib/model/Pairing.ts';
+	import { readablePairingScore } from '#lib/model/ScoreReport.ts';
 
-	let { pairing }: { pairing: Pairing } = $props();
+	let {
+		pairing,
+		isSingleSided
+	}: {
+		pairing: Pairing;
+		isSingleSided: boolean;
+	} = $props();
 </script>
 
-{pairing.score_label}
+{readablePairingScore(pairing, isSingleSided)}
 {#if pairing.intentional_draw}
 	<span class="badge badge-pill badge-secondary score-badge"> ID </span>
 {/if}

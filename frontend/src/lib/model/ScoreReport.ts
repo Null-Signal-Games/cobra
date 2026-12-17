@@ -340,6 +340,23 @@ export function readableReportScore(
 	return ws !== '' ? `${str} (${ws})` : str;
 }
 
+export function readablePairingScore(pairing: Pairing, isSingleSided: boolean): string {
+	return readableReportScore(
+		{
+			score1: pairing.score1,
+			score2: pairing.score2,
+			score1_corp: pairing.score1_corp,
+			score2_corp: pairing.score2_corp,
+			score1_runner: pairing.score1_runner,
+			score2_runner: pairing.score2_runner,
+			intentional_draw: pairing.intentional_draw,
+			two_for_one: pairing.two_for_one
+		},
+		pairing.player1.side,
+		isSingleSided
+	);
+}
+
 function winningSide(report: ScoreReport) {
 	const corpScore = (report.score1_corp ?? 0) + (report.score2_corp ?? 0);
 	const runnerScore = (report.score1_runner ?? 0) + (report.score2_runner ?? 0);

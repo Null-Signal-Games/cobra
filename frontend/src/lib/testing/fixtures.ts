@@ -86,7 +86,6 @@ export function makePairing(overrides: Partial<Pairing> = {}): Pairing {
 		score2: null as unknown as number,
 		score2_corp: null as unknown as number,
 		score2_runner: null as unknown as number,
-		score_label: '-',
 		intentional_draw: false,
 		two_for_one: false,
 		self_reports: null,

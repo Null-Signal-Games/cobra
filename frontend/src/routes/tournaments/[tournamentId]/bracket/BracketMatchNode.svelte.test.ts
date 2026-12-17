@@ -15,7 +15,12 @@ describe('BracketMatchNode', () => {
 		winner_game: 3,
 		loser_game: null,
 		bracket_type: 'upper',
-		score_label: '2-0 (C)',
+		score1: 2,
+		score1_corp: 2,
+		score1_runner: 0,
+		score2: 0,
+		score2_corp: 0,
+		score2_runner: 0,
 		player1: {
 			id: 10,
 			name_with_pronouns: 'evie (she/her)',
@@ -57,10 +62,10 @@ describe('BracketMatchNode', () => {
 		expect(screen.getByText('sindarin (he/him)')).toBeDefined();
 	});
 
-	it('renders winner and loser styling based on score_label', () => {
+	it('renders winner and loser styling based on scores', () => {
 		const { container } = render(BracketMatchNode, {
 			props: {
-				match: mockPairing, // score_label: "2-0 (C)" -> evie (corp) is winner, sindarin (runner) is loser
+				match: mockPairing, // evie (corp) is winner, sindarin (runner) is loser
 				allMatches: [mockPairing],
 				predecessorMap: {},
 				isSingleElim: false,
@@ -106,7 +111,13 @@ describe('BracketMatchNode', () => {
 			winner_game: null,
 			loser_game: null,
 			bracket_type: 'upper',
-			player1_seed: 4
+			player1_seed: 4,
+			score1: 0,
+			score1_corp: 0,
+			score1_runner: 0,
+			score2: 0,
+			score2_corp: 0,
+			score2_runner: 0
 		};
 
 		render(BracketMatchNode, {

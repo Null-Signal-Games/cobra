@@ -29,7 +29,12 @@ export interface BracketPairing {
 	bracket_type: string;
 	player1?: Player;
 	player2?: Player;
-	score_label?: string;
+	score1: number;
+	score1_corp: number;
+	score1_runner: number;
+	score2: number;
+	score2_corp: number;
+	score2_runner: number;
 	player1_seed?: number;
 	player2_seed?: number;
 }

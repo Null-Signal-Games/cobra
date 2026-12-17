@@ -149,34 +149,6 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
         self_reports = self_reports.select { |r| r['report_player_id'] == current_user.id }
       end
 
-      # TODO: Move label logic and score_label() to FE
-      if self_reports&.any?
-        if stage.single_sided? && side == 'player1_is_corp'
-          self_reports.each do |r|
-            r[:label] = score_label(@tournament.swiss_format,
-                                    player1_side(side),
-                                    r['score1'],
-                                    r['score1_corp'],
-                                    r['score1_runner'],
-                                    r['score2'],
-                                    r['score2_corp'],
-                                    r['score2_runner'])
-          end
-        else
-          # Player 2 is the corp (left side) player
-          self_reports.each do |r|
-            r[:label] = score_label(@tournament.swiss_format,
-                                    player2_side(side),
-                                    r['score2'],
-                                    r['score2_corp'],
-                                    r['score2_runner'],
-                                    r['score1'],
-                                    r['score1_corp'],
-                                    r['score1_runner'])
-          end
-        end
-      end
-
       pairings << {
         id:,
         table_number:,
@@ -199,10 +171,11 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
         player1: pairings_data_player(players[player1_id], player1_side(side)),
         player2: pairings_data_player(players[player2_id], player2_side(side)),
         score1:,
+        score1_corp:,
+        score1_runner:,
         score2:,
-        score_label: score_label(@tournament.swiss_format, player1_side(side),
-                                 score1, score1_corp, score1_runner,
-                                 score2, score2_corp, score2_runner),
+        score2_corp:,
+        score2_runner:,
         intentional_draw:,
         two_for_one:,
         self_reports:,
@@ -237,39 +210,6 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
       corp_id: id(player, 'corp'),
       runner_id: id(player, 'runner')
     }
-  end
-
-  def score_label(swiss_format, player1_side, score1, score1_corp, score1_runner, score2, score2_corp, score2_runner) # rubocop:disable Metrics/ParameterLists
-    # No scores reported.
-    return '-' if score1.nil? && score2.nil?
-
-    ws = winning_side(score1_corp, score1_runner, score2_corp, score2_runner)
-
-    # No winning side means double-sided swiss.
-    return "#{score1} - #{score2}" unless ws
-
-    if swiss_format == 'single_sided'
-      # Player 1 is on the right when corp.
-      return "#{score1} - #{score2} (#{ws})" if player1_side == 'corp'
-
-      return "#{score2} - #{score1} (#{ws})"
-
-    end
-
-    "#{score1} - #{score2} (#{ws})"
-  end
-
-  def winning_side(score1_corp, score1_runner, score2_corp, score2_runner)
-    corp_score = (score1_corp || 0) + (score2_corp || 0)
-    runner_score = (score1_runner || 0) + (score2_runner || 0)
-
-    if (corp_score - runner_score).zero?
-      nil
-    elsif (corp_score - runner_score).negative?
-      'R'
-    else
-      'C'
-    end
   end
 
   def name_with_pronouns(player)

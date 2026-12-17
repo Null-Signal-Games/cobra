@@ -43,7 +43,6 @@ function createPairing(overrides: Partial<Pairing>): Pairing {
 		score2: 0,
 		score2_corp: 0,
 		score2_runner: 0,
-		score_label: '-',
 		intentional_draw: false,
 		two_for_one: false,
 		self_reports: null,
@@ -108,7 +107,6 @@ describe('Me page results column', () => {
 		renderMePage(
 			createPairing({
 				reported: true,
-				score_label: '0 - 0',
 				self_reports: [
 					{
 						score1: 6,
@@ -151,7 +149,7 @@ describe('Me page results column', () => {
 	});
 
 	it('shows a win for a reported win', () => {
-		renderMePage(createPairing({ reported: true, score1: 6, score2: 0, score_label: '6 - 0' }));
+		renderMePage(createPairing({ reported: true, score1: 6, score2: 0 }));
 
 		expect(screen.getByText('W')).toBeInTheDocument();
 	});

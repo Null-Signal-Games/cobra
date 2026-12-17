@@ -257,53 +257,5 @@ RSpec.describe 'Beta::RoundsController' do
         expect(json_body['warnings']).to be_nil
       end
     end
-
-    describe 'score labels' do
-      # Score labels are "-" only when no score has been entered (nil scores). A real 0-0 score,
-      # whether entered by the tournament organizer or self-reported, is shown as "0 - 0".
-      let(:tournament) { create(:tournament) }
-      let(:round) { tournament.new_round! }
-      let(:player1) { create(:player, tournament:) }
-      let(:player2) { create(:player, tournament:) }
-      let(:player3) { create(:player, tournament:) }
-      let(:player4) { create(:player, tournament:) }
-
-      before { sign_in tournament.user }
-
-      it 'labels a 0-0 score as "0 - 0" and an unreported pairing as "-"' do
-        scored_zero = create(:pairing, round:, player1:, player2:, table_number: 1,
-                                       score1: 0, score1_corp: 0, score1_runner: 0,
-                                       score2: 0, score2_corp: 0, score2_runner: 0)
-        unreported = create(:pairing, round:, player1: player3, player2: player4, table_number: 2)
-        SelfReport.create!(pairing: unreported, report_player_id: tournament.user_id,
-                           score1: 0, score1_corp: 0, score1_runner: 0,
-                           score2: 0, score2_corp: 0, score2_runner: 0)
-
-        fetch_pairings_data
-
-        expect(pairings_by_id[scored_zero.id]['score_label']).to eq('0 - 0')
-        expect(pairings_by_id[unreported.id]['score_label']).to eq('-')
-      end
-
-      context 'with single-sided swiss' do
-        let(:tournament) { create(:tournament, :single_sided) }
-
-        it 'shows the winning side with player 1 as corp' do
-          pairing = create(:pairing, :player1_corp, round:, player1:, player2:, score1_corp: 3)
-
-          fetch_pairings_data
-
-          expect(pairings_by_id[pairing.id]['score_label']).to eq('3 - 0 (C)')
-        end
-
-        it "shows player 1's score on the right when player 1 is runner" do
-          pairing = create(:pairing, :player1_runner, round:, player1:, player2:, score1_runner: 3)
-
-          fetch_pairings_data
-
-          expect(pairings_by_id[pairing.id]['score_label']).to eq('0 - 3 (R)')
-        end
-      end
-    end
   end
 end

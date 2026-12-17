@@ -26,7 +26,12 @@ describe('BracketDisplay', () => {
 						winner_game: 3,
 						loser_game: 4,
 						bracket_type: 'upper',
-						score_label: '2-0 (C)',
+						score1: 2,
+						score1_corp: 2,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0,
 						player1: {
 							id: 1,
 							name_with_pronouns: 'evie (she/her)',
@@ -55,7 +60,12 @@ describe('BracketDisplay', () => {
 						winner_game: 3,
 						loser_game: 4,
 						bracket_type: 'upper',
-						score_label: '0-2 (R)',
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 2,
+						score2_corp: 2,
+						score2_runner: 0,
 						player1: {
 							id: 2,
 							name_with_pronouns: 'wiggles (he/him)',
@@ -85,7 +95,13 @@ describe('BracketDisplay', () => {
 						loser_game: null,
 						bracket_type: 'lower',
 						player1_seed: 4,
-						player2_seed: 2
+						player2_seed: 2,
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0
 					}
 				]
 			},
@@ -100,9 +116,14 @@ describe('BracketDisplay', () => {
 						winner_game: 6,
 						loser_game: 5,
 						bracket_type: 'upper',
-						score_label: undefined,
 						player1: undefined,
-						player2: undefined
+						player2: undefined,
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0
 					},
 					{
 						id: null,
@@ -111,9 +132,14 @@ describe('BracketDisplay', () => {
 						winner_game: 6,
 						loser_game: null,
 						bracket_type: 'lower',
-						score_label: undefined,
 						player1: undefined,
-						player2: undefined
+						player2: undefined,
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0
 					}
 				]
 			},
@@ -137,7 +163,13 @@ describe('BracketDisplay', () => {
 							side_label: 'Corp',
 							corp_id: { name: 'Near-Earth Hub', faction: 'nbn' },
 							runner_id: { name: 'Arissana', faction: 'shaper' }
-						}
+						},
+						score1: 0,
+						score1_corp: 0,
+						score1_runner: 0,
+						score2: 0,
+						score2_corp: 0,
+						score2_runner: 0
 					}
 				]
 			}
@@ -163,8 +195,8 @@ describe('BracketDisplay', () => {
 		});
 
 		expect(screen.getAllByText('evie (she/her)').length).toBeGreaterThan(0);
-		expect(screen.getByText('spiderbro (he/him)')).toBeDefined();
-		expect(screen.getByText('wiggles (he/him)')).toBeDefined();
+		expect(screen.getAllByText('spiderbro (he/him)').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('wiggles (he/him)').length).toBeGreaterThan(0);
 		expect(screen.getAllByText('locks (they/them)').length).toBeGreaterThan(0);
 	});
 

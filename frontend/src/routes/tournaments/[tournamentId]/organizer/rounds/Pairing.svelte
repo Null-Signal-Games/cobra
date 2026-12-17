@@ -139,7 +139,7 @@
 
 		<!-- Player report status badges -->
 		<div>
-			<ScoreDisplay {pairing} />
+			<ScoreDisplay {pairing} isSingleSided={stage.is_single_sided} />
 		</div>
 		{#if pairing.self_reports}
 			<div>
