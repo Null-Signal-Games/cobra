@@ -17,10 +17,10 @@ describe('MatchSlips', () => {
 		mockPairings = Array.from({ length: 8 }, (_, i) => {
 			const player1 = new Player();
 			player1.id = i * 2 + 1;
-			player1.name = `Player ${i * 2 + 1}`;
+			player1.name = `Player ${player1.id}`;
 			const player2 = new Player();
 			player2.id = i * 2 + 2;
-			player2.name = `Player ${i * 2 + 2}`;
+			player2.name = `Player ${player2.id}`;
 
 			return {
 				id: i + 1,

@@ -437,6 +437,7 @@ describe('V1Api', () => {
 
 			expect(player.id).toBe(5);
 			expect(player.name).toBe('Evie');
+			expect(player.pronouns).toBe('she/her');
 			expect(player.user_id).toBe(10);
 		});
 
