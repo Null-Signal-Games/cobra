@@ -18,7 +18,6 @@ const MockPlayerAlice: Player = {
 	id: 1,
 	name: 'Alice',
 	pronouns: 'she/her',
-	name_with_pronouns: 'Alice (she/her)',
 	side: null,
 	user_id: 1,
 	side_label: null,
@@ -136,7 +135,7 @@ describe('View Player Decks', () => {
 		const props = {
 			params: {
 				tournamentId: '1',
-				playerId: MockPlayerAlice.id.toString()
+				playerId: MockPlayerAlice.id?.toString() ?? ''
 			},
 			data: MockPageData
 		};

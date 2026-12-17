@@ -29,7 +29,6 @@ export const MockPlayerBob: Player = {
 	id: 2,
 	name: 'Bob',
 	pronouns: 'he/him',
-	name_with_pronouns: 'Bob (he/him)',
 	side: null,
 	user_id: 2,
 	side_label: null,

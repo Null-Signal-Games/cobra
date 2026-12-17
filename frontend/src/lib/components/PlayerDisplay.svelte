@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { type Pairing } from '#lib/model/Pairing.ts';
-	import type { Player } from '#lib/model/Player.ts';
+	import { name_with_pronouns, type Player } from '#lib/model/Player.ts';
 	import Identity from './identity/Identity.svelte';
 	import { showIdentities } from '#lib/utils/ShowIdentities.ts';
 
@@ -21,7 +21,7 @@
 
 <div class="{left_or_right}_player_name">
 	<!-- Name -->
-	{player.name_with_pronouns}
+	{name_with_pronouns(player)}
 
 	<!-- Side -->
 	{#if is_single_sided && pairing?.player1.id && pairing.player2.id}

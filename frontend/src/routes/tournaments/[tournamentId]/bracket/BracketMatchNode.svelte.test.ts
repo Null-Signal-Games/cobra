@@ -23,7 +23,8 @@ describe('BracketMatchNode', () => {
 		score2_runner: 0,
 		player1: {
 			id: 10,
-			name_with_pronouns: 'evie (she/her)',
+			name: 'evie',
+			pronouns: 'she/her',
 			seed: 1,
 			side: 'corp',
 			user_id: '10',
@@ -33,7 +34,8 @@ describe('BracketMatchNode', () => {
 		},
 		player2: {
 			id: 20,
-			name_with_pronouns: 'sindarin (he/him)',
+			name: 'sindarin',
+			pronouns: 'he/him',
 			seed: 2,
 			side: 'runner',
 			user_id: '20',

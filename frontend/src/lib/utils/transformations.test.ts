@@ -37,7 +37,7 @@ const evie = createPlayer({
 	id: 1,
 	user_id: 1,
 	name: 'evie',
-	name_with_pronouns: 'evie (she/her)',
+	pronouns: 'she/her',
 	corp_id: { name: 'Corp' } as never,
 	runner_id: { name: 'Runner' } as never
 });
@@ -46,14 +46,13 @@ const locks = createPlayer({
 	id: 2,
 	user_id: 2,
 	name: 'locks',
-	name_with_pronouns: 'locks (he/him)'
+	pronouns: 'he/him'
 });
 
 const bye = createPlayer({
-	id: 0,
+	id: null,
 	user_id: 0,
-	name: 'Bye',
-	name_with_pronouns: 'Bye'
+	name: 'Bye'
 });
 
 describe('transformations', () => {

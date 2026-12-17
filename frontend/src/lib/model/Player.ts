@@ -10,10 +10,9 @@ export interface PlayersData {
 }
 
 export class Player {
-	id = 0;
+	id: number | null = 0;
 	name = '';
 	pronouns = '';
-	name_with_pronouns = '';
 	user_id = 0;
 	corp_id = new Identity();
 	runner_id = new Identity();
@@ -42,4 +41,11 @@ export function playerRequestObject(player: Player) {
 		corp_deck: player.corp_deck ? deckRequestObject(player.corp_deck) : undefined,
 		runner_deck: player.runner_deck ? deckRequestObject(player.runner_deck) : undefined
 	};
+}
+
+export function name_with_pronouns(player: Player) {
+	if (!player.id) {
+		return '(Bye)';
+	}
+	return player.pronouns ? `${player.name} (${player.pronouns})` : player.name;
 }

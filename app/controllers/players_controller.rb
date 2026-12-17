@@ -82,9 +82,9 @@ class PlayersController < ApplicationController # rubocop:disable Metrics/ClassL
           player[:position] = r['position']
           player[:player] = {
             id: r['player_id'],
+            name: r['player_name'],
+            pronouns: r['player_pronouns'],
             active: r['player_active'],
-            name_with_pronouns:
-              "#{r['player_name']}#{" (#{r['player_pronouns']})" if r['player_pronouns'].present?}",
             corp_id: {
               name: r['corp_id_name'],
               faction: r['corp_id_faction']
@@ -100,9 +100,9 @@ class PlayersController < ApplicationController # rubocop:disable Metrics/ClassL
         player = {
           player: {
             id: r['player_id'],
+            name: r['player_name'],
+            pronouns: r['player_pronouns'],
             active: r['player_active'],
-            name_with_pronouns:
-              "#{r['player_name']}#{" (#{r['player_pronouns']})" if r['player_pronouns'].present?}",
             corp_id: { name: nil, faction: nil },
             runner_id: { name: nil, faction: nil }
           },

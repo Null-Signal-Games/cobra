@@ -130,7 +130,6 @@ function createMockAlice(): Player {
 		id: 1,
 		name: 'Alice',
 		pronouns: 'she/her',
-		name_with_pronouns: '',
 		user_id: 1,
 		corp_id: {
 			name: 'A Teia: IP Recovery',
@@ -156,7 +155,6 @@ function createMockBob(): Player {
 		id: 2,
 		name: 'Bob',
 		pronouns: 'he/him',
-		name_with_pronouns: '',
 		user_id: 2,
 		corp_id: {
 			name: 'BANGUN: When Disaster Strikes',

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { CutStage } from '#lib/model/Standings.ts';
+	import { name_with_pronouns, type CutStage } from '#lib/model/Standings.ts';
 	import Identity from '#lib/components/identity/Identity.svelte';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import { resolve } from '$app/paths';
@@ -30,7 +30,7 @@
 			<tr>
 				<td>{standing.position}</td>
 				{#if standing.player}
-					<td>{standing.player.name_with_pronouns}</td>
+					<td>{name_with_pronouns(standing.player)}</td>
 					{#if standing.policy.view_decks}
 						<td>
 							<a

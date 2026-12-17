@@ -10,12 +10,7 @@ export function getProcessedPairings(
 	includeByes: boolean
 ): Pairing[] {
 	const sorted = [...pairings]
-		.filter(
-			(p) =>
-				includeByes ||
-				(p.player1.name_with_pronouns !== '(Bye)' &&
-					p.player2.name_with_pronouns !== '(Bye)')
-		)
+		.filter((p) => includeByes || (p.player1.id && p.player2.id))
 		.sort(sortByTableNumber);
 	if (!collated || sorted.length < 5) {
 		return sorted;

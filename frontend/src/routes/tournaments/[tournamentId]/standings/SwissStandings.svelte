@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { SwissStage } from '#lib/model/Standings.ts';
+	import { type SwissStage, name_with_pronouns } from '#lib/model/Standings.ts';
 	import Identity from '#lib/components/identity/Identity.svelte';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import Tooltip from '#lib/components/Tooltip.svelte';
@@ -60,7 +60,7 @@
 			<tr>
 				<td>{standing.position}</td>
 				<td class="d-flex flex-row space-x-2">
-					<p class="mr-2">{standing.player.name_with_pronouns}</p>
+					<p class="mr-2">{name_with_pronouns(standing.player)}</p>
 					{#if !standing.player.active}
 						<Tooltip text="(dropped)">
 							<FontAwesomeIcon icon="sign-out" />

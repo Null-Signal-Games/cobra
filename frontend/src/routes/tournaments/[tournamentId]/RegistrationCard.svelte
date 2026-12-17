@@ -1,6 +1,6 @@
 <script lang="ts">
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
-	import type { Player } from '#lib/model/Player.ts';
+	import { name_with_pronouns, type Player } from '#lib/model/Player.ts';
 	import type { Tournament } from '#lib/model/Tournament.ts';
 	import type { IdentityNames } from '#lib/model/Identity.ts';
 	import { resolve } from '$app/paths';
@@ -77,7 +77,7 @@
 			<li class="list-group-item">
 				<div class="small text-secondary">Name:</div>
 				<div aria-label="name">
-					{playerEdit.name_with_pronouns}
+					{name_with_pronouns(playerEdit)}
 				</div>
 			</li>
 			<li class="list-group-item">

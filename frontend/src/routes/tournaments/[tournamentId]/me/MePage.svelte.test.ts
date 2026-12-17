@@ -26,8 +26,8 @@ const createPlayer = (overrides: Partial<Player>): Player =>
 		...overrides
 	}) as Player;
 
-const me = createPlayer({ id: 1, user_id: 1, name: 'evie', name_with_pronouns: 'evie' });
-const opponent = createPlayer({ id: 2, user_id: 2, name: 'locks', name_with_pronouns: 'locks' });
+const me = createPlayer({ id: 1, user_id: 1, name: 'evie' });
+const opponent = createPlayer({ id: 2, user_id: 2, name: 'locks' });
 
 function createPairing(overrides: Partial<Pairing>): Pairing {
 	return {

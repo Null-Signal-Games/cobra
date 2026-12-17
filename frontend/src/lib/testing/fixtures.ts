@@ -40,8 +40,7 @@ export function makePlayer(overrides: Partial<Player> = {}): Player {
 	return Object.assign(new Player(), {
 		id: 1,
 		name,
-		// Same format as the server.
-		name_with_pronouns: pronouns ? `${name} (${pronouns})` : name,
+		pronouns,
 		user_id: 1,
 		active: true,
 		...overrides
@@ -51,11 +50,8 @@ export function makePlayer(overrides: Partial<Player> = {}): Player {
 // A bye, as the server sends it (player_hash_json(nil)).
 export function makeBye(): Player {
 	return makePlayer({
-		id: null as unknown as number,
-		name: null as unknown as string,
-		name_with_pronouns: '(Bye)',
-		user_id: null as unknown as number,
-		include_in_stream: null as unknown as boolean
+		id: null,
+		name: ''
 	});
 }
 

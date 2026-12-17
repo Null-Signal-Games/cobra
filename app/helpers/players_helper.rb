@@ -7,7 +7,6 @@ module PlayersHelper # rubocop:disable Style/Documentation
       id: player&.id || 0,
       name: player&.name,
       pronouns: player&.pronouns,
-      name_with_pronouns: name_with_pronouns(player),
       user_id: player&.user_id,
       corp_id: id(player, 'corp'),
       runner_id: id(player, 'runner'),
@@ -27,7 +26,6 @@ module PlayersHelper # rubocop:disable Style/Documentation
       id: player && player['id'],
       name: player && player['name'],
       pronouns: player && player['pronouns'],
-      name_with_pronouns: hash_name_with_pronouns(player),
       user_id: player && player['user_id'],
       corp_id: id(player, 'corp'),
       runner_id: id(player, 'runner'),
@@ -43,18 +41,6 @@ module PlayersHelper # rubocop:disable Style/Documentation
   end
 
   private
-
-  def name_with_pronouns(player)
-    return '(Bye)' if player.nil?
-
-    player.pronouns.present? ? "#{player.name} (#{player.pronouns})" : player.name
-  end
-
-  def hash_name_with_pronouns(player)
-    return '(Bye)' if player.nil?
-
-    player['pronouns'].present? ? "#{player['name']} (#{player['pronouns']})" : player['name']
-  end
 
   def id(player, side)
     return { name: '', faction: '' } if player.nil?

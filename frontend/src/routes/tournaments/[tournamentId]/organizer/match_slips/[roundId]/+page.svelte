@@ -4,6 +4,7 @@
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import type { PageProps } from './$types';
 	import { getProcessedPairings } from './collate.ts';
+	import { name_with_pronouns } from '#lib/model/Player.ts';
 
 	let { data, params }: PageProps = $props();
 
@@ -87,7 +88,7 @@
 									{#if blank}
 										&nbsp;
 									{:else}
-										{pairing.player1.name_with_pronouns || pairing.player1.name}
+										{name_with_pronouns(pairing.player1)}
 									{/if}
 								</td>
 								<td></td>
@@ -100,7 +101,7 @@
 									{#if blank}
 										&nbsp;
 									{:else}
-										{pairing.player2.name_with_pronouns || pairing.player2.name}
+										{name_with_pronouns(pairing.player2)}
 									{/if}
 								</td>
 								<td></td>

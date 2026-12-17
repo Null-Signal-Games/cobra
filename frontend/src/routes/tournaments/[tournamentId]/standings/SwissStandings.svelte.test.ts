@@ -17,8 +17,9 @@ describe('SwissStandings', () => {
 				position: 1,
 				player: {
 					id: 101,
+					name: 'Lia',
+					pronouns: 'she/her',
 					active: true,
-					name_with_pronouns: 'Lia (she/her)',
 					corp_id: { name: 'Near-Earth Hub', faction: 'nbn' },
 					runner_id: { name: 'Arissana', faction: 'shaper' }
 				},
@@ -36,8 +37,9 @@ describe('SwissStandings', () => {
 				position: 2,
 				player: {
 					id: 102,
+					name: 'plural',
+					pronouns: 'he/him',
 					active: false,
-					name_with_pronouns: 'plural (he/him)',
 					corp_id: { name: 'Jinteki: PE', faction: 'jinteki' },
 					runner_id: { name: 'Hoshiko', faction: 'anarch' }
 				},

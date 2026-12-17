@@ -18,13 +18,13 @@ vi.mock('$app/state', () => ({ page: mockPage }));
 const plural: Player = {
 	...MockPlayerAlice,
 	name: 'plural',
-	name_with_pronouns: 'plural',
+	pronouns: 'he/him',
 	user_id: 1
 };
 const spiderbro: Player = {
 	...MockPlayerBob,
 	name: 'spiderbro',
-	name_with_pronouns: 'spiderbro',
+	pronouns: 'he/him',
 	user_id: 2
 };
 

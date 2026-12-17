@@ -29,7 +29,6 @@ export const MockTournament = new Tournament({
 export const MockPlayerAlice: Player = {
 	id: 1,
 	name: 'Alice',
-	name_with_pronouns: '',
 	side: 'corp',
 	user_id: 1,
 	side_label: null,
@@ -48,7 +47,6 @@ export const MockPlayerBob: Player = {
 	id: 2,
 	name: 'Bob',
 	pronouns: 'he/him',
-	name_with_pronouns: 'Bob (he/him)',
 	side: null,
 	user_id: 2,
 	side_label: null,

@@ -90,9 +90,6 @@ export class V1Adapter {
 		player.id = id;
 		player.name = p.attributes.name;
 		player.pronouns = p.attributes.pronouns ?? '';
-		player.name_with_pronouns = player.pronouns
-			? `${player.name} (${player.pronouns})`
-			: player.name;
 		player.user_id = p.attributes.user_id;
 		player.active = p.attributes.active;
 		player.fixed_table_number = p.attributes.fixed_table_number ?? null;

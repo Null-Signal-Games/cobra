@@ -40,17 +40,21 @@ export const load: PageLoad = async ({ parent, params, fetch }) => {
 			props.runnerPlayer = pairing.player1;
 		}
 
-		const corpDeck = (await betaApi.loadDecks(tournamentId, props.corpPlayer.id, fetch)).find(
-			(d) => d.details.side_id === 'corp'
-		);
+		const corpDeck = props.corpPlayer.id
+			? (await betaApi.loadDecks(tournamentId, props.corpPlayer.id, fetch)).find(
+					(d) => d.details.side_id === 'corp'
+				)
+			: undefined;
 		if (corpDeck) {
 			props.corpPlayerDeck = corpDeck;
 			sortCards(props.corpPlayerDeck.cards);
 		}
 
-		const runnerDeck = (
-			await betaApi.loadDecks(tournamentId, props.runnerPlayer.id, fetch)
-		).find((d) => d.details.side_id === 'runner');
+		const runnerDeck = props.runnerPlayer.id
+			? (await betaApi.loadDecks(tournamentId, props.runnerPlayer.id, fetch)).find(
+					(d) => d.details.side_id === 'runner'
+				)
+			: undefined;
 		if (runnerDeck) {
 			props.runnerPlayerDeck = runnerDeck;
 			sortCards(props.runnerPlayerDeck.cards);

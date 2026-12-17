@@ -437,8 +437,8 @@ describe('V1Api', () => {
 
 			expect(player.id).toBe(5);
 			expect(player.name).toBe('Evie');
+			expect(player.pronouns).toBe('she/her');
 			expect(player.user_id).toBe(10);
-			expect(player.name_with_pronouns).toBe('Evie (she/her)');
 		});
 
 		it('returns default Player with id 0 and user_id when not found', async () => {

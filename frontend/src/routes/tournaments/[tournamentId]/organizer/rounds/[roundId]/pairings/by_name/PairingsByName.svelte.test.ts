@@ -8,10 +8,11 @@ import type { Round } from '#lib/model/Round.ts';
 import type { Stage } from '#lib/model/Stage.ts';
 import { TournamentPolicies } from '#lib/model/Tournament.ts';
 
-function createPlayer(name: string, sideLabel?: string): Player {
+function createPlayer(id: number, name: string, sideLabel?: string): Player {
 	const p = new Player();
+	p.id = id;
 	p.name = name;
-	p.name_with_pronouns = `${name} (they/them)`;
+	p.pronouns = 'they/them';
 	p.side_label = sideLabel ?? null;
 	return p;
 }
@@ -47,12 +48,12 @@ function createPairing(id: number, tableNumber: number, player1: Player, player2
 
 describe('pairings_by_name helper logic', () => {
 	it('formats player display with side for single-sided swiss', () => {
-		const p = createPlayer('Alice', '(Corp)');
+		const p = createPlayer(1, 'Alice', '(Corp)');
 		expect(formatPlayerDisplay(p, true)).toBe('Alice (they/them) (Corp)');
 	});
 
 	it('formats player display without side for non-single-sided formats', () => {
-		const p = createPlayer('Alice', '(Corp)');
+		const p = createPlayer(1, 'Alice', '(Corp)');
 		expect(formatPlayerDisplay(p, false)).toBe('Alice (they/them)');
 	});
 
@@ -62,14 +63,12 @@ describe('pairings_by_name helper logic', () => {
 	});
 
 	it('generates pairings by name listed twice and sorted alphabetically', () => {
-		const jack = createPlayer('Jack');
-		const jill = createPlayer('Jill');
-		const snap = createPlayer('Snap');
-		const crackle = createPlayer('Crackle');
-		const pop = createPlayer('Pop');
+		const jack = createPlayer(1, 'Jack');
+		const jill = createPlayer(2, 'Jill');
+		const snap = createPlayer(3, 'Snap');
+		const crackle = createPlayer(4, 'Crackle');
+		const pop = createPlayer(5, 'Pop');
 		const bye = new Player();
-		bye.name = '(Bye)';
-		bye.name_with_pronouns = '(Bye)';
 
 		const pairings = [
 			createPairing(1, 1, jack, jill),
@@ -119,8 +118,8 @@ describe('pairings_by_name helper logic', () => {
 	});
 
 	it('appends sides when format is single_sided_swiss', () => {
-		const alice = createPlayer('Alice', '(Corp)');
-		const bob = createPlayer('Bob', '(Runner)');
+		const alice = createPlayer(1, 'Alice', '(Corp)');
+		const bob = createPlayer(2, 'Bob', '(Runner)');
 		const pairings = [createPairing(1, 1, alice, bob)];
 
 		const rows = generatePairingsByName(pairings, 'single_sided_swiss', true);
@@ -158,8 +157,8 @@ describe('PairingsByName Page Component', () => {
 		number: 2,
 		completed: false,
 		pairings: [
-			createPairing(1, 1, createPlayer('Jack'), createPlayer('Jill')),
-			createPairing(2, 2, createPlayer('Snap'), createPlayer('Crackle'))
+			createPairing(1, 1, createPlayer(1, 'Jack'), createPlayer(2, 'Jill')),
+			createPairing(2, 2, createPlayer(3, 'Snap'), createPlayer(4, 'Crackle'))
 		],
 		pairings_reported: 0,
 		length_minutes: 65,
