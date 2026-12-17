@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { V1Api, v1Api } from '#lib/api/v1.ts';
 import { ApiBase } from '#lib/api/apiBase.ts';
 import { globalMessages } from '#lib/utils/GlobalMessageState.svelte.ts';
+import { DEFAULT_TIMER } from './v1ApiTypes';
 
 describe('V1Api', () => {
 	const mockFetch = vi.fn<typeof fetch>();
@@ -453,6 +454,64 @@ describe('V1Api', () => {
 
 			expect(player.id).toBe(0);
 			expect(player.user_id).toBe(999);
+		});
+	});
+
+	describe('loadCurrentRoundTimer', () => {
+		it('has rounds and started timer', async () => {
+			mockFetch.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						data: [
+							{
+								id: '9',
+								type: 'rounds',
+								attributes: {
+									timer: {
+										show: true,
+										running: true,
+										paused: false,
+										started: true,
+										state: {
+											started: true,
+											paused: false,
+											finish_time: '2026-12-01T20:00:00.000Z'
+										}
+									}
+								}
+							}
+						]
+					})
+				)
+			);
+			const timer = await api.loadCurrentRoundTimer(42, mockFetch);
+			const { url } = getFetchCall();
+			expect(url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/rounds?sort=-id&page[size]=1&extra_fields[rounds]=timer'
+			);
+			expect(timer.running).toBe(true);
+			expect(timer.state.finish_time).toBe('2026-12-01T20:00:00.000Z');
+		});
+
+		it('no rounds / no tournament returns default timer', async () => {
+			mockFetch.mockResolvedValueOnce(
+				new Response(
+					JSON.stringify({
+						data: []
+					})
+				)
+			);
+			const timer = await api.loadCurrentRoundTimer(42, mockFetch);
+			const { url } = getFetchCall();
+			expect(url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/rounds?sort=-id&page[size]=1&extra_fields[rounds]=timer'
+			);
+			expect(timer).toBe(DEFAULT_TIMER);
+		});
+
+		it('returns the default timer when the request fails', async () => {
+			mockFetch.mockResolvedValueOnce(new Response('', { status: 500 }));
+			expect(await api.loadCurrentRoundTimer(42, mockFetch)).toEqual(DEFAULT_TIMER);
 		});
 	});
 });
