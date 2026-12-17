@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { V1Api, v1Api } from '#lib/api/v1.ts';
+import { DEFAULT_TIMER } from '#lib/api/v1ApiTypes.ts';
 import { ApiBase } from '#lib/api/apiBase.ts';
 import { globalMessages } from '#lib/utils/GlobalMessageState.svelte.ts';
-import { DEFAULT_TIMER } from './v1ApiTypes';
 
 describe('V1Api', () => {
 	const mockFetch = vi.fn<typeof fetch>();
