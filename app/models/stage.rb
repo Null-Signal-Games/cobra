@@ -63,6 +63,7 @@ class Stage < ApplicationRecord # rubocop:disable Style/Documentation
     standing_rows.destroy_all
     standings.each_with_index do |standing, i|
       standing_rows.create(
+        tournament_id:,
         position: i + 1,
         player: standing.player,
         points: standing.points,
