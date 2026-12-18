@@ -22,7 +22,7 @@ module PairingStrategies
 
       ActiveRecord::Base.transaction do
         @plain_pairings.each do |pp|
-          p = Pairing.new(round:, stage_id: round.stage_id, tournament_id: round.tournament_id,
+          p = Pairing.new(round:, stage: round.stage, tournament: round.tournament,
                           player1_id: pp.player1&.id, player2_id: pp.player2&.id, table_number: pp.table_number)
           if pp.bye?
             if pp.player1.nil?
