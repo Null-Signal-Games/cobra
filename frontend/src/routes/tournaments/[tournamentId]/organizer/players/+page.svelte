@@ -19,7 +19,7 @@
 	let tournamentId: number = $derived(parseInt(params.tournamentId));
 
 	let players = $derived(data.players);
-	let tournament = $derived(players.tournament);
+	let tournament = $derived(data.tournamentData.tournament);
 	let identityNames = $derived(data.identities);
 	let newPlayer = $state(new Player());
 

@@ -93,7 +93,7 @@ describe('EditRound', () => {
 	function renderEditRound() {
 		const props = {
 			params: {
-				tournamentId: MockRoundData.tournament.id.toString(),
+				tournamentId: '1',
 				roundId: MockRoundData.round.id.toString()
 			},
 			data: MockPageData
@@ -187,7 +187,7 @@ describe('EditRound', () => {
 			await user.click(screen.getByRole('button', { name: /delete round/i }));
 
 			expect(betaApi.deleteRound).toHaveBeenCalledOnce();
-			expect(goto).toHaveBeenCalledExactlyOnceWith('/tournaments/0/organizer/rounds', {
+			expect(goto).toHaveBeenCalledExactlyOnceWith('/tournaments/1/organizer/rounds', {
 				refreshAll: true
 			});
 		});
@@ -302,7 +302,7 @@ describe('EditRound', () => {
 			await user.click(screen.getByRole('button', { name: /Save/ }));
 
 			expect(betaApi.saveSOSWeighting).toHaveBeenCalledExactlyOnceWith(
-				MockRoundData.tournament.id,
+				1,
 				MockRoundData.round.id,
 				0.8
 			);

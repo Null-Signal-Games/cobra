@@ -1,9 +1,8 @@
 import { deckRequestObject, type Deck } from './Deck.ts';
 import { Identity } from './Identity.ts';
-import type { Tournament, TournamentPolicies } from './Tournament.ts';
+import type { TournamentPolicies } from './Tournament.ts';
 
 export interface PlayersData {
-	tournament: Tournament;
 	tournamentPolicies: TournamentPolicies;
 	activePlayers: Player[];
 	droppedPlayers: Player[];

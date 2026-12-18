@@ -10,7 +10,6 @@ class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLe
       policy: {
         update: @tournament.user == current_user
       },
-      tournament: helpers.tournament_json(@tournament),
       stages: pairings_data_stages(params[:user_id]&.to_i),
       warnings: ([@tournament.current_stage&.validate_table_count] if policy(@tournament).update?)
     }
