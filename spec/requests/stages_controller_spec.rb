@@ -7,7 +7,7 @@ RSpec.describe StagesController do
 
   describe '#update' do
     it 'replaces the table ranges for the tournament organizer' do
-      stage.table_ranges.create!(first_table: 1, last_table: 5)
+      stage.table_ranges.create!(first_table: 1, last_table: 5, tournament_id: stage.tournament_id)
       sign_in tournament.user
 
       json_patch path, stage: { table_ranges: [{ first_table: 10, last_table: 20 }] }

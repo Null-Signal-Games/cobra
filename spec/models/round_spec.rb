@@ -36,7 +36,7 @@ RSpec.describe Round do
     let(:tournament) { round.tournament }
 
     before do
-      round.pairings.create(player1: snap, player2: crackle)
+      create(:pairing, round:, player1: snap, player2: crackle)
     end
 
     it 'returns players who have not been paired' do
