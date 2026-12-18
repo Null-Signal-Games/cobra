@@ -75,7 +75,7 @@ RSpec.describe 'Public API Stages' do
 
       before do
         %w[plural spiderbro jo_z lia].each { |name| create(:player, tournament:, name:) }
-        TableRange.create!(stage: current_stage, first_table: 1, last_table: 1)
+        TableRange.create!(tournament:, stage: current_stage, first_table: 1, last_table: 1)
       end
 
       it 'is absent unless requested' do
