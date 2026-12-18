@@ -130,7 +130,8 @@ RSpec.describe 'Public API Pairings' do
       end
 
       it 'is false once the player has reported' do
-        SelfReport.create!(pairing:, report_player_id: player_user.id, score1: 3, score2: 0)
+        SelfReport.create!(tournament:, stage:, round:, pairing:, report_player_id: player_user.id, score1: 3,
+                           score2: 0)
         sign_in_api(player_user)
         expect(pairing_attributes['can_self_report']).to be(false)
       end
@@ -149,8 +150,12 @@ RSpec.describe 'Public API Pairings' do
     describe 'self_reports sideload' do
       let(:evie) { create(:user) }
       let(:sindarin) { create(:user) }
-      let!(:evie_report) { SelfReport.create!(pairing:, report_player_id: evie.id, score1: 3, score2: 0) }
-      let!(:sindarin_report) { SelfReport.create!(pairing:, report_player_id: sindarin.id, score1: 0, score2: 3) }
+      let!(:evie_report) do
+        SelfReport.create!(tournament:, stage:, round:, pairing:, report_player_id: evie.id, score1: 3, score2: 0)
+      end
+      let!(:sindarin_report) do
+        SelfReport.create!(tournament:, stage:, round:, pairing:, report_player_id: sindarin.id, score1: 0, score2: 3)
+      end
 
       def sideloaded_report_ids
         get "#{pairing_path}?include=self_reports"
