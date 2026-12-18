@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 class Pairing < ApplicationRecord # rubocop:disable Style/Documentation
+  belongs_to :tournament
+  belongs_to :stage
   belongs_to :round, touch: true
   belongs_to :player1, class_name: 'Player', optional: true
   belongs_to :player2, class_name: 'Player', optional: true
-  has_one :tournament, through: :round
-  has_one :stage, through: :round
 
   has_many :self_reports, dependent: :destroy
 
