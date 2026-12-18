@@ -8,8 +8,9 @@ RSpec.describe 'Beta::PlayersController #decks' do
   let(:other_player) { create(:player, tournament:, user: other_user) }
 
   before do
-    Deck.create!(player:, user: player_user, side_id: 'corp', name: 'Player Corp')
-    Deck.create!(player: other_player, user: other_user, side_id: 'corp', name: 'Other Corp')
+    Deck.create!(player:, tournament_id: tournament.id, user: player_user, side_id: 'corp', name: 'Player Corp')
+    Deck.create!(player: other_player, tournament_id: tournament.id, user: other_user, side_id: 'corp',
+                 name: 'Other Corp')
   end
 
   def deck_names

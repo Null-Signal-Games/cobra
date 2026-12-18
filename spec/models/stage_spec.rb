@@ -56,7 +56,7 @@ RSpec.describe Stage do
     let(:player2) { create(:player, tournament:, skip_registration: true) }
 
     before do
-      stage.players << player1
+      create(:registration, stage:, player: player1)
     end
 
     it 'only returns players from this stage' do
@@ -175,8 +175,8 @@ RSpec.describe Stage do
     let(:round2) { create(:round, stage:, completed: false) }
 
     it 'generates standing row entries' do
-      stage.players << jack
-      stage.players << jill
+      create(:registration, stage:, player: jack)
+      create(:registration, stage:, player: jill)
       create(:pairing, round: round1, player1: jack, player2: jill, score1_corp: 3, score1_runner: 3)
       create(:pairing, round: round2, player1: jack, player2: jill, score1_corp: 3, score2_corp: 3)
 
