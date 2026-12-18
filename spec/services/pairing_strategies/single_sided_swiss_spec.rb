@@ -480,7 +480,8 @@ RSpec.describe PairingStrategies::SingleSidedSwiss do
         end
 
         it 'allows repeat matchups' do
-          create(:pairing, player1: jack, player2: hansel)
+          earlier_round = create(:round, stage:, completed: true)
+          create(:pairing, round: earlier_round, player1: jack, player2: hansel)
 
           pairer.pair!
 
@@ -492,8 +493,9 @@ RSpec.describe PairingStrategies::SingleSidedSwiss do
         end
 
         it 'avoids third matchups' do
-          create(:pairing, player1: jack, player2: hansel)
-          create(:pairing, player1: jack, player2: hansel)
+          create_list(:round, 2, stage:, completed: true).each do |earlier_round|
+            create(:pairing, round: earlier_round, player1: jack, player2: hansel)
+          end
 
           pairer.pair!
 
@@ -505,9 +507,10 @@ RSpec.describe PairingStrategies::SingleSidedSwiss do
 
         context 'when side bias is bad for repeat matchup' do
           before do
-            create(:pairing, player1: jack, side: :player1_is_corp)
-            create(:pairing, player1: hansel, side: :player1_is_runner)
-            create(:pairing, player1: jack, player2: hansel, side: :player1_is_runner)
+            earlier_rounds = create_list(:round, 2, stage:, completed: true)
+            create(:pairing, round: earlier_rounds[0], player1: jack, side: :player1_is_corp)
+            create(:pairing, round: earlier_rounds[0], player1: hansel, side: :player1_is_runner)
+            create(:pairing, round: earlier_rounds[1], player1: jack, player2: hansel, side: :player1_is_runner)
           end
 
           it 'avoids repeat matchups' do
