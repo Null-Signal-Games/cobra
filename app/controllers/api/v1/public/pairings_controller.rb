@@ -29,6 +29,7 @@ module Api
             tournaments_scope = tournaments_scope.or(private_owned_scope)
           end
           Pairing.joins(:round).where(rounds: { tournament: tournaments_scope })
+                 .preload(:round, :stage, :tournament, :player1, :player2)
         end
       end
     end

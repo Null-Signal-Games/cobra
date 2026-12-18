@@ -6,7 +6,6 @@ class Round < ApplicationRecord # rubocop:disable Style/Documentation
   has_many :pairings, -> { order(:table_number) }, dependent: :destroy # rubocop:disable Rails/InverseOf
   has_many :round_timer_activations, dependent: :destroy
 
-  default_scope { order(number: :asc) }
   scope :complete, -> { where(completed: true) }
 
   after_update :cache_standings!, if: proc { saved_change_to_completed? && completed? }

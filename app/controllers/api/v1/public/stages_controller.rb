@@ -28,7 +28,7 @@ module Api
             private_owned_scope = Tournament.where(private: true, user_id: current_user.id)
             tournaments_scope = tournaments_scope.or(private_owned_scope)
           end
-          Stage.where(tournament: tournaments_scope)
+          Stage.where(tournament: tournaments_scope).preload(tournament: :user)
         end
       end
     end

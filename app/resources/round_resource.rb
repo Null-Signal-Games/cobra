@@ -10,6 +10,7 @@ class RoundResource < ApplicationResource
   end
 
   self.default_page_size = 50
+  self.default_sort = [{ id: :asc }]
 
   attribute :id, :integer
   attribute :stage_id, :integer
@@ -21,6 +22,18 @@ class RoundResource < ApplicationResource
 
   attribute :created_at, :datetime
   attribute :updated_at, :datetime
+
+  # Only sent when requested with extra_fields[rounds]=timer, since it queries timer activations per round.
+  extra_attribute :timer, :hash do
+    timer = @object.timer
+    {
+      show: timer.show?,
+      running: timer.running?,
+      paused: timer.paused?,
+      started: timer.started?,
+      state: timer.state.to_h.as_json
+    }
+  end
 
   belongs_to :stage do
     link do |round|

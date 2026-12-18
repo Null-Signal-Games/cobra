@@ -59,14 +59,13 @@ class PlayerResource < ApplicationResource
   # Clearing the FKs on the loaded records hides the identities, relationships and sideloads.
   def resolve(scope)
     players = super
-    viewer = context.respond_to?(:current_user) ? context.current_user : nil
     tournaments = Tournament.where(id: players.map(&:tournament_id).uniq).index_by(&:id)
     visible = Hash.new { |cache, tournament_id| cache[tournament_id] = tournaments[tournament_id]&.show_identities? }
 
     players.each do |player|
       tournament = tournaments[player.tournament_id]
       next if visible[player.tournament_id]
-      next if viewer && (tournament&.user_id == viewer.id || player.user_id == viewer.id)
+      next if tournament_organizer?(tournament) || (viewer && player.user_id == viewer.id)
 
       player.corp_identity_ref_id = nil
       player.runner_identity_ref_id = nil
