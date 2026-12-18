@@ -11,6 +11,14 @@ export interface RequestOptions {
 	body?: unknown;
 }
 
+function errorText(e: unknown): string {
+	if (typeof e === 'object' && e !== null) {
+		const { detail, title } = e as { detail?: string; title?: string };
+		return detail ?? title ?? JSON.stringify(e);
+	}
+	return String(e);
+}
+
 export class ApiBase {
 	readonly baseUrl: string;
 	readonly defaultFetch: typeof fetch;
@@ -121,10 +129,10 @@ export class ApiBase {
 							);
 						}
 					} else if (Array.isArray(parsed.errors)) {
-						errorMessage = parsed.errors.join(', ');
+						errorMessage = parsed.errors.map(errorText).join(', ');
 						if (response.status === 422) {
 							validationError = new ValidationError(
-								{ base: parsed.errors.map(String) },
+								{ base: parsed.errors.map(errorText) },
 								errorMessage
 							);
 						}
