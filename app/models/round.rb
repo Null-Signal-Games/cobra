@@ -5,6 +5,7 @@ class Round < ApplicationRecord # rubocop:disable Style/Documentation
   belongs_to :tournament, touch: true
   has_many :pairings, -> { order(:table_number) }, dependent: :destroy # rubocop:disable Rails/InverseOf
   has_many :round_timer_activations, dependent: :destroy
+  has_many :self_reports
 
   scope :complete, -> { where(completed: true) }
 
