@@ -3,7 +3,6 @@ import type { PairingsData, RoundData } from '#lib/api/betaTypes.ts';
 import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
 import { type Player, playerRequestObject, type PlayersData } from '#lib/model/Player.ts';
-import type { RoundTimer } from '#lib/model/Round.ts';
 import type { ScoreReport } from '#lib/model/ScoreReport.ts';
 import type { Stats, CutStats } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
@@ -95,14 +94,6 @@ export class BetaApi {
 		return this.api.getOrThrow<CutStats>(
 			`/beta/tournaments/${tournamentId}/cut_conversion_rates`,
 			altFetch
-		);
-	}
-
-	loadCurrentRoundTimer(tournamentId: number, altFetch = fetch): Promise<RoundTimer> {
-		return this.api.getOrThrow<RoundTimer>(
-			`/beta/tournaments/${tournamentId}/current_round_timer`,
-			altFetch,
-			''
 		);
 	}
 

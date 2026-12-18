@@ -1,3 +1,4 @@
+import type { RoundTimer } from '#lib/model/Round.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 
 // The JSON::API response types common between all entity types.
@@ -115,4 +116,33 @@ export type PlayersResponse = ApiResponse<PlayerInfo, IdentityInfo>;
 export interface PlayerResponse {
 	data: PlayerInfo;
 	included?: IdentityInfo[];
+}
+
+export const DEFAULT_TIMER: RoundTimer = {
+	show: false,
+	running: false,
+	paused: false,
+	started: false,
+	state: { started: false, paused: false }
+};
+
+export interface RoundAttributes {
+	tournament_id: number;
+	stage_id: number;
+	number: number;
+	completed: boolean;
+	length_minutes: number;
+	weight: number;
+	timer?: RoundTimer;
+}
+
+export interface RoundInfo {
+	id: string;
+	type?: string;
+	attributes: RoundAttributes;
+}
+
+export type RoundsResponse = ApiResponse<RoundInfo>;
+export interface RoundResponse {
+	data: RoundInfo;
 }
