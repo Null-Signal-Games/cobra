@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,8 +73,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "quantity"
     t.string "title"
     t.datetime "updated_at", null: false
-    t.integer "player_id"
-    t.integer "tournament_id"
+    t.integer "player_id", null: false
+    t.integer "tournament_id", null: false
     t.index ["deck_id"], name: "index_deck_cards_on_deck_id"
     t.index ["player_id"], name: "index_deck_cards_on_player_id"
     t.index ["tournament_id"], name: "index_deck_cards_on_tournament_id"
@@ -103,7 +103,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.string "side_id"
     t.datetime "updated_at", null: false
     t.integer "user_id"
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.index ["player_id"], name: "index_decks_on_player_id"
     t.index ["tournament_id"], name: "index_decks_on_tournament_id"
     t.index ["user_id"], name: "index_decks_on_user_id"
@@ -171,8 +171,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "table_number"
     t.boolean "two_for_one", default: false, null: false
     t.datetime "updated_at", precision: nil, default: -> { "now()" }, null: false
-    t.integer "stage_id"
-    t.integer "tournament_id"
+    t.integer "stage_id", null: false
+    t.integer "tournament_id", null: false
     t.index ["player1_id"], name: "index_pairings_on_player1_id"
     t.index ["player2_id"], name: "index_pairings_on_player2_id"
     t.index ["round_id"], name: "index_pairings_on_round_id"
@@ -208,7 +208,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "player_id"
     t.integer "seed"
     t.integer "stage_id"
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.index ["player_id"], name: "index_registrations_on_player_id"
     t.index ["stage_id"], name: "index_registrations_on_stage_id"
     t.index ["tournament_id"], name: "index_registrations_on_tournament_id"
@@ -218,8 +218,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "round_id"
     t.datetime "start_time", default: -> { "now()" }, null: false
     t.datetime "stop_time"
-    t.integer "tournament_id"
-    t.integer "stage_id"
+    t.integer "tournament_id", null: false
+    t.integer "stage_id", null: false
     t.index ["round_id"], name: "index_round_timer_activations_on_round_id"
     t.index ["stage_id"], name: "index_round_timer_activations_on_stage_id"
     t.index ["tournament_id"], name: "index_round_timer_activations_on_tournament_id"
@@ -248,9 +248,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "score2"
     t.integer "score2_corp"
     t.integer "score2_runner"
-    t.integer "round_id"
-    t.integer "stage_id"
-    t.integer "tournament_id"
+    t.integer "round_id", null: false
+    t.integer "stage_id", null: false
+    t.integer "tournament_id", null: false
     t.index ["pairing_id"], name: "index_self_reports_on_pairings"
     t.index ["round_id"], name: "index_self_reports_on_round_id"
     t.index ["stage_id"], name: "index_self_reports_on_stage_id"
@@ -276,7 +276,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "runner_points"
     t.decimal "sos"
     t.integer "stage_id"
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.index ["player_id"], name: "index_standing_rows_on_player_id"
     t.index ["stage_id"], name: "index_standing_rows_on_stage_id"
     t.index ["tournament_id"], name: "index_standing_rows_on_tournament_id"
@@ -286,7 +286,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
     t.integer "first_table", null: false
     t.integer "last_table", null: false
     t.integer "stage_id"
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.index ["stage_id"], name: "index_table_ranges_on_stages"
     t.index ["tournament_id"], name: "index_table_ranges_on_tournament_id"
   end
