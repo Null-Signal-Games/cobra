@@ -65,7 +65,7 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
     ).tap do |stage|
       previous_stage.standings(random:).top(number).each_with_index do |player, i|
         stage.registrations.create!(
-          tournament_id: id,
+          tournament: self,
           player:,
           seed: i + 1
         )
