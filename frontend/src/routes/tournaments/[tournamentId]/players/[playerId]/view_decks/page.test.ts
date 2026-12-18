@@ -6,7 +6,6 @@ import { load } from './+page.ts';
 
 vi.mock('#lib/api/beta.ts', () => ({
 	betaApi: {
-		loadPlayer: vi.fn(),
 		loadDecks: vi.fn()
 	}
 }));

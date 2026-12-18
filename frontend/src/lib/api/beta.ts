@@ -18,13 +18,6 @@ interface SavePlayerResponse {
 export class BetaApi {
 	constructor(private api: ApiBase = defaultApi) {}
 
-	loadPlayer(tournamentId: number, playerId: number, altFetch = fetch): Promise<Player> {
-		return this.api.getOrThrow<Player>(
-			`/beta/tournaments/${tournamentId}/players/${playerId}`,
-			altFetch
-		);
-	}
-
 	async savePlayer(
 		tournamentId: number,
 		player: Player,

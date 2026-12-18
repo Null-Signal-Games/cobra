@@ -357,24 +357,4 @@ describe('BetaApi', () => {
 			expect(globalMessages.errors).toContain('Name already taken');
 		});
 	});
-
-	describe('loadPlayer', () => {
-		it('fetches player data from /beta/tournaments/:tournamentId/players/:playerId', async () => {
-			const mockPlayer = { id: 5, name: 'Alice' };
-			mockFetch.mockResolvedValueOnce(
-				new Response(JSON.stringify(mockPlayer), {
-					status: 200,
-					headers: { 'Content-Type': 'application/json' }
-				})
-			);
-
-			const result = await api.loadPlayer(42, 5, mockFetch);
-
-			expect(result).toEqual(mockPlayer);
-			expect(mockFetch).toHaveBeenCalledTimes(1);
-			const { url, requestOptions } = getFetchCall();
-			expect(url).toContain('/beta/tournaments/42/players/5');
-			expect(requestOptions?.method).toBe('GET');
-		});
-	});
 });
