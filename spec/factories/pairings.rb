@@ -2,14 +2,9 @@
 
 FactoryBot.define do
   factory :pairing do
-    # work around a lack of a direct association for stage from pairing (it is currently going through the round to get it).
-    transient do
-      stage { nil }
-    end
-
-    round { stage ? association(:round, stage:, tournament: stage.tournament) : association(:round) }
-    stage_id { round.stage_id }
-    tournament_id { round.tournament_id }
+    round
+    stage { round.stage }
+    tournament { round.tournament }
     player1 factory: %i[player]
     player2 factory: %i[player]
     score1 { nil }

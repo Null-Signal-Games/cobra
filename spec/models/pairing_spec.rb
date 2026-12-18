@@ -233,15 +233,19 @@ RSpec.describe Pairing do
     let(:stwyde) { create(:player, name: 'stwyde') }
     let(:lia) { create(:player, name: 'lia') }
 
-    let(:pairing1) { create(:pairing, stage: stage1, player1: plural, player2: evie, side: :player1_is_corp) }
-    let(:pairing2) { create(:pairing, stage: stage1, player1: stwyde, player2: spiderbro, side: :player1_is_runner) }
-    let(:pairing3) { create(:pairing, stage: stage1, player1: lia, player2: nil) }
+    let(:stage1_round) { create(:round, stage: stage1) }
+    let(:pairing1) { create(:pairing, round: stage1_round, player1: plural, player2: evie, side: :player1_is_corp) }
+    let(:pairing2) do
+      create(:pairing, round: stage1_round, player1: stwyde, player2: spiderbro, side: :player1_is_runner)
+    end
+    let(:pairing3) { create(:pairing, round: stage1_round, player1: lia, player2: nil) }
 
     let(:tournament2) { create(:tournament, swiss_format: :double_sided) }
     let(:stage2) { tournament2.current_stage }
-    let(:pairing4) { create(:pairing, stage: stage2, player1: lia, player2: evie) }
-    let(:pairing5) { create(:pairing, stage: stage2, player1: spiderbro, player2: plural) }
-    let(:pairing6) { create(:pairing, stage: stage2, player1: stwyde, player2: nil) }
+    let(:stage2_round) { create(:round, stage: stage2) }
+    let(:pairing4) { create(:pairing, round: stage2_round, player1: lia, player2: evie) }
+    let(:pairing5) { create(:pairing, round: stage2_round, player1: spiderbro, player2: plural) }
+    let(:pairing6) { create(:pairing, round: stage2_round, player1: stwyde, player2: nil) }
 
     context 'across tournament and pairing types' do
       it 'returns the correct pairings' do
