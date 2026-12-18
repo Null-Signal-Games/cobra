@@ -19,7 +19,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq(
             'policy' => { 'update' => false },
-            'tournament' => default_tournament,
             'stages' => [swiss_stage_with_rounds([])],
             'warnings' => nil
           )
@@ -32,7 +31,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq(
             'policy' => { 'update' => false },
-            'tournament' => default_tournament,
             'stages' => [swiss_stage_with_rounds([])],
             'warnings' => nil
           )
@@ -45,7 +43,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq(
             'policy' => { 'update' => true },
-            'tournament' => default_tournament,
             'stages' => [swiss_stage_with_rounds([])],
             'warnings' => [nil]
           )
@@ -63,7 +60,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq({
                    'policy' => { 'update' => false },
-                   'tournament' => default_tournament,
                    'stages' => [swiss_stage_with_rounds(
                      [
                        {
@@ -115,7 +111,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq({
                    'policy' => { 'update' => true },
-                   'tournament' => default_tournament,
                    'stages' => [swiss_stage_with_rounds(
                      [
                        {
@@ -176,7 +171,6 @@ RSpec.describe RoundsController do
         expect(compare_body(response))
           .to eq({
                    'policy' => { 'update' => false },
-                   'tournament' => default_tournament(has_elimination_stage: true),
                    'stages' => [
                      swiss_stage_with_rounds(
                        [
@@ -359,12 +353,9 @@ RSpec.describe RoundsController do
       it 'displays without logging in' do
         sign_in nil
         get pairings_data_api_classic_tournament_rounds_path(tournament)
-        expected_tournament = default_tournament
-        expected_tournament['swiss_format'] = 'single_sided'
         expect(compare_body(response))
           .to eq({
                    'policy' => { 'update' => false },
-                   'tournament' => expected_tournament,
                    'stages' => [swiss_stage_with_rounds(
                      [
                        {
@@ -424,12 +415,9 @@ RSpec.describe RoundsController do
       it 'displays player 1 score on the right (runner) side' do
         sign_in nil
         get pairings_data_api_classic_tournament_rounds_path(tournament)
-        expected_tournament = default_tournament
-        expected_tournament['swiss_format'] = 'single_sided'
         expect(compare_body(response))
           .to eq({
                    'policy' => { 'update' => false },
-                   'tournament' => expected_tournament,
                    'stages' => [swiss_stage_with_rounds(
                      [
                        {
@@ -496,47 +484,6 @@ RSpec.describe RoundsController do
       end
     end
     body
-  end
-
-  def default_tournament(has_elimination_stage: false)
-    {
-      'abr_code' => nil,
-      'active_player_count' => 3,
-      'additional_prizes_description' => nil,
-      'all_players_unlocked' => true,
-      'allow_self_reporting' => false,
-      'allow_streaming_opt_out' => nil,
-      'any_player_unlocked' => true,
-      'card_set_id' => nil,
-      'cut_deck_visibility' => 'cut_decks_private',
-      'deckbuilding_restriction_id' => nil,
-      'decklist_required' => false,
-      'description' => nil,
-      'dropped_player_count' => 0,
-      'event_link' => nil,
-      'format_id' => nil,
-      'has_elimination_stage' => has_elimination_stage,
-      'id' => tournament.id,
-      'manual_seed' => nil,
-      'name' => 'My Tournament',
-      'nrdb_deck_registration' => false,
-      'official_prize_kit_id' => nil,
-      'organizer_contact' => nil,
-      'private' => false,
-      'registration_closed' => nil,
-      'registration_starts' => nil,
-      'self_registration' => nil,
-      'slug' => tournament.slug,
-      'stage' => 'swiss',
-      'stream_url' => nil,
-      'swiss_deck_visibility' => 'swiss_decks_private',
-      'swiss_format' => 'double_sided',
-      'time_zone' => nil,
-      'tournament_organizer' => 'test_user',
-      'tournament_starts' => nil,
-      'tournament_type_id' => nil,
-      'user_id' => tournament.user_id
-    }
   end
 
   def player_with_no_ids(name, pronouns, side: nil, side_label: nil, seed: nil)
