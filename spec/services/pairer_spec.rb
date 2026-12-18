@@ -38,10 +38,7 @@ RSpec.describe Pairer do
       let(:strategy) { instance_double(PairingStrategies::DoubleElim) }
 
       before do
-        stage.players << jack
-        stage.players << jill
-        stage.players << hansel
-        stage.players << gretel
+        [jack, jill, hansel, gretel].each { |player| create(:registration, stage:, player:) }
       end
 
       it 'delegates to double_elim strategy' do

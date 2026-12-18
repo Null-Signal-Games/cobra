@@ -5,7 +5,8 @@ RSpec.describe SelfReport do
   let(:spiderbro) { create(:player, name: 'spiderbro') }
 
   def report_for(pairing, **scores)
-    described_class.create!(pairing:, report_player_id: plural.user_id, **scores)
+    ancestor_ids = pairing.slice(:round_id, :stage_id, :tournament_id).symbolize_keys
+    described_class.create!(pairing:, **ancestor_ids, report_player_id: plural.user_id, **scores)
   end
 
   def side_scores(report)

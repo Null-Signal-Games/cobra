@@ -5,7 +5,7 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
   belongs_to :user
   has_many :stages, -> { order(:number) }, dependent: :destroy # rubocop:disable Rails/InverseOf
   has_many :rounds
-  has_many :pairings, through: :rounds
+  has_many :pairings
   belongs_to :format, optional: true
   belongs_to :deckbuilding_restriction, optional: true
   belongs_to :official_prize_kit, optional: true
@@ -65,7 +65,7 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
     ).tap do |stage|
       previous_stage.standings(random:).top(number).each_with_index do |player, i|
         stage.registrations.create!(
-          tournament_id: id,
+          tournament: self,
           player:,
           seed: i + 1
         )

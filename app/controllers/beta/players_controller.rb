@@ -203,8 +203,8 @@ module Beta
       @player.decks.destroy_by(side_id: side)
       deck = @player.decks.create(details)
       deck.cards.create(params[param][:cards]) do |card|
-        card.player_id = deck.player_id
-        card.tournament_id = deck.tournament_id
+        card.player = deck.player
+        card.tournament = deck.tournament
       end
     end
   end

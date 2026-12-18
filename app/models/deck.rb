@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 class Deck < ApplicationRecord # rubocop:disable Style/Documentation
+  belongs_to :tournament
   belongs_to :player
   belongs_to :user, optional: true
   has_many :deck_cards, dependent: :destroy

@@ -60,7 +60,7 @@ RSpec.describe 'Public API Standings' do
       # Create 8 unfilled registrations for this cut stage (seeds 1 to 8)
       (1..8).each do |seed|
         p = create(:player, tournament: tournament, skip_registration: true)
-        Registration.create!(stage: cut_stage, seed: seed, player: p)
+        create(:registration, stage: cut_stage, seed:, player: p)
       end
 
       # Query the standings for the tournament
