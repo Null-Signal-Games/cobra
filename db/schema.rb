@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_200515) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,7 +55,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
     t.string "description"
     t.string "image_url"
     t.string "name", null: false
-    t.bigint "tournament_id", null: false
+    t.integer "tournament_id", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_custom_prizes_on_name", unique: true
     t.index ["tournament_id"], name: "index_custom_prizes_on_tournament_id"
@@ -99,10 +99,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
     t.integer "min_deck_size"
     t.string "name"
     t.string "nrdb_uuid"
-    t.bigint "player_id"
+    t.integer "player_id"
     t.string "side_id"
     t.datetime "updated_at", null: false
-    t.bigint "user_id"
+    t.integer "user_id"
     t.integer "tournament_id"
     t.index ["player_id"], name: "index_decks_on_player_id"
     t.index ["tournament_id"], name: "index_decks_on_tournament_id"
@@ -183,7 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
   create_table "players", id: :serial, force: :cascade do |t|
     t.boolean "active", default: true
     t.string "corp_identity"
-    t.bigint "corp_identity_ref_id"
+    t.integer "corp_identity_ref_id"
     t.boolean "first_round_bye", default: false
     t.integer "fixed_table_number"
     t.boolean "include_in_stream", default: true
@@ -193,10 +193,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
     t.string "pronouns"
     t.boolean "registration_locked"
     t.string "runner_identity"
-    t.bigint "runner_identity_ref_id"
+    t.integer "runner_identity_ref_id"
     t.integer "seed"
     t.integer "tournament_id"
-    t.bigint "user_id"
+    t.integer "user_id"
     t.index ["corp_identity_ref_id"], name: "index_players_on_corp_identity_ref_id"
     t.index ["runner_identity_ref_id"], name: "index_players_on_runner_identity_ref_id"
     t.index ["tournament_id", "name"], name: "idx_uniq_players_tournament_id_name", unique: true
@@ -215,10 +215,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
   end
 
   create_table "round_timer_activations", force: :cascade do |t|
-    t.bigint "round_id"
+    t.integer "round_id"
     t.datetime "start_time", default: -> { "now()" }, null: false
     t.datetime "stop_time"
-    t.bigint "tournament_id"
+    t.integer "tournament_id"
     t.integer "stage_id"
     t.index ["round_id"], name: "index_round_timer_activations_on_round_id"
     t.index ["stage_id"], name: "index_round_timer_activations_on_stage_id"
