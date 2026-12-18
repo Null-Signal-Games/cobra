@@ -69,7 +69,7 @@
 		</button>
 	</div>
 
-	<ModalDialog id="timerDialog" headerText="Round Timer" dialogClass="modal-xl">
+	<ModalDialog id="timerDialog" headerText="Round Timer" class="modal-xl">
 		<p class="text-center" style="font-size: 2vw">
 			{millis < 0 ? 'Overtime' : 'Remaining'} in round{timer.paused ? ' (paused)' : ''}:
 		</p>

@@ -45,7 +45,7 @@
 	Report Score
 </button>
 
-<ModalDialog id="reportModal-{pairing.id}" headerText="Report Score" dialogClass="modal-lg">
+<ModalDialog id="reportModal-{pairing.id}" headerText="Report Score" class="modal-lg">
 	<div style="gap: 20px;" class="d-flex flex-row flex-wrap w-100 justify-content-center">
 		{#if !customReporting}
 			{#each presets as report (report.label)}
