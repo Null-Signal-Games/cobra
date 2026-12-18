@@ -2,6 +2,7 @@
 
 class RoundTimerActivation < ApplicationRecord # rubocop:disable Style/Documentation
   belongs_to :tournament
+  belongs_to :stage
   belongs_to :round, touch: true
 
   def committed_seconds
