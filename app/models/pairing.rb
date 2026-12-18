@@ -13,7 +13,7 @@ class Pairing < ApplicationRecord # rubocop:disable Style/Documentation
   scope :bye, -> { where('player1_id IS NULL OR player2_id IS NULL') }
   scope :reported, -> { where('score1 IS NOT NULL AND score2 IS NOT NULL') }
   scope :completed, -> { joins(:round).where(rounds: { completed: true }) }
-  scope :for_stage, ->(stage) { joins(:round).where(rounds: { stage: }) }
+  scope :for_stage, ->(stage) { where(stage:) }
   scope :for_player, ->(player) { where(player1: player).or(where(player2: player)) }
   scope :for_players, lambda { |player1, player2|
                         where(player1:, player2:).or(where(player1: player2, player2: player1))
