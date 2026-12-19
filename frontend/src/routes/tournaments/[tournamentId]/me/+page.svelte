@@ -216,7 +216,7 @@
 																? myPairing.player1
 																: myPairing.player2}
 															pairing={myPairing}
-															left_or_right="left"
+															left_or_right="right"
 															is_single_sided={myPairing.stage
 																.is_single_sided}
 														/>
@@ -236,7 +236,7 @@
 															? myPairing.player2
 															: myPairing.player1}
 														pairing={myPairing}
-														left_or_right="left"
+														left_or_right="right"
 														is_single_sided={myPairing.stage
 															.is_single_sided}
 													/>

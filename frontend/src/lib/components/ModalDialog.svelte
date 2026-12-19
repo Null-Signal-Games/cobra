@@ -1,22 +1,32 @@
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
 	import FontAwesomeIcon from './FontAwesomeIcon.svelte';
 
 	let {
 		id,
 		headerText,
-		dialogClass,
+		class: className = '',
 		children,
 		footer
 	}: {
 		id: string;
 		headerText: string;
-		dialogClass?: string;
+		class?: string;
 		children?: Snippet;
 		footer?: Snippet;
 	} = $props();
 
 	let closeButton = $state<HTMLButtonElement | undefined>();
+
+	onMount(() => {
+		return () => {
+			// Ensure that the Bootstrap backdrop is always removed when this is destroyed
+			document.querySelectorAll('.modal-backdrop').forEach((e) => e.remove());
+			document.body.classList.remove('modal-open');
+			document.body.style.removeProperty('overflow');
+			document.body.style.removeProperty('padding-right');
+		};
+	});
 
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
@@ -35,7 +45,7 @@
 </script>
 
 <div {id} class="modal fade" role="dialog" tabindex="-1" use:portal>
-	<div class="modal-dialog modal-dialog-centered {dialogClass}" role="document">
+	<div class="modal-dialog modal-dialog-centered {className}" role="document">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h4>{headerText}</h4>

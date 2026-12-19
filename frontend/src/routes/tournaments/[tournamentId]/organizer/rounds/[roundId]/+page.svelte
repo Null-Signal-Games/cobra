@@ -164,10 +164,12 @@
 		);
 		if (!success) {
 			globalMessages.errors.push('Unable to submit the score report.');
-			return;
+			return false;
 		}
 
 		await refreshAll();
+
+		return true;
 	}
 
 	async function resetReportsCallback(pairingId: number) {

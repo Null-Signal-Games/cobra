@@ -14,16 +14,20 @@
 		self_reporting_enabled,
 		reportScoreCallback,
 		resetReportsCallback,
-		changePlayerSide,
+		changePlayerSideCallback,
 		deleteCallback
 	}: {
 		id: string;
 		pairing: Pairing;
 		stage: Stage;
 		self_reporting_enabled: boolean;
-		reportScoreCallback?: (pairingId: number, report: ScoreReport, selfReport: boolean) => void;
+		reportScoreCallback?: (
+			pairingId: number,
+			report: ScoreReport,
+			selfReport: boolean
+		) => Promise<boolean>;
 		resetReportsCallback?: (pairingId: number) => void;
-		changePlayerSide?: (player: Player, side: string) => void;
+		changePlayerSideCallback?: (player: Player, side: string) => void;
 		deleteCallback?: (pairingId: number) => void;
 	} = $props();
 
@@ -53,7 +57,22 @@
 			leftPlayerReport?.score2_runner === rightPlayerReport?.score2_runner
 	);
 
-	async function deletePairing() {
+	async function reportScore(pairingId: number, report: ScoreReport, selfReport: boolean) {
+		if (await reportScoreCallback?.(pairingId, report, selfReport)) {
+			dialog?.close();
+		}
+	}
+
+	function changePlayerSide(player: Player, side: string) {
+		if (!confirm(`Are you sure you want to switch ${player.name} to ${side}?`)) {
+			return;
+		}
+
+		changePlayerSideCallback?.(player, side);
+		dialog?.close();
+	}
+
+	function deletePairing() {
 		if (!confirm('Are you sure? This cannot be reversed.')) {
 			return;
 		}
@@ -141,10 +160,10 @@
 	{/if}
 
 	<h5>Manual Score Reporting</h5>
-	<AdminReportOptions {stage} {pairing} {reportScoreCallback} />
+	<AdminReportOptions {stage} {pairing} reportScoreCallback={reportScore} />
 	<hr />
 
-	{#if changePlayerSide && stage.is_single_sided && pairing.player1.id && pairing.player2.id}
+	{#if changePlayerSideCallback && stage.is_single_sided && pairing.player1.id && pairing.player2.id}
 		<h5>Change Player Sides</h5>
 		<div class="container">
 			<div class="row mb-2 align-items-center">

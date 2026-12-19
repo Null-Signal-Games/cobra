@@ -27,7 +27,7 @@
 			pairingId: number,
 			report: ScoreReport,
 			selfReport: boolean
-		) => void;
+		) => Promise<boolean>;
 		resetReportsCallback?: (roundId: number, pairingId: number) => void;
 		completeRoundCallback?: (roundId: number) => void;
 		updateTimerCallback?: (roundId: number, length_minutes: number, operation: string) => void;

@@ -32,7 +32,7 @@
 			pairingId: number,
 			report: ScoreReport,
 			selfReport: boolean
-		) => void;
+		) => Promise<boolean>;
 		resetReportsCallback?: (roundId: number, pairingId: number) => void;
 		completeCallback?: (roundId: number) => void;
 		updateTimerCallback?: (roundId: number, length_minutes: number, operation: string) => void;
@@ -124,12 +124,19 @@
 						changePlayerSideCallback={(pairingId: number, side: string) => {
 							changePlayerSideCallback?.(round.id, pairingId, side);
 						}}
-						reportScoreCallback={(
+						reportScoreCallback={async (
 							pairingId: number,
 							report: ScoreReport,
 							selfReport: boolean
 						) => {
-							reportScoreCallback?.(round.id, pairingId, report, selfReport);
+							return (
+								(await reportScoreCallback?.(
+									round.id,
+									pairingId,
+									report,
+									selfReport
+								)) || false
+							);
 						}}
 						resetReportsCallback={(pairingId: number) => {
 							resetReportsCallback?.(round.id, pairingId);

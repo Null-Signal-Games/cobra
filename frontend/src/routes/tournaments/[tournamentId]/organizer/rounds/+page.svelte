@@ -118,7 +118,7 @@
 		pairingId: number,
 		report: ScoreReport,
 		selfReport: boolean
-	) {
+	): Promise<boolean> {
 		const success = await betaApi.reportScore(
 			data.tournamentData.tournament.id,
 			roundId,
@@ -128,10 +128,12 @@
 		);
 		if (!success) {
 			globalMessages.errors.push('Unable to submit the score report.');
-			return;
+			return false;
 		}
 
 		await refreshAll();
+
+		return true;
 	}
 
 	async function resetReportsCallback(roundId: number, pairingId: number) {
