@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Public resource for Tournament objects.
-class TournamentResource < ApplicationResource
+class TournamentResource < ApplicationResource # rubocop:disable Metrics/ClassLength
   primary_endpoint '/tournaments', %i[index show]
   # Allow this resource to be used from multiple paths, not just the expected default.
   self.validate_endpoints = false
