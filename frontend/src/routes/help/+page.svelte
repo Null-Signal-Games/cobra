@@ -17,12 +17,12 @@
 				</nav>
 				<a class="nav-link" href="#help_register">Register Players</a>
 				<nav class="nav nav-pills flex-column">
-					<a class="nav-link ml-3" href="#help_otherplayers"
-						>Can players see other players when I register them?</a
-					>
-					<a class="nav-link ml-3" href="#help_playermeeting"
-						>What is the "Player Meeting"?</a
-					>
+					<a class="nav-link ml-3" href="#help_otherplayers">
+						Can players see other players when I register them?
+					</a>
+					<a class="nav-link ml-3" href="#help_playermeeting">
+						What is the "Player Meeting"?
+					</a>
 				</nav>
 				<a class="nav-link" href="#help_rounds">Create Rounds and Pairings</a>
 				<a class="nav-link" href="#help_results">Enter Results</a>

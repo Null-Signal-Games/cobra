@@ -190,9 +190,9 @@
 						<li class="list-group-item">
 							<div class="small text-secondary">More Information:</div>
 							{#if eventLinkUrl}
-								<a href={eventLinkUrl} target="_blank" rel="external"
-									>{tournament.event_link}</a
-								>
+								<a href={eventLinkUrl} target="_blank" rel="external">
+									{tournament.event_link}
+								</a>
 							{:else}
 								{tournament.event_link}
 							{/if}

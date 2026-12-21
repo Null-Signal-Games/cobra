@@ -148,8 +148,9 @@
 		bind:value={tournamentEdit.swiss_format}
 	/>
 	{#if !canChangeSwissFormat}
-		<small class="form-text text-muted">Swiss format cannot be changed once rounds exist.</small
-		>
+		<small class="form-text text-muted">
+			Swiss format cannot be changed once rounds exist.
+		</small>
 	{/if}
 	{#if errors.swiss_format}
 		<div class="invalid-feedback d-block">{errors.swiss_format}</div>
@@ -289,9 +290,9 @@
 </div>
 
 <div class="form-group">
-	<label for="additional_prizes_description"
-		>Additional Prize Information (Markdown format supported)</label
-	>
+	<label for="additional_prizes_description">
+		Additional Prize Information (Markdown format supported)
+	</label>
 	<textarea
 		id="additional_prizes_description"
 		class="form-control"

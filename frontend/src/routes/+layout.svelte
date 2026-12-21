@@ -194,8 +194,10 @@
 					href="https://docs.google.com/forms/d/e/1FAIpQLSdP_q1BqJbct1agLHBK-TdW08vEMeb8IRS1m9XofQMS6EUZnA/viewform"
 					target="_blank"
 					rel="noopener nofollow"
-					class="text-muted ml-3">Report an issue</a
+					class="text-muted ml-3"
 				>
+					Report an issue
+				</a>
 			</div>
 		</div>
 	</div>
