@@ -103,9 +103,9 @@
 <g transform={`translate(${x}, ${y})`}>
 	<rect {width} {height} rx="6" ry="6" class="match-box" />
 	{#if !isSingleElim}
-		<text x="8" y={height / 2} class="game-label" dominant-baseline="middle"
-			>{match.table_number}</text
-		>
+		<text x="8" y={height / 2} class="game-label" dominant-baseline="middle">
+			{match.table_number}
+		</text>
 	{/if}
 	<foreignObject
 		x={isSingleElim ? 8 : 28}

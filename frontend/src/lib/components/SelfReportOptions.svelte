@@ -58,9 +58,9 @@
 				{@render scoreInput(`myScore-${pairing.id}`, iAmPlayer1 ? 'score1' : 'score2')}
 			</div>
 			<div class="d-flex flex-row align-items-center" style="gap: 8px;">
-				<label for="opponentScore-{pairing.id}" class="mb-0 text-nowrap"
-					>{opponent.name}'s Points:</label
-				>
+				<label for="opponentScore-{pairing.id}" class="mb-0 text-nowrap">
+					{opponent.name}'s Points:
+				</label>
 				{@render scoreInput(
 					`opponentScore-${pairing.id}`,
 					iAmPlayer1 ? 'score2' : 'score1'

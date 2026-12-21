@@ -201,8 +201,9 @@
 													? 'Cut '
 													: ''}{myPairing.round.number}
 											</td>
-											<td>{isBye(myPairing) ? '' : myPairing.table_number}</td
-											>
+											<td>
+												{isBye(myPairing) ? '' : myPairing.table_number}
+											</td>
 											{#if myPairing.stage.is_single_sided}
 												<td
 													class={iWon(myPairing)

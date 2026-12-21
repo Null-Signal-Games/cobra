@@ -82,9 +82,9 @@
 <li class="list-group-item">
 	<div class="row">
 		<div class="col-md-3">
-			<label for={tableRange ? `first_table_${tableRange.first_table}` : 'first_table'}
-				>First Table</label
-			>
+			<label for={tableRange ? `first_table_${tableRange.first_table}` : 'first_table'}>
+				First Table
+			</label>
 			<input
 				id={tableRange ? `first_table_${tableRange.first_table}` : 'first_table'}
 				type="number"
@@ -95,9 +95,9 @@
 			/>
 		</div>
 		<div class="col-md-3">
-			<label for={tableRange ? `last_table_${tableRange.last_table}` : 'last_table'}
-				>Last Table</label
-			>
+			<label for={tableRange ? `last_table_${tableRange.last_table}` : 'last_table'}>
+				Last Table
+			</label>
 			<input
 				id={tableRange ? `last_table_${tableRange.last_table}` : 'last_table'}
 				type="number"
