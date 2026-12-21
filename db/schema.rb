@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_171442) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -64,7 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
   create_table "deck_cards", force: :cascade do |t|
     t.string "card_type_id"
     t.datetime "created_at", null: false
-    t.bigint "deck_id"
+    t.bigint "deck_id", null: false
     t.string "faction_id"
     t.integer "influence"
     t.integer "influence_cost"
@@ -99,7 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.integer "min_deck_size"
     t.string "name"
     t.string "nrdb_uuid"
-    t.integer "player_id"
+    t.integer "player_id", null: false
     t.string "side_id"
     t.datetime "updated_at", null: false
     t.integer "user_id"
@@ -160,7 +160,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.boolean "intentional_draw", default: false, null: false
     t.integer "player1_id"
     t.integer "player2_id"
-    t.integer "round_id"
+    t.integer "round_id", null: false
     t.integer "score1"
     t.integer "score1_corp"
     t.integer "score1_runner"
@@ -195,7 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.string "runner_identity"
     t.integer "runner_identity_ref_id"
     t.integer "seed"
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.integer "user_id"
     t.index ["corp_identity_ref_id"], name: "index_players_on_corp_identity_ref_id"
     t.index ["runner_identity_ref_id"], name: "index_players_on_runner_identity_ref_id"
@@ -205,9 +205,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
   end
 
   create_table "registrations", id: :serial, force: :cascade do |t|
-    t.integer "player_id"
+    t.integer "player_id", null: false
     t.integer "seed"
-    t.integer "stage_id"
+    t.integer "stage_id", null: false
     t.integer "tournament_id", null: false
     t.index ["player_id"], name: "index_registrations_on_player_id"
     t.index ["stage_id"], name: "index_registrations_on_stage_id"
@@ -215,7 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
   end
 
   create_table "round_timer_activations", force: :cascade do |t|
-    t.integer "round_id"
+    t.integer "round_id", null: false
     t.datetime "start_time", default: -> { "now()" }, null: false
     t.datetime "stop_time"
     t.integer "tournament_id", null: false
@@ -230,7 +230,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.datetime "created_at", precision: nil, default: -> { "now()" }, null: false
     t.integer "length_minutes", default: 65
     t.integer "number"
-    t.integer "stage_id"
+    t.integer "stage_id", null: false
     t.integer "tournament_id", null: false
     t.datetime "updated_at", precision: nil, default: -> { "now()" }, null: false
     t.decimal "weight", default: "1.0"
@@ -240,7 +240,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
 
   create_table "self_reports", force: :cascade do |t|
     t.boolean "intentional_draw"
-    t.integer "pairing_id"
+    t.integer "pairing_id", null: false
     t.integer "report_player_id"
     t.integer "score1"
     t.integer "score1_corp"
@@ -261,7 +261,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.datetime "created_at", precision: nil, default: -> { "now()" }, null: false
     t.integer "format", default: 0, null: false
     t.integer "number", default: 1
-    t.integer "tournament_id"
+    t.integer "tournament_id", null: false
     t.datetime "updated_at", precision: nil, default: -> { "now()" }, null: false
     t.index ["tournament_id"], name: "index_stages_on_tournament_id"
   end
@@ -270,12 +270,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.integer "bye_points", default: 0
     t.integer "corp_points"
     t.decimal "extended_sos"
-    t.integer "player_id"
+    t.integer "player_id", null: false
     t.integer "points"
     t.integer "position"
     t.integer "runner_points"
     t.decimal "sos"
-    t.integer "stage_id"
+    t.integer "stage_id", null: false
     t.integer "tournament_id", null: false
     t.index ["player_id"], name: "index_standing_rows_on_player_id"
     t.index ["stage_id"], name: "index_standing_rows_on_stage_id"
@@ -285,7 +285,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
   create_table "table_ranges", force: :cascade do |t|
     t.integer "first_table", null: false
     t.integer "last_table", null: false
-    t.integer "stage_id"
+    t.integer "stage_id", null: false
     t.integer "tournament_id", null: false
     t.index ["stage_id"], name: "index_table_ranges_on_stages"
     t.index ["tournament_id"], name: "index_table_ranges_on_tournament_id"
@@ -337,7 +337,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_021026) do
     t.string "tournament_starts"
     t.bigint "tournament_type_id"
     t.datetime "updated_at", precision: nil, default: -> { "now()" }, null: false
-    t.integer "user_id"
+    t.integer "user_id", null: false
     t.index ["card_set_id"], name: "index_tournaments_on_card_set_id"
     t.index ["deckbuilding_restriction_id"], name: "index_tournaments_on_deckbuilding_restriction_id"
     t.index ["format_id"], name: "index_tournaments_on_format_id"
