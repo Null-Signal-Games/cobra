@@ -87,6 +87,6 @@ RSpec.describe 'a completed top cut with a player with no seed' do
     player2 = delete_pairing.player2
     side = delete_pairing.side
     delete_pairing.destroy
-    round.pairings.create(player1: player, player2:, table_number: 1, side:)
+    create(:pairing, round:, player1: player, player2:, table_number: 1, side:)
   end
 end

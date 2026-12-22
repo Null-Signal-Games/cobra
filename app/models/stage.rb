@@ -4,10 +4,11 @@ class Stage < ApplicationRecord # rubocop:disable Style/Documentation
   belongs_to :tournament, touch: true
   has_many :rounds, -> { order(:number) }, dependent: :destroy # rubocop:disable Rails/InverseOf
   has_many :registrations, dependent: :destroy
-  has_many :players, through: :registrations
-  has_many :users, through: :players
   has_many :standing_rows, dependent: :destroy
   has_many :table_ranges, dependent: :destroy
+  has_many :self_reports
+  has_many :players, through: :registrations
+  has_many :users, through: :players
 
   delegate :top, to: :standings
 
@@ -63,7 +64,7 @@ class Stage < ApplicationRecord # rubocop:disable Style/Documentation
     standing_rows.destroy_all
     standings.each_with_index do |standing, i|
       standing_rows.create(
-        tournament_id:,
+        tournament:,
         position: i + 1,
         player: standing.player,
         points: standing.points,

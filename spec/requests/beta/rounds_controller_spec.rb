@@ -212,7 +212,7 @@ RSpec.describe 'Beta::RoundsController' do
       end
 
       it 'warns the tournament organizer when custom tables are short' do
-        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106)
+        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106, tournament_id: tournament.id)
         sign_in tournament.user
 
         fetch_pairings_data
@@ -222,7 +222,7 @@ RSpec.describe 'Beta::RoundsController' do
 
       it 'does not count players with first-round byes' do
         # 17 players - 2 byes = 15, so 7 tables are enough.
-        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 107)
+        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 107, tournament_id: tournament.id)
         sign_in tournament.user
 
         fetch_pairings_data
@@ -239,7 +239,7 @@ RSpec.describe 'Beta::RoundsController' do
       end
 
       it 'also warns the tournament organizer in round_data' do
-        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106)
+        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106, tournament_id: tournament.id)
         round = tournament.current_stage.pair_new_round!
         sign_in tournament.user
 
@@ -249,7 +249,7 @@ RSpec.describe 'Beta::RoundsController' do
       end
 
       it 'does not warn players' do
-        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106)
+        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106, tournament_id: tournament.id)
         sign_in create(:user)
 
         fetch_pairings_data

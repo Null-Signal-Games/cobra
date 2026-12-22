@@ -3,8 +3,8 @@
 FactoryBot.define do
   factory :pairing do
     round
-    stage_id { round.stage_id }
-    tournament_id { round.tournament_id }
+    stage { round.stage }
+    tournament { round.tournament }
     player1 factory: %i[player]
     player2 factory: %i[player]
     score1 { nil }

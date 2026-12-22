@@ -48,7 +48,7 @@ class DemoTournament # rubocop:disable Style/Documentation
       end
       p.save!
 
-      tournament.current_stage.registrations.create!(player: p, tournament_id: tournament.id)
+      tournament.current_stage.registrations.create!(player: p, tournament:)
     end
     tournament.save!
 

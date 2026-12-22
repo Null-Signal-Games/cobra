@@ -4,7 +4,7 @@ FactoryBot.define do
   factory :registration do
     player
     stage
-    tournament_id { stage.tournament_id }
+    tournament { stage.tournament }
     seed { nil }
   end
 end
