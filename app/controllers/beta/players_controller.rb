@@ -45,7 +45,7 @@ module Beta
       end
 
       player = @tournament.players.create(params.except(:corp_deck, :runner_deck))
-      @tournament.current_stage.players << player unless @tournament.current_stage.nil?
+      @tournament.current_stage&.registrations&.create!(player:, tournament_id: @tournament.id)
       @tournament.update(any_player_unlocked: true,
                          all_players_unlocked: @tournament.locked_players.none?)
 
@@ -199,9 +199,13 @@ module Beta
       details.keep_if { |key| Deck.column_names.include? key }
       details[:side_id] = side
       details[:user_id] = @player.user_id
+      details[:tournament_id] = @player.tournament_id
       @player.decks.destroy_by(side_id: side)
       deck = @player.decks.create(details)
-      deck.cards.create(params[param][:cards])
+      deck.cards.create(params[param][:cards]) do |card|
+        card.player_id = deck.player_id
+        card.tournament_id = deck.tournament_id
+      end
     end
   end
 end

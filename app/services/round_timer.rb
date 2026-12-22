@@ -6,7 +6,9 @@ class RoundTimer # rubocop:disable Style/Documentation
   end
 
   def start!
-    round_timer_activations.create! start_time: Time.current
+    round_timer_activations.create!(
+      start_time: Time.current, stage_id: round.stage_id, tournament_id: round.tournament_id
+    )
   end
 
   def stop!

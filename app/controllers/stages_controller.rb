@@ -16,7 +16,9 @@ class StagesController < ApplicationController # rubocop:disable Style/Documenta
     # Save table ranges
     ActiveRecord::Base.transaction do
       @stage.table_ranges.destroy_all
-      @stage.table_ranges.create!(params[:table_ranges])
+      @stage.table_ranges.create!(params[:table_ranges]) do |range|
+        range.tournament_id = @stage.tournament_id
+      end
     rescue ActiveRecord::ActiveRecordError => e
       error = "Unable to save stage: #{e}"
     end

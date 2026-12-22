@@ -8,7 +8,9 @@ module Beta
     def create
       authorize @tournament, :update?
 
-      new_pairing = round.pairings.create(pairing_params)
+      new_pairing = round.pairings.create(
+        pairing_params.merge(stage_id: round.stage_id, tournament_id: round.tournament_id)
+      )
       if new_pairing.persisted?
         head :ok
       else
@@ -83,7 +85,8 @@ module Beta
       authorize pairing, :can_self_report?
 
       self_report_score = score_params(self_report: true)
-                          .merge(pairing_id: pairing.id)
+                          .merge(pairing_id: pairing.id, round_id: pairing.round_id,
+                                 stage_id: pairing.stage_id, tournament_id: pairing.tournament_id)
                           .merge(report_player_id: current_user.id)
       self_report = SelfReport.new(self_report_score)
       unless self_report.save

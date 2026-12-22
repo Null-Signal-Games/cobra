@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_17_082434) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -73,7 +73,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.integer "quantity"
     t.string "title"
     t.datetime "updated_at", null: false
+    t.integer "player_id"
+    t.integer "tournament_id"
     t.index ["deck_id"], name: "index_deck_cards_on_deck_id"
+    t.index ["player_id"], name: "index_deck_cards_on_player_id"
+    t.index ["tournament_id"], name: "index_deck_cards_on_tournament_id"
   end
 
   create_table "deckbuilding_restrictions", id: :string, force: :cascade do |t|
@@ -99,7 +103,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.string "side_id"
     t.datetime "updated_at", null: false
     t.bigint "user_id"
+    t.integer "tournament_id"
     t.index ["player_id"], name: "index_decks_on_player_id"
+    t.index ["tournament_id"], name: "index_decks_on_tournament_id"
     t.index ["user_id"], name: "index_decks_on_user_id"
   end
 
@@ -165,9 +171,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.integer "table_number"
     t.boolean "two_for_one", default: false, null: false
     t.datetime "updated_at", precision: nil, default: -> { "now()" }, null: false
+    t.integer "stage_id"
+    t.integer "tournament_id"
     t.index ["player1_id"], name: "index_pairings_on_player1_id"
     t.index ["player2_id"], name: "index_pairings_on_player2_id"
     t.index ["round_id"], name: "index_pairings_on_round_id"
+    t.index ["stage_id"], name: "index_pairings_on_stage_id"
+    t.index ["tournament_id"], name: "index_pairings_on_tournament_id"
   end
 
   create_table "players", id: :serial, force: :cascade do |t|
@@ -198,8 +208,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.integer "player_id"
     t.integer "seed"
     t.integer "stage_id"
+    t.integer "tournament_id"
     t.index ["player_id"], name: "index_registrations_on_player_id"
     t.index ["stage_id"], name: "index_registrations_on_stage_id"
+    t.index ["tournament_id"], name: "index_registrations_on_tournament_id"
   end
 
   create_table "round_timer_activations", force: :cascade do |t|
@@ -207,7 +219,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.datetime "start_time", default: -> { "now()" }, null: false
     t.datetime "stop_time"
     t.bigint "tournament_id"
+    t.integer "stage_id"
     t.index ["round_id"], name: "index_round_timer_activations_on_round_id"
+    t.index ["stage_id"], name: "index_round_timer_activations_on_stage_id"
     t.index ["tournament_id"], name: "index_round_timer_activations_on_tournament_id"
   end
 
@@ -234,7 +248,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.integer "score2"
     t.integer "score2_corp"
     t.integer "score2_runner"
+    t.integer "round_id"
+    t.integer "stage_id"
+    t.integer "tournament_id"
     t.index ["pairing_id"], name: "index_self_reports_on_pairings"
+    t.index ["round_id"], name: "index_self_reports_on_round_id"
+    t.index ["stage_id"], name: "index_self_reports_on_stage_id"
+    t.index ["tournament_id"], name: "index_self_reports_on_tournament_id"
   end
 
   create_table "stages", id: :serial, force: :cascade do |t|
@@ -256,15 +276,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
     t.integer "runner_points"
     t.decimal "sos"
     t.integer "stage_id"
+    t.integer "tournament_id"
     t.index ["player_id"], name: "index_standing_rows_on_player_id"
     t.index ["stage_id"], name: "index_standing_rows_on_stage_id"
+    t.index ["tournament_id"], name: "index_standing_rows_on_tournament_id"
   end
 
   create_table "table_ranges", force: :cascade do |t|
     t.integer "first_table", null: false
     t.integer "last_table", null: false
     t.integer "stage_id"
+    t.integer "tournament_id"
     t.index ["stage_id"], name: "index_table_ranges_on_stages"
+    t.index ["tournament_id"], name: "index_table_ranges_on_tournament_id"
   end
 
   create_table "tournament_types", force: :cascade do |t|
@@ -336,25 +360,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_14_000000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "custom_prizes", "tournaments"
   add_foreign_key "deck_cards", "decks"
+  add_foreign_key "deck_cards", "players"
+  add_foreign_key "deck_cards", "tournaments"
   add_foreign_key "decks", "players"
+  add_foreign_key "decks", "tournaments"
   add_foreign_key "pairings", "players", column: "player1_id"
   add_foreign_key "pairings", "players", column: "player2_id"
   add_foreign_key "pairings", "rounds"
+  add_foreign_key "pairings", "stages"
+  add_foreign_key "pairings", "tournaments"
   add_foreign_key "players", "identities", column: "corp_identity_ref_id"
   add_foreign_key "players", "identities", column: "runner_identity_ref_id"
   add_foreign_key "players", "tournaments"
   add_foreign_key "players", "users"
   add_foreign_key "registrations", "players"
   add_foreign_key "registrations", "stages"
+  add_foreign_key "registrations", "tournaments"
   add_foreign_key "round_timer_activations", "rounds"
+  add_foreign_key "round_timer_activations", "stages"
   add_foreign_key "round_timer_activations", "tournaments"
   add_foreign_key "rounds", "stages"
   add_foreign_key "rounds", "tournaments"
   add_foreign_key "self_reports", "pairings"
+  add_foreign_key "self_reports", "rounds"
+  add_foreign_key "self_reports", "stages"
+  add_foreign_key "self_reports", "tournaments"
   add_foreign_key "stages", "tournaments"
   add_foreign_key "standing_rows", "players"
   add_foreign_key "standing_rows", "stages"
+  add_foreign_key "standing_rows", "tournaments"
   add_foreign_key "table_ranges", "stages"
+  add_foreign_key "table_ranges", "tournaments"
   add_foreign_key "tournaments", "card_sets"
   add_foreign_key "tournaments", "deckbuilding_restrictions"
   add_foreign_key "tournaments", "formats"
