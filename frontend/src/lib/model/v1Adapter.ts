@@ -21,7 +21,7 @@ export class V1Adapter {
 			any_player_unlocked: t.attributes.any_player_unlocked,
 			card_set_id: t.attributes.card_set_id,
 			created_at: t.attributes.created_at,
-			current_user_role: t.attributes.current_user_role,
+			current_user_roles: t.attributes.current_user_roles,
 			cut_deck_visibility: t.attributes.cut_deck_visibility,
 			date: t.attributes.date,
 			deckbuilding_restriction_id: t.attributes.deckbuilding_restriction_id,

@@ -4,9 +4,10 @@ import { cleanup, render } from '@testing-library/svelte';
 import TournamentRow from './TournamentRow.svelte';
 
 const mockTournamentsResponse = makeTournamentsResponse([
-	{ name: 'Tournament 1', current_user_role: 'organizer' },
-	{ name: 'Tournament 2', current_user_role: 'player' },
-	{ name: 'Tournament 3', current_user_role: null }
+	{ name: 'Tournament 1', current_user_roles: ['organizer'] },
+	{ name: 'Tournament 2', current_user_roles: ['player'] },
+	{ name: 'Tournament 3', current_user_roles: ['organizer', 'player'] },
+	{ name: 'Tournament 4', current_user_roles: null }
 ]);
 
 vi.mock('#lib/api/v1.ts', () => ({
@@ -27,19 +28,28 @@ describe('TournamentRow', () => {
 
 	describe.each(mockTournamentsResponse.data)('', (info) => {
 		it(
-			info.attributes.current_user_role
-				? `displays the ${info.attributes.current_user_role} badge`
+			info.attributes.current_user_roles
+				? `displays the ${info.attributes.current_user_roles} badge(s)`
 				: 'does not display a user role badge',
 			() => {
-				const { queryByLabelText } = render(TournamentRow, { props: { tournament: info } });
+				const { queryAllByLabelText } = render(TournamentRow, {
+					props: { tournament: info }
+				});
 
-				const userRoleBadge = queryByLabelText('user role');
-				if (!info.attributes.current_user_role) {
-					expect(userRoleBadge).toBeNull();
-				} else if (info.attributes.current_user_role === 'organizer') {
-					expect(userRoleBadge).toHaveTextContent('Organizer');
-				} else if (info.attributes.current_user_role === 'player') {
-					expect(userRoleBadge).toHaveTextContent('Player');
+				const userRoleBadge = queryAllByLabelText('user role');
+				if (!info.attributes.current_user_roles) {
+					expect(userRoleBadge).toStrictEqual([]);
+				} else {
+					if (info.attributes.current_user_roles.includes('organizer')) {
+						expect(
+							userRoleBadge.some((e) => e.textContent?.includes('Organizer'))
+						).toBe(true);
+					}
+					if (info.attributes.current_user_roles.includes('player')) {
+						expect(userRoleBadge.some((e) => e.textContent?.includes('Player'))).toBe(
+							true
+						);
+					}
 				}
 			}
 		);

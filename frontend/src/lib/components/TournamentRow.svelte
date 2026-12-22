@@ -28,10 +28,13 @@
 			{#if tournament.attributes.private}
 				<span class="badge badge-secondary ml-2">Private</span>
 			{/if}
-			{#if tournament.attributes.current_user_role === 'organizer'}
-				<div class="badge badge-secondary" aria-label="user role">Organizer</div>
-			{:else if tournament.attributes.current_user_role === 'player'}
-				<div class="badge badge-secondary" aria-label="user role">Player</div>
+			{#if tournament.attributes.current_user_roles}
+				{#if tournament.attributes.current_user_roles.includes('organizer')}
+					<div class="badge badge-secondary" aria-label="user role">Organizer</div>
+				{/if}
+				{#if tournament.attributes.current_user_roles.includes('player')}
+					<div class="badge badge-secondary" aria-label="user role">Player</div>
+				{/if}
 			{/if}
 		</h4>
 

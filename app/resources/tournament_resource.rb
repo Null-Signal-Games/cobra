@@ -76,12 +76,13 @@ class TournamentResource < ApplicationResource # rubocop:disable Metrics/ClassLe
     @object.players.dropped.count
   end
 
-  attribute :current_user_role, :string do
+  attribute :current_user_roles, :array_of_strings do
     next nil unless context.current_user
-    next 'organizer' if @object.user_id == context.current_user.id
-    next 'player' if @object.players.find_by(user_id: context.current_user.id)
 
-    nil
+    [
+      ('organizer' if @object.user_id == context.current_user.id),
+      ('player' if @object.players.find_by(user_id: context.current_user.id))
+    ].compact
   end
 
   attribute :created_at, :datetime
