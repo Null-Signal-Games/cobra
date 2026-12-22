@@ -11,7 +11,7 @@
 	} = $props();
 </script>
 
-<div class="tournament card m-3">
+<div class="tournament card m-3" aria-label="tournament card">
 	<div class="card-body">
 		<h4 class="card-title">
 			<a href={resolve(`tournaments/${tournament.id}`)}>
@@ -27,6 +27,14 @@
 			{/if}
 			{#if tournament.attributes.private}
 				<span class="badge badge-secondary ml-2">Private</span>
+			{/if}
+			{#if tournament.attributes.current_user_roles}
+				{#if tournament.attributes.current_user_roles.includes('organizer')}
+					<div class="badge badge-secondary" aria-label="user role">Organizer</div>
+				{/if}
+				{#if tournament.attributes.current_user_roles.includes('player')}
+					<div class="badge badge-secondary" aria-label="user role">Player</div>
+				{/if}
 			{/if}
 		</h4>
 

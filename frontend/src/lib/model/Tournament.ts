@@ -1,3 +1,5 @@
+type UserRole = 'organizer' | 'player';
+
 export class Tournament {
 	id = 0;
 	name = '';
@@ -5,6 +7,7 @@ export class Tournament {
 	abr_code: string | null = null;
 	private = false;
 	user_id = 0;
+	current_user_roles: UserRole[] | null = null;
 	tournament_organizer = '';
 	date = '';
 	time_zone: string | null = null;

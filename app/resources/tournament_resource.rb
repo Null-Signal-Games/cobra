@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Public resource for Tournament objects.
-class TournamentResource < ApplicationResource
+class TournamentResource < ApplicationResource # rubocop:disable Metrics/ClassLength
   primary_endpoint '/tournaments', %i[index show]
   # Allow this resource to be used from multiple paths, not just the expected default.
   self.validate_endpoints = false
@@ -74,6 +74,15 @@ class TournamentResource < ApplicationResource
 
   attribute :dropped_player_count, :integer do
     @object.players.dropped.count
+  end
+
+  attribute :current_user_roles, :array_of_strings do
+    next nil unless context.current_user
+
+    [
+      ('organizer' if @object.user_id == context.current_user.id),
+      ('player' if @object.players.find_by(user_id: context.current_user.id))
+    ].compact
   end
 
   attribute :created_at, :datetime

@@ -35,6 +35,26 @@ RSpec.describe Api::V1::Private::UserTournamentsController do
           user2_private_tournament.id.to_s
         )
       end
+
+      it 'returns correct user roles' do
+        user1_private_tournament.players = [create(:player, user: user1, tournament: user1_private_tournament)]
+        user2_public_tournament.players = [create(:player, user: user1, tournament: user2_public_tournament)]
+
+        get :index, format: :jsonapi
+
+        json = JSON.parse(response.body) # rubocop:disable Rails/ResponseParsedBody
+
+        expect(json['data'].length).to eq(3)
+        json['data'].each do |t|
+          if t['id'] == user1_public_tournament.id.to_s
+            expect(t['attributes']['current_user_roles']).to eq(['organizer'])
+          elsif t['id'] == user1_private_tournament.id.to_s
+            expect(t['attributes']['current_user_roles']).to eq(%w[organizer player])
+          elsif t['id'] == user2_public_tournament.id.to_s
+            expect(t['attributes']['current_user_roles']).to eq(['player'])
+          end
+        end
+      end
     end
 
     context 'when unauthenticated' do
