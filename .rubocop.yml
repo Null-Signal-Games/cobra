@@ -179,6 +179,8 @@ RSpec/ContextWording:
   Enabled: false
 RSpec/DiscardedMatcher: # new in 3.10
   Enabled: true
+RSpec/EmptyLineAfterSharedInclusion: # new in 3.11
+  Enabled: true
 RSpec/ExampleLength:
   Enabled: false
 RSpec/ExampleWording:

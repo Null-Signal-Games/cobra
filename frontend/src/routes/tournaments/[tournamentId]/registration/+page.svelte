@@ -245,8 +245,10 @@
 			<div class="alert alert-secondary dontprint">
 				Please select from your decks below. <a
 					href="https://netrunnerdb.com/en/decks"
-					target="_blank">See your decks in NetrunnerDB</a
-				>. Refresh the page to reload from NetrunnerDB.
+					target="_blank"
+				>
+					See your decks in NetrunnerDB
+				</a>. Refresh the page to reload from NetrunnerDB.
 			</div>
 
 			<div class="row mb-3 justify-content-center dontprint">
