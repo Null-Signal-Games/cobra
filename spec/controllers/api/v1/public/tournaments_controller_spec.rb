@@ -39,6 +39,7 @@ RSpec.describe Api::V1::Public::TournamentsController do
       end
 
       it 'returns correct user roles' do
+        user1_private_tournament.players = [create(:player, user: user1, tournament: user1_private_tournament)]
         user2_public_tournament.players = [create(:player, user: user1, tournament: user2_public_tournament)]
 
         get :index, format: :jsonapi
@@ -47,12 +48,14 @@ RSpec.describe Api::V1::Public::TournamentsController do
 
         expect(json['data'].length).to eq(4)
         json['data'].each do |t|
-          if [user1_public_tournament.id.to_s, user1_private_tournament.id.to_s].include?(t['id'])
-            expect(t['attributes']['current_user_role']).to eq('organizer')
+          if t['id'] == user1_public_tournament.id.to_s
+            expect(t['attributes']['current_user_roles']).to eq(['organizer'])
+          elsif t['id'] == user1_private_tournament.id.to_s
+            expect(t['attributes']['current_user_roles']).to eq(%w[organizer player])
           elsif t['id'] == user2_public_tournament.id.to_s
-            expect(t['attributes']['current_user_role']).to eq('player')
+            expect(t['attributes']['current_user_roles']).to eq(['player'])
           else
-            expect(t['attributes']['current_user_role']).to be_nil
+            expect(t['attributes']['current_user_roles']).to eq([])
           end
         end
       end
