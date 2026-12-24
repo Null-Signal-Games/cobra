@@ -144,8 +144,9 @@ const MockPageData: PageProps['data'] = {
 	player: null,
 	policy: new TournamentPolicies(),
 	stages: [],
-	stageName: '',
-	tableLabel: '',
+	stageName: 'Swiss',
+	roundNumber: 3,
+	tableLabel: 'Table 4',
 	corpPlayer: MockPlayerAlice,
 	corpPlayerDeck: MockPlayerAliceCorpDeck,
 	runnerPlayer: MockPlayerBob,
@@ -157,7 +158,7 @@ describe('View Player Decks', () => {
 		const props = {
 			params: {
 				tournamentId: '1',
-				roundId: '1',
+				roundId: '31',
 				pairingId: '1'
 			},
 			data: MockPageData
@@ -184,6 +185,11 @@ describe('View Player Decks', () => {
 	describe('as non-player', () => {
 		beforeEach(() => {
 			renderViewDecks(null);
+		});
+
+		it('shows the stage, round number and table', () => {
+			expect(screen.getByRole('heading', { name: 'Swiss' })).toBeInTheDocument();
+			expect(screen.getByRole('heading', { name: 'Round 3, Table 4' })).toBeInTheDocument();
 		});
 
 		it('displays read-only deck lists with no edit links', () => {

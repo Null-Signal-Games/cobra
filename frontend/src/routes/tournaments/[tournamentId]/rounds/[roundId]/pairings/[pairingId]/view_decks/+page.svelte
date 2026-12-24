@@ -22,7 +22,7 @@
 	</p>
 
 	<h3>{data.stageName}</h3>
-	<h4>Round {params.roundId}, {data.tableLabel}</h4>
+	<h4>Round {data.roundNumber}, {data.tableLabel}</h4>
 
 	<div class="row">
 		<div class="col-md-6">

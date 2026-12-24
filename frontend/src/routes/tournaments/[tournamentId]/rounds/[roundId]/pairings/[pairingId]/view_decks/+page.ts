@@ -12,6 +12,7 @@ export const load: PageLoad = async ({ parent, params, fetch }) => {
 
 	const props = {
 		stageName: '',
+		roundNumber: 0,
 		tableLabel: '',
 		corpPlayer: new Player(),
 		corpPlayerDeck: new Deck('corp'),
@@ -30,6 +31,7 @@ export const load: PageLoad = async ({ parent, params, fetch }) => {
 		}
 
 		props.stageName = stage.name;
+		props.roundNumber = round.number;
 		props.tableLabel = pairing.table_label;
 
 		if (pairing.player1.side === 'corp') {
