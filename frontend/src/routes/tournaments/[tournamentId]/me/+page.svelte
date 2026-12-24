@@ -290,11 +290,14 @@
 															}}
 														/>
 													{/if}
-													{#if myPairing.self_reports && myPairing.self_reports.length !== 0}
+													{@const myReport = myPairing.self_reports?.find(
+														(r) => r.report_player_id === userId
+													)}
+													{#if myReport}
 														Report: {selfReportDisplay(
 															myPairing.stage,
 															myPairing,
-															myPairing.self_reports[0],
+															myReport,
 															userId
 														)}
 													{/if}

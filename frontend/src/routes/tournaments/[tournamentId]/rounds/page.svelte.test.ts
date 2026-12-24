@@ -103,6 +103,17 @@ describe('Rounds', () => {
 			vi.spyOn(MockPolicy, 'update', 'get').mockReturnValue(false);
 		});
 
+		it('shows a tournament organizer who is playing their own report', () => {
+			vi.spyOn(MockPairing1.policy, 'self_report', 'get').mockReturnValue(false);
+			vi.spyOn(MockPairing1, 'self_reports', 'get').mockReturnValue([
+				{ ...MockSelfReportPlayer2Sweep, report_player_id: 2 },
+				MockSelfReportPlayer1Sweep
+			]);
+			renderRounds();
+
+			expect(screen.getByText('Report: 6 - 0')).toBeInTheDocument();
+		});
+
 		describe('does not show', () => {
 			beforeEach(() => {
 				renderRounds();
