@@ -78,6 +78,21 @@ RSpec.describe 'Public API Standings' do
       expect(cut_standings.map { |d| d['attributes']['player_id'] }).to all(be_nil)
     end
 
+    it 'shows the seed for each cut position once that position is final' do
+      cut_stage = create(:stage, tournament:, format: :single_elim, number: 2)
+      lia, jo_z, evie = create_list(:player, 3, tournament:, skip_registration: true)
+      [lia, jo_z, evie].each.with_index(1) { |player, seed| create(:registration, stage: cut_stage, player:, seed:) }
+      # The second seed lost the first game of a top 3 cut, so only third place is final.
+      create(:standing_row, tournament:, stage: cut_stage, player: jo_z, position: 3)
+
+      get "/api/v1/public/tournaments/#{tournament.id}/standings",
+          params: { filter: { stage_id: cut_stage.id }, sort: 'position' }
+
+      expect(jsonapi_body['data'].size).to be(3)
+      standings = jsonapi_body['data'].map { |s| s['attributes'].values_at('position', 'player_id', 'seed') }
+      expect(standings).to eq([[1, nil, nil], [2, nil, nil], [3, jo_z.id, 2]])
+    end
+
     it 'includes the player if requested' do
       get "/api/v1/public/tournaments/#{tournament.id}/standings", params: { include: 'player' }
 
@@ -98,6 +113,9 @@ RSpec.describe 'Public API Standings' do
       matches_record(
         "/api/v1/public/tournaments/#{tournament.id}/standings/#{stage.id}:#{standing_row.position}",
         "#{stage.id}:#{standing_row.position}",
+        tournament_id: tournament.id,
+        stage_id: stage.id,
+        player_id: player.id,
         position: 1,
         points: 6,
         corp_points: 3,

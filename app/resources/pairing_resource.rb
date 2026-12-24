@@ -16,6 +16,9 @@ class PairingResource < ApplicationResource
   end
 
   attribute :id, :integer
+  attribute :tournament_id, :integer
+  attribute :stage_id, :integer
+  attribute :round_id, :integer
   attribute :table_number, :integer
   attribute :side, :string
   attribute :score1, :integer
@@ -83,10 +86,5 @@ class PairingResource < ApplicationResource
     @viewer_reported_pairing_ids ||= SelfReport.where(report_player_id: viewer&.id).pluck(:pairing_id).to_set
   end
 
-  # Enforce the tournament_id filter as required
-  filter :tournament_id, :integer, required: true do
-    eq do |scope, value|
-      scope.joins(:round).where(rounds: { tournament_id: value })
-    end
-  end
+  filter :tournament_id, :integer, required: true
 end

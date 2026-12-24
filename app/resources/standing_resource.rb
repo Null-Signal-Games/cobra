@@ -17,8 +17,10 @@ class StandingResource < ApplicationResource
   end
 
   attribute :id, :string
+  attribute :tournament_id, :integer
   attribute :stage_id, :integer
   attribute :player_id, :integer
+  attribute :seed, :integer
   attribute :position, :integer
   attribute :points, :integer
   attribute :sos, :float do
