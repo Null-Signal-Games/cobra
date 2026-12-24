@@ -15,7 +15,7 @@ module Api
         end
 
         def show
-          base_scope = pairings_base_scope.where(rounds: { tournament_id: params[:tournament_id] })
+          base_scope = pairings_base_scope.where(tournament_id: params[:tournament_id])
           pairing = PairingResource.find(params, base_scope)
           respond_with(pairing)
         end
@@ -28,8 +28,7 @@ module Api
             private_owned_scope = Tournament.where(private: true, user_id: current_user.id)
             tournaments_scope = tournaments_scope.or(private_owned_scope)
           end
-          Pairing.joins(:round).where(rounds: { tournament: tournaments_scope })
-                 .preload(:round, :stage, :tournament, :player1, :player2)
+          Pairing.where(tournament: tournaments_scope).preload(:stage, :tournament, :player1, :player2)
         end
       end
     end

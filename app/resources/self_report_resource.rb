@@ -7,6 +7,9 @@ class SelfReportResource < ApplicationResource
   self.autolink = false
 
   attribute :id, :integer
+  attribute :tournament_id, :integer
+  attribute :stage_id, :integer
+  attribute :round_id, :integer
   attribute :pairing_id, :integer
   # Holds the reporting user's id, despite the column name.
   attribute :report_player_id, :integer
@@ -22,7 +25,6 @@ class SelfReportResource < ApplicationResource
     return SelfReport.none unless viewer
 
     organized = Tournament.where(user_id: viewer.id).select(:id)
-    reports = SelfReport.joins(pairing: :round)
-    reports.where(report_player_id: viewer.id).or(reports.where(rounds: { tournament_id: organized }))
+    SelfReport.where(report_player_id: viewer.id).or(SelfReport.where(tournament_id: organized))
   end
 end

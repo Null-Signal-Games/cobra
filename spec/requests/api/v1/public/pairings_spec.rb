@@ -76,6 +76,9 @@ RSpec.describe 'Public API Pairings' do
       matches_record(
         "/api/v1/public/tournaments/#{tournament.id}/pairings/#{pairing.id}",
         pairing.id,
+        tournament_id: tournament.id,
+        stage_id: stage.id,
+        round_id: round.id,
         table_number: 1,
         score1: 3,
         score2: 0,
@@ -209,6 +212,9 @@ RSpec.describe 'Public API Pairings' do
         self_reports = sideloaded_self_reports
         expect(self_reports.size).to eq(1)
         expect(self_reports[0]['id'].to_i).to eq(evie_report.id)
+        expect(self_reports[0]['attributes']['tournament_id'].to_i).to eq(evie_report.tournament_id)
+        expect(self_reports[0]['attributes']['stage_id'].to_i).to eq(evie_report.stage_id)
+        expect(self_reports[0]['attributes']['round_id'].to_i).to eq(evie_report.round_id)
         expect(self_reports[0]['attributes']['pairing_id'].to_i).to eq(evie_report.pairing_id)
       end
 
