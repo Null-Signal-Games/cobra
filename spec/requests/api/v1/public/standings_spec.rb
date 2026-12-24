@@ -10,6 +10,7 @@ RSpec.describe 'Public API Standings' do
   let!(:standing_row) do
     create(
       :standing_row,
+      tournament: tournament,
       stage: stage,
       player: player,
       position: 1,
@@ -75,6 +76,20 @@ RSpec.describe 'Public API Standings' do
         (1..8).map { |pos| "#{cut_stage.id}:#{pos}" }
       )
       expect(cut_standings.map { |d| d['attributes']['player_id'] }).to all(be_nil)
+    end
+
+    it 'includes the player if requested' do
+      get "/api/v1/public/tournaments/#{tournament.id}/standings", params: { include: 'player' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(include('type' => 'players', 'id' => player.id.to_s))
+    end
+
+    it 'includes the stage if requested' do
+      get "/api/v1/public/tournaments/#{tournament.id}/standings", params: { include: 'stage' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(include('type' => 'stages', 'id' => stage.id.to_s))
     end
   end
 

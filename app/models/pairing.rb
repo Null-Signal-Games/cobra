@@ -4,8 +4,12 @@ class Pairing < ApplicationRecord # rubocop:disable Style/Documentation
   belongs_to :tournament
   belongs_to :stage
   belongs_to :round, touch: true
+  # Will return NilPlayer for byes.
   belongs_to :player1, class_name: 'Player', optional: true
   belongs_to :player2, class_name: 'Player', optional: true
+  # Will return simple nil for byes. Added for Graphiti sideloads.
+  belongs_to :player1_record, class_name: 'Player', foreign_key: :player1_id, optional: true, inverse_of: false
+  belongs_to :player2_record, class_name: 'Player', foreign_key: :player2_id, optional: true, inverse_of: false
 
   has_many :self_reports, dependent: :destroy
 
