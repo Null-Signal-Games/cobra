@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/svelte';
+import { cleanup, render, screen, within } from '@testing-library/svelte';
+import userEvent from '@testing-library/user-event';
 import MePage from './+page.svelte';
 import { Tournament } from '#lib/model/Tournament.ts';
 import type { PairingsData } from '#lib/api/betaTypes.ts';
@@ -55,7 +56,7 @@ function createPairing(overrides: Partial<Pairing>): Pairing {
 	};
 }
 
-function renderMePage(pairing: Pairing) {
+function renderMePage(pairing: Pairing, { player = me, singleSidedCut = false } = {}) {
 	const pairings: PairingsData = {
 		policy: { update: false },
 		stages: [
@@ -82,12 +83,21 @@ function renderMePage(pairing: Pairing) {
 			}
 		]
 	};
+	if (singleSidedCut) {
+		pairings.stages.push({
+			...pairings.stages[0],
+			id: 2,
+			is_single_sided: true,
+			is_elimination: true,
+			rounds: [{ ...pairings.stages[0].rounds[0], id: 2, pairings: [{ ...pairing, id: 11 }] }]
+		});
+	}
 
 	return render(MePage, {
 		props: {
 			data: {
 				user: { id: 1 },
-				player: me,
+				player,
 				tournamentData: {
 					tournament: new Tournament({ id: 1, swiss_format: 'double_sided' })
 				},
@@ -174,5 +184,21 @@ describe('Me page results column', () => {
 		renderMePage(createPairing({ reported: true, score1: 6, score2: 0 }));
 
 		expect(screen.getByText('W')).toBeInTheDocument();
+	});
+
+	it('tells a signed in user who is not a player that they are not registered', () => {
+		renderMePage(createPairing({}), { player: createPlayer({ id: 0 }) });
+
+		expect(screen.getByText(/You are not registered as a player/)).toBeInTheDocument();
+	});
+
+	it('keeps the columns lined up for a single-sided cut after double-sided swiss', async () => {
+		renderMePage(createPairing({ reported: true }), { singleSidedCut: true });
+		await userEvent.click(screen.getByRole('button', { name: /Show previous rounds/ }));
+
+		const columns = screen.getAllByRole('columnheader').length;
+		for (const row of screen.getAllByRole('row').slice(1)) {
+			expect(within(row).getAllByRole('cell')).toHaveLength(columns);
+		}
 	});
 });
