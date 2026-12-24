@@ -139,48 +139,4 @@ RSpec.describe 'Beta::TournamentsController' do
       end
     end
   end
-
-  describe 'GET current_round_timer' do
-    let(:tournament) { create(:tournament, player_count: 2) }
-
-    def fetch_timer
-      json_get current_round_timer_beta_tournament_path(tournament)
-    end
-
-    it 'reports no timer before any round exists' do
-      fetch_timer
-
-      expect(response).to have_http_status(:ok)
-      expect(json_body).to include('show' => nil, 'running' => nil, 'started' => nil)
-    end
-
-    it 'reports a running timer to a signed out user' do
-      tournament.current_stage.pair_new_round!.timer.start!
-
-      fetch_timer
-
-      expect(json_body).to include('show' => true, 'running' => true, 'paused' => false, 'started' => true)
-    end
-
-    it 'reports a paused timer with its remaining time' do
-      travel_to Time.zone.local(2022, 8, 29, 15, 0)
-      round = tournament.current_stage.pair_new_round!
-      round.timer.start!
-      travel_to Time.zone.local(2022, 8, 29, 15, 30)
-      round.timer.stop!
-
-      fetch_timer
-
-      expect(json_body).to include('paused' => true, 'running' => false)
-      expect(json_body['state']).to include('paused' => true, 'remaining_seconds' => 35 * 60)
-    end
-
-    it 'is rejected for a signed out user when the tournament is private' do
-      tournament.update!(private: true)
-
-      fetch_timer
-
-      expect(response).to have_http_status(:unauthorized)
-    end
-  end
 end

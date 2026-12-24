@@ -96,7 +96,6 @@ Rails.application.routes.draw do
       post :cut, on: :member
       get :id_and_faction_data, on: :member
       get :cut_conversion_rates, on: :member
-      get :current_round_timer, on: :member
     end
   end
 
