@@ -153,7 +153,8 @@ export class V1Api {
 
 	playersApiUrl(tournamentId: number, options?: { userId?: number }): string {
 		const params = new URLSearchParams({
-			include: 'corp_identity,runner_identity'
+			include: 'corp_identity,runner_identity',
+			'page[size]': '1000'
 		});
 
 		if (options?.userId !== undefined) {

@@ -310,6 +310,7 @@ describe('V1Api', () => {
 
 			const params = new URLSearchParams(queryString);
 			expect(params.get('include')).toBe('corp_identity,runner_identity');
+			expect(params.get('page[size]')).toBe('1000');
 			expect(params.has('filter[user_id]')).toBe(false);
 		});
 
