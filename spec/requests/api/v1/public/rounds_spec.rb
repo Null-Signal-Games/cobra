@@ -20,6 +20,13 @@ RSpec.describe 'Public API Rounds' do
       expect(json['links']['self']).to include("/tournaments/#{tournament.id}/rounds")
       expect(json['links']['self']).not_to include(':tournament_id')
     end
+
+    it 'includes the stages if requested' do
+      get "/api/v1/public/tournaments/#{tournament.id}/rounds", params: { include: 'stage' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(include('type' => 'stages', 'id' => stage.id.to_s))
+    end
   end
 
   describe 'GET /api/v1/public/tournaments/:tournament_id/rounds/:id' do

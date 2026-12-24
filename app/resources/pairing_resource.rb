@@ -12,7 +12,7 @@ class PairingResource < ApplicationResource
   # Construct the self link manually since we have non-standard scoping and
   # the default impl from Graphiti is incorrect in this case.
   link :self do |model|
-    "/api/v1/public/tournaments/#{model.round.tournament_id}/pairings/#{model.id}"
+    "/api/v1/public/tournaments/#{model.tournament_id}/pairings/#{model.id}"
   end
 
   attribute :id, :integer
@@ -48,20 +48,29 @@ class PairingResource < ApplicationResource
   has_many :self_reports, resource: SelfReportResource, link: false
 
   belongs_to :round, resource: RoundResource do
+    params do |hash, pairings|
+      hash[:filter][:tournament_id] = pairings.map(&:tournament_id).uniq.join(',')
+    end
     link do |pairing|
-      "/api/v1/public/tournaments/#{pairing.round.tournament_id}/rounds/#{pairing.round_id}"
+      "/api/v1/public/tournaments/#{pairing.tournament_id}/rounds/#{pairing.round_id}"
     end
   end
 
-  belongs_to :player1, resource: PlayerResource do
+  belongs_to :player1, resource: PlayerResource, as: :player1_record do
+    params do |hash, pairings|
+      hash[:filter][:tournament_id] = pairings.map(&:tournament_id).uniq.join(',')
+    end
     link do |pairing|
-      "/api/v1/public/tournaments/#{pairing.round.tournament_id}/players/#{pairing.player1_id}" if pairing.player1_id
+      "/api/v1/public/tournaments/#{pairing.tournament_id}/players/#{pairing.player1_id}" if pairing.player1_id
     end
   end
 
-  belongs_to :player2, resource: PlayerResource do
+  belongs_to :player2, resource: PlayerResource, as: :player2_record do
+    params do |hash, pairings|
+      hash[:filter][:tournament_id] = pairings.map(&:tournament_id).uniq.join(',')
+    end
     link do |pairing|
-      "/api/v1/public/tournaments/#{pairing.round.tournament_id}/players/#{pairing.player2_id}" if pairing.player2_id
+      "/api/v1/public/tournaments/#{pairing.tournament_id}/players/#{pairing.player2_id}" if pairing.player2_id
     end
   end
 

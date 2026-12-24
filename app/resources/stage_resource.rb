@@ -39,6 +39,9 @@ class StageResource < ApplicationResource
 
   belongs_to :tournament
   has_many :rounds do
+    params do |hash, stages|
+      hash[:filter][:tournament_id] = stages.map(&:tournament_id).uniq.join(',')
+    end
     link do |stage|
       "/api/v1/public/tournaments/#{stage.tournament_id}/rounds?filter[stage_id]=#{stage.id}"
     end

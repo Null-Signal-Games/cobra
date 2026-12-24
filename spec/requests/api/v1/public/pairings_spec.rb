@@ -33,6 +33,42 @@ RSpec.describe 'Public API Pairings' do
       expect(json['data'].first['links']['self']).to include("/tournaments/#{tournament.id}/pairings/")
       expect(json['data'].first['links']['self']).not_to include(':tournament_id')
     end
+
+    it 'includes the round if requested' do
+      get "/api/v1/public/tournaments/#{tournament.id}/pairings", params: { include: 'round' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(include('type' => 'rounds', 'id' => round.id.to_s))
+    end
+
+    it 'includes both players if requested' do
+      get "/api/v1/public/tournaments/#{tournament.id}/pairings", params: { include: 'player1,player2' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(
+        include('type' => 'players', 'id' => player1.id.to_s),
+        include('type' => 'players', 'id' => player2.id.to_s)
+      )
+    end
+
+    it 'leaves the player empty for a bye when including players' do
+      bye_as_player2 = create(:pairing, round:, player1:, player2: nil)
+      bye_as_player1 = create(:pairing, round:, player1: nil, player2:)
+
+      get "/api/v1/public/tournaments/#{tournament.id}/pairings", params: { include: 'player1,player2' }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['included']).to contain_exactly(
+        include('type' => 'players', 'id' => player1.id.to_s, 'attributes' => include('name' => player1.name)),
+        include('type' => 'players', 'id' => player2.id.to_s, 'attributes' => include('name' => player2.name))
+      )
+
+      relationships = jsonapi_body['data'].to_h { |p| [p['id'].to_i, p['relationships']] }
+      expect(relationships[bye_as_player2.id]['player1']['data']).to eq('type' => 'players', 'id' => player1.id.to_s)
+      expect(relationships[bye_as_player2.id]['player2']['data']).to be_nil
+      expect(relationships[bye_as_player1.id]['player1']['data']).to be_nil
+      expect(relationships[bye_as_player1.id]['player2']['data']).to eq('type' => 'players', 'id' => player2.id.to_s)
+    end
   end
 
   describe 'GET /api/v1/public/tournaments/:tournament_id/pairings/:id' do
@@ -157,23 +193,27 @@ RSpec.describe 'Public API Pairings' do
         SelfReport.create!(tournament:, stage:, round:, pairing:, report_player_id: sindarin.id, score1: 0, score2: 3)
       end
 
-      def sideloaded_report_ids
+      def sideloaded_self_reports
         get "#{pairing_path}?include=self_reports"
-        (jsonapi_body['included'] || []).select { |r| r['type'] == 'self_reports' }.pluck('id')
+        (jsonapi_body['included'] || []).select { |r| r['type'] == 'self_reports' }
       end
 
       it 'shows every report to the tournament organizer' do
         sign_in_api(user)
-        expect(sideloaded_report_ids).to contain_exactly(evie_report.id.to_s, sindarin_report.id.to_s)
+        expect(sideloaded_self_reports.pluck('id')).to contain_exactly(evie_report.id.to_s,
+                                                                       sindarin_report.id.to_s)
       end
 
       it 'shows a player only their own report' do
         sign_in_api(evie)
-        expect(sideloaded_report_ids).to eq([evie_report.id.to_s])
+        self_reports = sideloaded_self_reports
+        expect(self_reports.size).to eq(1)
+        expect(self_reports[0]['id'].to_i).to eq(evie_report.id)
+        expect(self_reports[0]['attributes']['pairing_id'].to_i).to eq(evie_report.pairing_id)
       end
 
       it 'shows a signed out user no reports' do
-        expect(sideloaded_report_ids).to eq([])
+        expect(sideloaded_self_reports).to eq([])
       end
     end
   end

@@ -35,12 +35,18 @@ class StandingResource < ApplicationResource
   end
 
   belongs_to :stage, resource: StageResource do
+    params do |hash, standings|
+      hash[:filter][:tournament_id] = standings.map(&:tournament_id).uniq.join(',')
+    end
     link do |standing|
       "/api/v1/public/tournaments/#{standing.tournament_id}/stages/#{standing.stage_id}"
     end
   end
 
   belongs_to :player, resource: PlayerResource do
+    params do |hash, standings|
+      hash[:filter][:tournament_id] = standings.map(&:tournament_id).uniq.join(',')
+    end
     link do |standing|
       "/api/v1/public/tournaments/#{standing.tournament_id}/players/#{standing.player_id}" if standing.player_id
     end
