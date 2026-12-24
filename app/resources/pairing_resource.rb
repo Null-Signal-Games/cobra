@@ -87,4 +87,11 @@ class PairingResource < ApplicationResource
   end
 
   filter :tournament_id, :integer, required: true
+
+  filter :user_id, :integer do
+    eq do |scope, value|
+      players = Player.where(user_id: value)
+      scope.where(player1: players).or(scope.where(player2: players))
+    end
+  end
 end

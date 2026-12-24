@@ -69,6 +69,39 @@ RSpec.describe 'Public API Pairings' do
       expect(relationships[bye_as_player1.id]['player1']['data']).to be_nil
       expect(relationships[bye_as_player1.id]['player2']['data']).to eq('type' => 'players', 'id' => player2.id.to_s)
     end
+
+    describe 'filter[user_id]' do
+      let(:plural) { create(:user) }
+      let(:plural_player) { create(:player, tournament:, user: plural) }
+      let(:round2) { create(:round, stage:, number: 2) }
+      let!(:as_player1) { create(:pairing, round:, player1: plural_player, player2:) }
+      let!(:as_player2) { create(:pairing, round: round2, player1:, player2: plural_player) }
+
+      def pairing_ids_for(user_id)
+        get "/api/v1/public/tournaments/#{tournament.id}/pairings", params: { filter: { user_id: } }
+        expect(response).to have_http_status(:ok)
+        jsonapi_body['data'].pluck('id')
+      end
+
+      it "returns the user's pairings, whether player 1 or player 2" do
+        expect(pairing_ids_for(plural.id)).to contain_exactly(as_player1.id.to_s, as_player2.id.to_s)
+      end
+
+      it 'leaves out their pairings in other tournaments' do
+        # Register the user in another tournament as well.
+        other_tournament = create(:tournament)
+        other_stage = create(:stage, tournament: other_tournament)
+        other_round = create(:round, stage: other_stage)
+        other_player = create(:player, tournament: other_round.tournament, user: plural)
+        create(:pairing, round: other_round, player1: other_player)
+
+        expect(pairing_ids_for(plural.id)).to contain_exactly(as_player1.id.to_s, as_player2.id.to_s)
+      end
+
+      it 'returns nothing for a user who is not playing' do
+        expect(pairing_ids_for(create(:user).id)).to be_empty
+      end
+    end
   end
 
   describe 'GET /api/v1/public/tournaments/:tournament_id/pairings/:id' do
