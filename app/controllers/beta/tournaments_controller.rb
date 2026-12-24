@@ -6,7 +6,7 @@ module Beta
 
     before_action :set_tournament, only: %i[
       update destroy open_registration close_registration lock_player_registrations
-      unlock_player_registrations cut id_and_faction_data cut_conversion_rates current_round_timer
+      unlock_player_registrations cut id_and_faction_data cut_conversion_rates
     ]
     before_action :validate_confirmation_name, only: :destroy
 
@@ -130,20 +130,6 @@ module Beta
       authorize @tournament, :show?
 
       render json: transform_cut_stats(@tournament.cut_conversion_rates_data)
-    end
-
-    def current_round_timer
-      authorize @tournament, :show?
-
-      current_round = @tournament.rounds&.last
-
-      render json: {
-        show: current_round&.timer&.show?,
-        running: current_round&.timer&.running?,
-        paused: current_round&.timer&.paused?,
-        started: current_round&.timer&.started?,
-        state: current_round&.timer&.state
-      }
     end
 
     private

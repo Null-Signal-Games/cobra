@@ -221,6 +221,8 @@ RSpecRails/NegationBeValid: # new in 2.23
   Enabled: true
 RSpecRails/ReceivePerformLater: # new in 2.33
   Enabled: true
+RSpecRails/Timecop: # new in 2.34
+  Enabled: true
 RSpecRails/TravelAround: # new in 2.19
   Enabled: true
 Rails/ActionControllerFlashBeforeRender: # new in 2.16
