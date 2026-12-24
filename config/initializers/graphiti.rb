@@ -29,3 +29,23 @@ module Graphiti
     end
   end
 end
+
+# Do a bit of magic to stop false-positive Bullet alerts from Graphiti.
+# Notify Bullet so reading sideloaded associations when serializing is not flagged as N+1.
+if defined?(Bullet)
+  Graphiti::Adapters::ActiveRecord.prepend(Module.new do
+    def associate_all(parent, children, association_name, association_type)
+      if activerecord_associate?(parent, children[0], association_name)
+        Bullet::Detector::Association.add_object_associations(parent, association_name.to_sym)
+      end
+      super
+    end
+
+    def associate(parent, child, association_name, association_type)
+      if activerecord_associate?(parent, child, association_name)
+        Bullet::Detector::Association.add_object_associations(parent, association_name.to_sym)
+      end
+      super
+    end
+  end)
+end
