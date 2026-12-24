@@ -32,6 +32,7 @@
 	);
 
 	let me = $derived(CreateMyTournamentSummary(pairings, userId));
+	let showSides = $derived(me.pairings.some((p) => p.stage.is_single_sided));
 
 	function isLatestRound(myPairing: MyTournamentPairing): boolean {
 		if (!pairings || pairings.stages.length === 0) return false;
@@ -100,7 +101,7 @@
 </script>
 
 <div class="col-12">
-	{#if !data.player}
+	{#if !data.player?.id}
 		<div class="alert alert-warning">
 			<FontAwesomeIcon icon="exclamation-triangle" />
 			You are not registered as a player in this tournament.
@@ -184,7 +185,7 @@
 								<tr>
 									<th>Round</th>
 									<th>Table</th>
-									{#if tournament.swiss_format === 'single_sided'}
+									{#if showSides}
 										<th>Side</th>
 									{/if}
 									<th>Opponent</th>
@@ -204,13 +205,13 @@
 											<td>
 												{isBye(myPairing) ? '' : myPairing.table_number}
 											</td>
-											{#if myPairing.stage.is_single_sided}
+											{#if showSides}
 												<td
 													class={iWon(myPairing)
 														? 'font-weight-bold'
 														: ''}
 												>
-													{#if !isBye(myPairing)}
+													{#if myPairing.stage.is_single_sided && !isBye(myPairing)}
 														<PlayerDisplay
 															player={myPairing.player1.user_id ===
 															userId
