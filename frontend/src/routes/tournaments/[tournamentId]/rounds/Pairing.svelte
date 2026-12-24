@@ -37,6 +37,12 @@
 			(pairing.player1.user_id === page.data.user.id ||
 				pairing.player2.user_id === page.data.user.id)
 	);
+	// The tournament organizer gets everyone's reports, so pick out the viewer's own.
+	let myReport = $derived(
+		isMyPairing
+			? pairing.self_reports?.find((r) => r.report_player_id === page.data.user?.id)
+			: undefined
+	);
 </script>
 
 <div
@@ -89,8 +95,8 @@
 		<!-- Self-reporting -->
 		{#if pairing.policy.self_report}
 			<SelfReportOptions {stage} {pairing} {reportScoreCallback} />
-		{:else if isMyPairing && pairing.self_reports?.length}
-			Report: {selfReportDisplay(stage, pairing, pairing.self_reports[0], page.data.user?.id)}
+		{:else if myReport}
+			Report: {selfReportDisplay(stage, pairing, myReport, page.data.user?.id)}
 		{:else}
 			<ScoreDisplay {pairing} isSingleSided={stage.is_single_sided} />
 		{/if}

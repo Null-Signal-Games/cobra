@@ -109,6 +109,7 @@ describe('Me page results column', () => {
 				reported: true,
 				self_reports: [
 					{
+						report_player_id: 1,
 						score1: 6,
 						score2: 0,
 						score1_corp: 3,
@@ -132,6 +133,7 @@ describe('Me page results column', () => {
 				reported: false,
 				self_reports: [
 					{
+						report_player_id: 1,
 						score1: 6,
 						score2: 0,
 						score1_corp: 3,
@@ -141,6 +143,26 @@ describe('Me page results column', () => {
 						intentional_draw: false,
 						label: '6 - 0'
 					}
+				]
+			})
+		);
+
+		expect(screen.getByText(/Report: 6 - 0/)).toBeInTheDocument();
+	});
+
+	it('shows a tournament organizer who is playing their own report', () => {
+		const report = {
+			score1_corp: 0,
+			score1_runner: 0,
+			score2_corp: 0,
+			score2_runner: 0,
+			intentional_draw: false
+		};
+		renderMePage(
+			createPairing({
+				self_reports: [
+					{ ...report, report_player_id: 2, score1: 0, score2: 6 },
+					{ ...report, report_player_id: 1, score1: 6, score2: 0 }
 				]
 			})
 		);
