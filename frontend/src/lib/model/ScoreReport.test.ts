@@ -7,7 +7,6 @@ import {
 	selfReportPresets,
 	type ScoreReport
 } from './ScoreReport.ts';
-import type { Pairing } from './Pairing.ts';
 import type { Stage } from './Stage.ts';
 
 function report(overrides: Partial<ScoreReport>): ScoreReport {
@@ -54,7 +53,12 @@ describe('scorePresets', () => {
 			player1: makePlayer({ id: 1, name: 'sindarin', side: player1Side }),
 			player2: makePlayer({ id: 2, name: 'lia', side: opponentSide })
 		});
-		return scorePresets(makeStage(stage), pairing);
+		return scorePresets(
+			makeStage(stage),
+			player1Side,
+			pairing.player1.name,
+			pairing.player2.name
+		);
 	}
 
 	it('offers both-sides results for double-sided swiss', () => {
@@ -129,20 +133,16 @@ describe('selfReportPresets', () => {
 			? (p.score1 ?? 0) + (p.score1_corp ?? 0) + (p.score1_runner ?? 0)
 			: (p.score2 ?? 0) + (p.score2_corp ?? 0) + (p.score2_runner ?? 0);
 
-	function pairingFor(player1Side: string | null) {
-		const opponentSide =
-			player1Side === null ? null : player1Side === 'corp' ? 'runner' : 'corp';
-		return makePairing({
-			player1: makePlayer({ id: 1, user_id: 1, name: 'sindarin', side: player1Side }),
-			player2: makePlayer({ id: 2, user_id: 2, name: 'lia', side: opponentSide })
-		});
-	}
+	const sindarin = makePlayer({ id: 1, user_id: 1, name: 'sindarin' });
+	const lia = makePlayer({ id: 2, user_id: 2, name: 'lia' });
 
 	describe.each([['corp'], ['runner']])('single-sided swiss, player 1 as %s', (player1Side) => {
 		it.each([[1], [2]])('labels presets for user %i', (userId) => {
 			const result = selfReportPresets(
 				makeStage({ is_single_sided: true }),
-				pairingFor(player1Side),
+				player1Side,
+				sindarin,
+				lia,
 				userId
 			);
 			expect(labels(result)).toEqual(['I Won', 'I Lost', 'We Tied', 'Intentional Draw']);
@@ -157,7 +157,7 @@ describe('selfReportPresets', () => {
 			[1, '6-0', '0-6'],
 			[2, '0-6', '6-0']
 		])('labels presets for user %i', (userId, sweepLabel, sweptLabel) => {
-			const result = selfReportPresets(makeStage({}), pairingFor(null), userId);
+			const result = selfReportPresets(makeStage({}), null, sindarin, lia, userId);
 			expect(labels(result)).toEqual([
 				'I Swept',
 				'Corp Split',
@@ -173,15 +173,15 @@ describe('selfReportPresets', () => {
 });
 
 describe('selfReportDisplay', () => {
-	const singleSided = { is_single_sided: true, is_elimination: false } as Stage;
-	const doubleSided = { is_single_sided: false, is_elimination: false } as Stage;
+	const singleSided = makeStage({ is_single_sided: true });
+	const doubleSided = makeStage();
+	const player1 = makePlayer({ id: 1, user_id: 1 });
+	const player2 = makePlayer({ id: 2, user_id: 2 });
 
 	describe.each([['corp'], ['runner']])('single-sided swiss, player 1 as %s', (player1Side) => {
 		const player1IsCorp = player1Side === 'corp';
-		const pairing = {
-			player1: { user_id: 1, side: player1Side },
-			player2: { user_id: 2, side: player1IsCorp ? 'runner' : 'corp' }
-		} as Pairing;
+		const display = (saved: ScoreReport, userId: number) =>
+			selfReportDisplay(singleSided, player1Side, player1, player2, saved, userId);
 		const p1Field = player1IsCorp ? 'score1_corp' : 'score1_runner';
 		const p2Field = player1IsCorp ? 'score2_runner' : 'score2_corp';
 		const player1Win = report({ score1: 3, score2: 0, [p1Field]: 3 });
@@ -197,22 +197,18 @@ describe('selfReportDisplay', () => {
 			[1, tie, 'We Tied'],
 			[2, draw, 'Intentional Draw']
 		])('user %i sees %o as %s', (userId, saved, expected) => {
-			expect(selfReportDisplay(singleSided, pairing, saved, userId)).toBe(expected);
+			expect(display(saved, userId)).toBe(expected);
 		});
 
 		it('shows custom scores as Me and Them', () => {
 			const custom = report({ score1: 2, score2: 1, [p1Field]: 2, [p2Field]: 1 });
-			expect(selfReportDisplay(singleSided, pairing, custom, 1)).toBe('Me: 2 - Them: 1');
-			expect(selfReportDisplay(singleSided, pairing, custom, 2)).toBe('Me: 1 - Them: 2');
+			expect(display(custom, 1)).toBe('Me: 2 - Them: 1');
+			expect(display(custom, 2)).toBe('Me: 1 - Them: 2');
 		});
 	});
 
 	it('keeps the plain score display for double-sided swiss', () => {
-		const pairing = {
-			player1: { user_id: 1, side: null },
-			player2: { user_id: 2, side: null }
-		} as Pairing;
 		const saved = report({ score1: 6, score2: 0, score1_corp: 3, score1_runner: 3 });
-		expect(selfReportDisplay(doubleSided, pairing, saved, 1)).toBe('6 - 0');
+		expect(selfReportDisplay(doubleSided, null, player1, player2, saved, 1)).toBe('6 - 0');
 	});
 });
