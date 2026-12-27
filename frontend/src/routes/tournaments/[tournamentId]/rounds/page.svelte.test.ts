@@ -16,19 +16,24 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { betaApi } from '#lib/api/beta.ts';
 import RoundsPage from './+page.svelte';
-import type { ScoreReport } from '#lib/model/ScoreReport.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { PageProps } from './$types';
 import {
 	MockSwissStage,
+	MockRound1,
 	MockPairing1,
+	MockPlayerAlice,
+	MockPlayerBob,
 	MockSelfReportPlayer1Sweep,
 	MockSelfReportCorpSplit,
 	MockSelfReportRunnerSplit,
 	MockSelfReportPlayer2Sweep,
 	MockTournament
 } from './RoundsTestData.ts';
+import type { SlimPairing } from '#lib/model/Pairing.ts';
 import type { TournamentPolicies } from '#lib/model/Tournament.ts';
+import { makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
 
 // Signed in as player 1 of MockPairing1; self-reports are only shown to players in the pairing.
 vi.mock('$app/state', () => ({ page: { data: { user: { id: 1 } } } }));
@@ -64,18 +69,15 @@ const MockPageData: PageProps['data'] = {
 	},
 	player: new Player(),
 	policy: MockPolicy,
-	playersById: new Map(),
-	roundsByStageId: new Map(),
-	pairingsByRoundId: new Map(),
-	selfReportsByPairingId: new Map(),
-	stages: [MockSwissStage]
+	stages: [MockSwissStage],
+	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
+	roundsByStageId: new Map([[MockSwissStage.id, [MockRound1]]]),
+	pairingsByRoundId: new Map([[MockRound1.id, [MockPairing1]]]),
+	selfReportsByPairingId: new Map()
 };
 
 vi.mock('#lib/api/beta.ts', () => ({
 	betaApi: {
-		loadPairings: vi.fn(() => {
-			return { policy: MockPolicy, stages: [MockSwissStage] };
-		}),
 		reportScore: vi.fn(() => true)
 	}
 }));
@@ -105,17 +107,6 @@ describe('Rounds', () => {
 	describe('as player', () => {
 		beforeEach(() => {
 			vi.spyOn(MockPolicy, 'update', 'get').mockReturnValue(false);
-		});
-
-		it('shows a tournament organizer who is playing their own report', () => {
-			vi.spyOn(MockPairing1.policy, 'self_report', 'get').mockReturnValue(false);
-			vi.spyOn(MockPairing1, 'self_reports', 'get').mockReturnValue([
-				{ ...MockSelfReportPlayer2Sweep, report_player_id: 2 },
-				MockSelfReportPlayer1Sweep
-			]);
-			renderRounds();
-
-			expect(screen.getByText('Report: 6 - 0')).toBeInTheDocument();
 		});
 
 		describe('does not show', () => {
@@ -190,7 +181,7 @@ describe('Rounds', () => {
 		describe('self-reporting enabled', () => {
 			beforeEach(() => {
 				vi.clearAllMocks();
-				vi.spyOn(MockPairing1.policy, 'self_report', 'get').mockReturnValue(true);
+				vi.spyOn(MockPairing1, 'can_self_report', 'get').mockReturnValue(true);
 			});
 
 			describe.each([
@@ -198,12 +189,14 @@ describe('Rounds', () => {
 				[MockSelfReportCorpSplit, 'Corp Split'],
 				[MockSelfReportRunnerSplit, 'Runner Split'],
 				[MockSelfReportPlayer2Sweep, 'They Swept']
-			])('using preset score', (scoreReport: ScoreReport, buttonText: string) => {
+			])('using preset score', (scoreReport: SlimSelfReport, buttonText: string) => {
 				it(scoreReport.label ?? '', async () => {
 					const { rerender } = renderRounds();
 
-					vi.spyOn(MockPairing1.policy, 'self_report', 'get').mockReturnValue(false);
-					vi.spyOn(MockPairing1, 'self_reports', 'get').mockReturnValue([scoreReport]);
+					vi.spyOn(MockPairing1, 'can_self_report', 'get').mockReturnValue(false);
+					vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(
+						new Map([[MockPairing1.id, [scoreReport]]])
+					);
 					const table1Row = document.getElementsByClassName('table_1')[0] as HTMLElement;
 					await user.click(getByRole(table1Row, 'button', { name: /report score/i }));
 
@@ -225,6 +218,83 @@ describe('Rounds', () => {
 					).not.toBeNull();
 				});
 			});
+		});
+
+		describe('pairings', () => {
+			const table1Row = () => document.getElementsByClassName('table_1')[0] as HTMLElement;
+
+			function mockPairing(overrides: Partial<SlimPairing>, reports: SlimSelfReport[] = []) {
+				const pairing = makeSlimPairing(overrides);
+				vi.spyOn(MockPageData, 'pairingsByRoundId', 'get').mockReturnValue(
+					new Map([[MockRound1.id, [pairing]]])
+				);
+				vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(
+					new Map([[pairing.id, reports]])
+				);
+			}
+
+			it('puts the corp player on the left with side labels when single-sided', () => {
+				vi.spyOn(MockSwissStage, 'is_single_sided', 'get').mockReturnValue(true);
+				mockPairing({ side: 'player1_is_runner' });
+				renderRounds();
+
+				expect(table1Row().querySelector('.left_player_name')).toHaveTextContent(
+					/Bob.*\(Corp\)/
+				);
+				expect(table1Row().querySelector('.right_player_name')).toHaveTextContent(
+					/Alice.*\(Runner\)/
+				);
+			});
+
+			it.each([[true], [false]])(
+				'highlights the row when the viewer is in the pairing: %s',
+				(isMine) => {
+					mockPairing({ viewer_in_pairing: isMine });
+					renderRounds();
+
+					expect(table1Row().classList.contains('current_user_row')).toBe(isMine);
+				}
+			);
+
+			it('shows a tournament organizer who is playing their own report', () => {
+				mockPairing({ viewer_in_pairing: true }, [
+					makeSlimSelfReport({ id: 1, report_player_id: 2, score2: 6 }),
+					makeSlimSelfReport({ id: 2, report_player_id: 1, score1: 6 })
+				]);
+				renderRounds();
+
+				expect(getByText(table1Row(), 'Report: 6 - 0')).toBeInTheDocument();
+			});
+
+			it("does not show a tournament organizer other players' reports", () => {
+				mockPairing({}, [makeSlimSelfReport({ report_player_id: 2 })]);
+				renderRounds();
+
+				expect(table1Row()).not.toHaveTextContent('Report:');
+			});
+
+			it('shows a bye without a deck link', () => {
+				vi.spyOn(MockSwissStage, 'view_decks', 'get').mockReturnValue(true);
+				mockPairing({ player2_id: null });
+				renderRounds();
+
+				expect(table1Row()).toHaveTextContent('(Bye)');
+				expect(within(table1Row()).getAllByRole('link')).toHaveLength(1);
+			});
+
+			it('counts the reported pairings', () => {
+				mockPairing({ reported: true, score1: 6, score2: 0 });
+				renderRounds();
+
+				expect(screen.getByText('1 / 1 pairings reported')).toBeInTheDocument();
+			});
+		});
+
+		it('links to the player meeting before the first round', () => {
+			vi.spyOn(MockPageData, 'roundsByStageId', 'get').mockReturnValue(new Map());
+			renderRounds();
+
+			expect(screen.getByRole('link', { name: 'Player meeting' })).toBeInTheDocument();
 		});
 	});
 });

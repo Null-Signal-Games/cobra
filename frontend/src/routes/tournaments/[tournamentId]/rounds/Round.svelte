@@ -2,21 +2,29 @@
 	import Pairing from './Pairing.svelte';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import type { Tournament } from '#lib/model/Tournament.ts';
-	import type { Round } from '#lib/model/Round.ts';
-	import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { SlimPairing } from '#lib/model/Pairing.ts';
+	import type { Player } from '#lib/model/Player.ts';
+	import type { SlimRound } from '#lib/model/Round.ts';
+	import type { ScoreReport, SlimSelfReport } from '#lib/model/ScoreReport.ts';
+	import type { SlimStage } from '#lib/model/Stage.ts';
 	import { resolve } from '$app/paths';
 
 	let {
 		tournament,
 		stage,
 		round,
+		pairings,
+		playersById,
+		selfReportsByPairingId,
 		startExpanded,
 		reportScoreCallback
 	}: {
 		tournament: Tournament;
-		stage: Stage;
-		round: Round;
+		stage: SlimStage;
+		round: SlimRound;
+		pairings: SlimPairing[];
+		playersById: Map<number | null, Player>;
+		selfReportsByPairingId: Map<number, SlimSelfReport[]>;
 		startExpanded: boolean;
 		reportScoreCallback?: (
 			roundId: number,
@@ -36,7 +44,7 @@
 				</a>
 			</div>
 			<div class="col-sm-3">
-				{round.pairings_reported} / {round.pairings.length} pairings reported
+				{pairings.filter((p) => p.reported).length} / {pairings.length} pairings reported
 			</div>
 		</div>
 	</div>
@@ -55,10 +63,12 @@
 			</div>
 
 			<!-- Pairings -->
-			{#each round.pairings as pairing (pairing.id)}
+			{#each pairings as pairing (pairing.id)}
 				<Pairing
 					{tournament}
 					{pairing}
+					{playersById}
+					selfReports={selfReportsByPairingId.get(pairing.id) ?? []}
 					{round}
 					{stage}
 					reportScoreCallback={(

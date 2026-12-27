@@ -1,17 +1,28 @@
 <script lang="ts">
 	import Round from './Round.svelte';
-	import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { SlimPairing } from '#lib/model/Pairing.ts';
+	import type { Player } from '#lib/model/Player.ts';
+	import type { SlimRound } from '#lib/model/Round.ts';
+	import type { ScoreReport, SlimSelfReport } from '#lib/model/ScoreReport.ts';
+	import type { SlimStage } from '#lib/model/Stage.ts';
 	import type { Tournament } from '#lib/model/Tournament.ts';
 
 	let {
 		tournament,
 		stage,
+		rounds,
+		playersById,
+		pairingsByRoundId,
+		selfReportsByPairingId,
 		startExpanded,
 		reportScoreCallback
 	}: {
 		tournament: Tournament;
-		stage: Stage;
+		stage: SlimStage;
+		rounds: SlimRound[];
+		playersById: Map<number | null, Player>;
+		pairingsByRoundId: Map<number, SlimPairing[]>;
+		selfReportsByPairingId: Map<number, SlimSelfReport[]>;
 		startExpanded: boolean;
 		reportScoreCallback?: (
 			roundId: number,
@@ -30,12 +41,15 @@
 	</div>
 
 	<!-- Rounds -->
-	{#each stage.rounds as round, index (round.id)}
+	{#each rounds as round, index (round.id)}
 		<Round
 			{tournament}
 			{round}
 			{stage}
-			startExpanded={startExpanded && index === stage.rounds.length - 1}
+			pairings={pairingsByRoundId.get(round.id) ?? []}
+			{playersById}
+			{selfReportsByPairingId}
+			startExpanded={startExpanded && index === rounds.length - 1}
 			{reportScoreCallback}
 		/>
 	{/each}
