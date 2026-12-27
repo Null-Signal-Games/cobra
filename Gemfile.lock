@@ -400,7 +400,8 @@ GEM
     semantic_logger (6.0.0)
       concurrent-ruby (~> 1.0)
       logger (~> 1.5)
-    simplecov (1.3.2)
+    simplecov (1.4.0)
+      prism (>= 1.5, < 3)
     simplecov-cobertura (4.0.0)
       rexml
       simplecov (~> 1.0)
@@ -619,7 +620,7 @@ CHECKSUMS
   scenic (1.9.0) sha256=6eec3aa049ba2a137e7eb0b4c4f0200b77f7765fc82e08ad44c01da7905563d9
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   semantic_logger (6.0.0) sha256=c0e57123152e588233441e17080107c9822543f12a6c8188814a64c815ae8727
-  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
+  simplecov (1.4.0) sha256=117ba07643c5f3a26faa127ef622740c0f07c07c11c132d53fc9c26512376bf4
   simplecov-cobertura (4.0.0) sha256=e4fb3159b1ecea545b44f5452a8611305323e78ad23eae8aed35924d072e01ea
   spring (4.7.0) sha256=f81bf6d41f05518ed5d0128ce5c75fb6dd9c6153f158129c8b85c4461ca0b72c
   stackprof (0.2.28) sha256=4ec2ace02f386012b40ca20ef80c030ad711831f59511da12e83b34efb0f9a04
