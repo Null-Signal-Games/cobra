@@ -1,67 +1,48 @@
+import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 import { betaApi } from '#lib/api/beta.ts';
+import { sideOf, type Side } from '#lib/model/Pairing.ts';
 import { Player } from '#lib/model/Player.ts';
 import { Deck } from '#lib/model/Deck.ts';
 import { sortCards } from '#lib/utils/decks.svelte.ts';
 
 export const load: PageLoad = async ({ parent, params, fetch }) => {
-	const { stages } = await parent();
+	const { stages, roundsByStageId, pairingsByRoundId, playersById } = await parent();
 	const tournamentId = parseInt(params.tournamentId);
 	const roundId = parseInt(params.roundId);
 	const pairingId = parseInt(params.pairingId);
 
-	const props = {
-		stageName: '',
-		roundNumber: 0,
-		tableLabel: '',
-		corpPlayer: new Player(),
-		corpPlayerDeck: new Deck('corp'),
-		runnerPlayer: new Player(),
-		runnerPlayerDeck: new Deck('runner')
-	};
-	for (const stage of stages) {
-		const round = stage.rounds.find((r) => r.id === roundId);
-		if (!round) {
-			continue;
-		}
-
-		const pairing = round.pairings.find((p) => p.id === pairingId);
-		if (!pairing) {
-			continue;
-		}
-
-		props.stageName = stage.name;
-		props.roundNumber = round.number;
-		props.tableLabel = pairing.table_label;
-
-		if (pairing.player1.side === 'corp') {
-			props.corpPlayer = pairing.player1;
-			props.runnerPlayer = pairing.player2;
-		} else {
-			props.corpPlayer = pairing.player2;
-			props.runnerPlayer = pairing.player1;
-		}
-
-		const corpDeck = props.corpPlayer.id
-			? (await betaApi.loadDecks(tournamentId, props.corpPlayer.id, fetch)).find(
-					(d) => d.details.side_id === 'corp'
-				)
-			: undefined;
-		if (corpDeck) {
-			props.corpPlayerDeck = corpDeck;
-			sortCards(props.corpPlayerDeck.cards);
-		}
-
-		const runnerDeck = props.runnerPlayer.id
-			? (await betaApi.loadDecks(tournamentId, props.runnerPlayer.id, fetch)).find(
-					(d) => d.details.side_id === 'runner'
-				)
-			: undefined;
-		if (runnerDeck) {
-			props.runnerPlayerDeck = runnerDeck;
-			sortCards(props.runnerPlayerDeck.cards);
-		}
+	const pairing = pairingsByRoundId.get(roundId)?.find((p) => p.id === pairingId);
+	const stage = stages.find((s) => s.id === pairing?.stage_id);
+	const round = roundsByStageId.get(stage?.id ?? 0)?.find((r) => r.id === roundId);
+	if (!pairing || !stage || !round) {
+		error(404, 'Pairing not found');
 	}
 
-	return props;
+	async function loadDeck(player: Player, side: Side): Promise<Deck> {
+		const decks = player.id ? await betaApi.loadDecks(tournamentId, player.id, fetch) : [];
+		const deck = decks.find((d) => d.details.side_id === side) ?? new Deck(side);
+		sortCards(deck.cards);
+		return deck;
+	}
+
+	const player1 = playersById.get(pairing.player1_id) ?? new Player();
+	const player2 = playersById.get(pairing.player2_id) ?? new Player();
+	const player1IsCorp = sideOf(pairing, pairing.player1_id) === 'corp';
+	const corpPlayer = player1IsCorp ? player1 : player2;
+	const runnerPlayer = player1IsCorp ? player2 : player1;
+	const [corpPlayerDeck, runnerPlayerDeck] = await Promise.all([
+		loadDeck(corpPlayer, 'corp'),
+		loadDeck(runnerPlayer, 'runner')
+	]);
+
+	return {
+		stageName: stage.name,
+		roundNumber: round.number,
+		tableLabel: pairing.table_label,
+		corpPlayer,
+		corpPlayerDeck,
+		runnerPlayer,
+		runnerPlayerDeck
+	};
 };
