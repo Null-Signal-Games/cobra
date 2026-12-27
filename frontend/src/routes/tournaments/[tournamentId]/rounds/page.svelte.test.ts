@@ -64,6 +64,10 @@ const MockPageData: PageProps['data'] = {
 	},
 	player: new Player(),
 	policy: MockPolicy,
+	playersById: new Map(),
+	roundsByStageId: new Map(),
+	pairingsByRoundId: new Map(),
+	selfReportsByPairingId: new Map(),
 	stages: [MockSwissStage]
 };
 
