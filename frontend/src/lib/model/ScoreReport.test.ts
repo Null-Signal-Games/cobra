@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { makePairing, makePlayer, makeStage } from '#lib/testing/fixtures.ts';
+import { makePairing, makePlayer, makeSlimPairing, makeStage } from '#lib/testing/fixtures.ts';
 import {
+	readablePairingScore,
 	readableReportScore,
 	scorePresets,
 	selfReportDisplay,
@@ -35,6 +36,20 @@ describe('readableReportScore', () => {
 		expect(
 			readableReportScore(report({ score1: 3, score2: 0, score1_corp: 3 }), 'corp', true)
 		).toBe('3 - 0 (C)');
+	});
+});
+
+describe('readablePairingScore', () => {
+	it.each([
+		['player1_is_corp', '3 - 0'],
+		['player1_is_runner', '0 - 3'],
+		// e.g. a bye, where player 1 stays on the left.
+		[null, '3 - 0']
+	] as const)('matches the player order when single-sided and side is %s', (side, expected) => {
+		const pairing = makeSlimPairing({ side, score1: 3, score2: 0 });
+
+		expect(readablePairingScore(pairing, true)).toBe(expected);
+		expect(readablePairingScore(pairing, false)).toBe('3 - 0');
 	});
 });
 
