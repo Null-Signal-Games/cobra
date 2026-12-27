@@ -95,3 +95,29 @@ export function generatePairingsByName(
 		return a.tableNumber - b.tableNumber;
 	});
 }
+
+export type PairingSide = 'player1_is_corp' | 'player1_is_runner';
+
+// SlimPairing is used for the v1 methods to flatten some of the deep nesting.
+export interface SlimPairing {
+	id: number;
+	tournament_id: number;
+	stage_id: number;
+	round_id: number;
+	player1_id: number | null; // null is a bye
+	player2_id: number | null;
+	side: PairingSide | null;
+	table_number: number;
+	table_label: string;
+	score1: number | null;
+	score1_corp: number | null;
+	score1_runner: number | null;
+	score2: number | null;
+	score2_corp: number | null;
+	score2_runner: number | null;
+	reported: boolean;
+	intentional_draw: boolean;
+	two_for_one: boolean;
+	viewer_in_pairing: boolean;
+	can_self_report: boolean;
+}

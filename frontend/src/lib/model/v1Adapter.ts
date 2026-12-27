@@ -1,8 +1,10 @@
 import {
 	DEFAULT_TIMER,
 	type IdentityInfo,
+	type PairingInfo,
 	type PlayerInfo,
 	type RoundInfo,
+	type SelfReportInfo,
 	type StageInfo,
 	type TournamentInfo
 } from '#lib/api/v1ApiTypes.ts';
@@ -11,6 +13,8 @@ import { Player } from '#lib/model/Player.ts';
 import type { SlimRound } from '#lib/model/Round.ts';
 import type { SlimStage } from '#lib/model/Stage.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
+import type { SlimPairing } from '#lib/model/Pairing.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
 
 export class V1Adapter {
 	adaptTournament(t: TournamentInfo): Tournament {
@@ -123,6 +127,62 @@ export class V1Adapter {
 		runner.sort((a, b) => a.label.localeCompare(b.label));
 
 		return { corp, runner };
+	}
+
+	adaptPairing(p: PairingInfo): SlimPairing {
+		const id = Number.parseInt(p.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid pairing id: ${p.id}`);
+		}
+
+		return {
+			id: id,
+			tournament_id: p.attributes.tournament_id,
+			stage_id: p.attributes.stage_id,
+			round_id: p.attributes.round_id,
+			player1_id: p.attributes.player1_id,
+			player2_id: p.attributes.player2_id,
+			side: p.attributes.side,
+			table_number: p.attributes.table_number,
+			table_label: p.attributes.table_label,
+			score1: p.attributes.score1,
+			score1_corp: p.attributes.score1_corp,
+			score1_runner: p.attributes.score1_runner,
+			score2: p.attributes.score2,
+			score2_corp: p.attributes.score2_corp,
+			score2_runner: p.attributes.score2_runner,
+			reported: p.attributes.reported,
+			intentional_draw: p.attributes.intentional_draw,
+			two_for_one: p.attributes.two_for_one,
+			viewer_in_pairing: p.attributes.viewer_in_pairing,
+			can_self_report: p.attributes.can_self_report
+		};
+	}
+
+	adaptSelfReport(r: SelfReportInfo): SlimSelfReport {
+		const id = Number.parseInt(r.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid self report id: ${r.id}`);
+		}
+
+		return {
+			id: id,
+			tournament_id: r.attributes.tournament_id,
+			stage_id: r.attributes.stage_id,
+			round_id: r.attributes.round_id,
+			pairing_id: r.attributes.pairing_id,
+
+			report_player_id: r.attributes.report_player_id,
+			score1: r.attributes.score1,
+			score2: r.attributes.score2,
+			score1_corp: r.attributes.score1_corp,
+			score2_corp: r.attributes.score2_corp,
+			score1_runner: r.attributes.score1_runner,
+			score2_runner: r.attributes.score2_runner,
+			intentional_draw: r.attributes.intentional_draw
+		};
 	}
 
 	adaptPlayer(p: PlayerInfo, included: IdentityInfo[] = []): Player {

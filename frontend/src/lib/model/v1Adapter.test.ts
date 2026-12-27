@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_TIMER, type TournamentInfo } from '../api/v1ApiTypes.ts';
 import { Tournament } from '../model/Tournament.ts';
-import { v1Adapter } from './v1Adapter.ts';
+import { makeSlimPairing } from '#lib/testing/fixtures.ts';
+import { v1Adapter } from '#lib/model/v1Adapter.ts';
 
 describe('v1Adapter', () => {
 	it('throws error for an invalid ID', () => {
@@ -293,6 +294,61 @@ describe('v1Adapter', () => {
 			expect(v1Adapter.adaptRound({ id: '9', type: 'rounds', attributes }).timer).toBe(
 				DEFAULT_TIMER
 			);
+		});
+	});
+
+	describe('adaptPairing', () => {
+		// SlimPairing has the same fields as the API, plus a numeric id.
+		const { id, ...attributes } = makeSlimPairing({
+			id: 5,
+			side: 'player1_is_corp',
+			score1: 3
+		});
+
+		it('throws error for an invalid ID', () => {
+			expect(() => v1Adapter.adaptPairing({ id: 'not-an-integer', attributes })).toThrow(
+				'Invalid pairing id: not-an-integer'
+			);
+		});
+
+		it('adapts a pairing', () => {
+			expect(v1Adapter.adaptPairing({ id: '5', attributes })).toEqual({ id, ...attributes });
+		});
+
+		it('keeps a bye as a null player', () => {
+			const bye = { ...attributes, player2_id: null };
+
+			expect(v1Adapter.adaptPairing({ id: '5', attributes: bye }).player2_id).toBeNull();
+		});
+	});
+
+	describe('adaptSelfReport', () => {
+		const attributes = {
+			tournament_id: 42,
+			stage_id: 7,
+			round_id: 9,
+			pairing_id: 5,
+			report_player_id: 3,
+			score1: 3,
+			score1_corp: 3,
+			score1_runner: 0,
+			score2: 0,
+			score2_corp: 0,
+			score2_runner: 0,
+			intentional_draw: false
+		};
+
+		it('throws error for an invalid ID', () => {
+			expect(() => v1Adapter.adaptSelfReport({ id: 'not-an-integer', attributes })).toThrow(
+				'Invalid self report id: not-an-integer'
+			);
+		});
+
+		it('adapts a self report', () => {
+			expect(v1Adapter.adaptSelfReport({ id: '8', attributes })).toEqual({
+				id: 8,
+				...attributes
+			});
 		});
 	});
 });
