@@ -1,12 +1,12 @@
 import type { PageLoad } from './$types';
-import { betaApi } from '#lib/api/beta.ts';
+import { v1Api } from '#lib/api/v1.ts';
 
 export const load: PageLoad = async ({ params, fetch, parent }) => {
 	await parent();
 	const tournamentId = parseInt(params.tournamentId, 10);
-	const pairingsData = await betaApi.loadPairings(tournamentId, fetch);
+	const stages = await v1Api.loadStages(tournamentId, fetch);
 
 	return {
-		stages: pairingsData.stages
+		stages: stages
 	};
 };

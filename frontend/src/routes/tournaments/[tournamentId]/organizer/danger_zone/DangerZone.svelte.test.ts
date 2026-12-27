@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import DangerZonePage from './+page.svelte';
 import { Tournament } from '#lib/model/Tournament.ts';
-import type { Stage } from '#lib/model/Stage.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
 import { betaApi } from '#lib/api/beta.ts';
 import { goto, refreshAll } from '$app/navigation';
 import { globalMessages } from '#lib/utils/GlobalMessageState.svelte.ts';
@@ -27,28 +27,26 @@ describe('Danger Zone Page', () => {
 	mockTournament.id = 1;
 	mockTournament.name = 'Danger Noodle';
 
-	const mockSwissStage: Stage = {
+	const mockSwissStage: SlimStage = {
 		id: 101,
-		tournament_id: 1,
+		tournament_id: mockTournament.id,
 		number: 1,
 		name: 'Single Sided Swiss',
 		format: 'single_sided_swiss',
 		is_single_sided: true,
 		is_elimination: false,
-		view_decks: false,
-		rounds: []
+		view_decks: false
 	};
 
-	const mockElimStage: Stage = {
+	const mockElimStage: SlimStage = {
 		id: 102,
-		tournament_id: 1,
-		number: 1,
+		tournament_id: mockTournament.id,
+		number: 2,
 		name: 'Single Elim',
 		format: 'single_elim',
 		is_single_sided: true,
 		is_elimination: true,
-		view_decks: false,
-		rounds: []
+		view_decks: false
 	};
 
 	const mockData = {
