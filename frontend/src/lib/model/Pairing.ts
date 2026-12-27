@@ -148,6 +148,7 @@ export function scoresFor(p: SlimPairing, playerId: number | null) {
 }
 
 export function resultFor(p: SlimPairing, playerId: number | null): 'W' | 'L' | 'T' | null {
+	if (playerId === null || ![p.player1_id, p.player2_id].includes(playerId)) return null;
 	if (isBye(p)) return 'W';
 	if (!p.reported) return null;
 	const { mine, theirs } = scoresFor(p, playerId);

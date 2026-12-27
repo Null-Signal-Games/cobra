@@ -113,6 +113,22 @@ describe('resultFor', () => {
 		expect(resultFor(pairingWithSide(null), PLAYER1_ID)).toBeNull();
 	});
 
+	it.each([
+		['a bye', null, false],
+		['a reported pairing', PLAYER2_ID, true]
+	])('has no result for someone who is not in %s', (_, player2_id, reported) => {
+		const pairing = makeSlimPairing({
+			player1_id: PLAYER1_ID,
+			player2_id,
+			score1: 6,
+			score2: 0,
+			reported
+		});
+
+		expect(resultFor(pairing, 30)).toBeNull();
+		expect(resultFor(pairing, null)).toBeNull();
+	});
+
 	it('counts a bye as a win, even when unreported', () => {
 		const pairing = makeSlimPairing({ player1_id: PLAYER1_ID, player2_id: null });
 
