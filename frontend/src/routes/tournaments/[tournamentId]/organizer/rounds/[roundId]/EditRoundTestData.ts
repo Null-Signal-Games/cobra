@@ -1,14 +1,21 @@
 import { Identity } from '#lib/model/Identity.ts';
-import type { Pairing } from '#lib/model/Pairing.ts';
+import type { SlimPairing } from '#lib/model/Pairing.ts';
 import type { Player } from '#lib/model/Player.ts';
-import type { RoundTimer } from '#lib/model/Round.ts';
-import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-import type { RoundData } from '#lib/api/betaTypes.ts';
+import type { RoundTimer, SlimRound } from '#lib/model/Round.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
+import {
+	makeRound,
+	makeRoundTimer,
+	makeSlimPairing,
+	makeSlimSelfReport,
+	makeStage
+} from '#lib/testing/fixtures.ts';
 
 export const MockPlayerAlice: Player = {
 	id: 1,
 	name: 'Alice',
-	side: 'corp',
+	side: null,
 	user_id: 1,
 	side_label: null,
 	corp_id: new Identity(),
@@ -25,7 +32,7 @@ export const MockPlayerAlice: Player = {
 export const MockPlayerBob: Player = {
 	id: 2,
 	name: 'Bob',
-	side: 'runner',
+	side: null,
 	user_id: 2,
 	side_label: null,
 	corp_id: new Identity(),
@@ -39,105 +46,33 @@ export const MockPlayerBob: Player = {
 	fixed_table_number: null
 };
 
-export const MockSelfReport1: ScoreReport = {
+export const MockSelfReport1: SlimSelfReport = makeSlimSelfReport({
+	id: 1,
 	report_player_id: MockPlayerAlice.user_id,
 	score1: 3,
-	score2: 0,
-	intentional_draw: false,
-	score1_corp: 3,
-	score2_corp: null,
-	score1_runner: 0,
-	score2_runner: null
-};
+	score1_corp: 3
+});
 
-export const MockSelfReport2: ScoreReport = {
+export const MockSelfReport2: SlimSelfReport = makeSlimSelfReport({
+	id: 2,
 	report_player_id: MockPlayerBob.user_id,
 	score1: 3,
-	score2: 0,
-	intentional_draw: false,
-	score1_corp: 3,
-	score2_corp: null,
-	score1_runner: 0,
-	score2_runner: null
-};
+	score1_corp: 3
+});
 
-export const Pairing1: Pairing = {
-	id: 1,
-	table_number: 1,
-	table_label: 'Table 1',
-	policy: {
-		self_report: false
-	},
-	player1: MockPlayerAlice,
-	player2: MockPlayerBob,
-	score1: 0,
-	score1_corp: 0,
-	score1_runner: 0,
-	score2: 0,
-	score2_corp: 0,
-	score2_runner: 0,
-	intentional_draw: false,
-	two_for_one: false,
-	self_reports: [MockSelfReport1, MockSelfReport2],
-	reported: false,
-	winner_game: null,
-	loser_game: null,
-	bracket_type: null,
-	ui_metadata: {
-		row_highlighted: false
-	}
-};
+export const Pairing1: SlimPairing = makeSlimPairing({ side: 'player1_is_corp' });
 
-export const MockRound1Timer: RoundTimer = {
-	running: false,
-	paused: false,
-	started: false,
-	show: false,
-	state: {
-		started: false,
-		paused: false,
-		finish_time: undefined,
-		remaining_seconds: undefined,
-		length_minutes: undefined
-	}
-};
+export const MockRound1Timer: RoundTimer = makeRoundTimer();
 
-export const MockRoundData: RoundData = {
-	policy: { update: true },
-	stage: {
-		id: 1,
-		tournament_id: 1,
-		number: 1,
-		name: 'Single Sided Swiss',
-		format: 'single_sided_swiss',
-		is_single_sided: true,
-		is_elimination: false,
-		view_decks: false,
-		rounds: []
-	},
-	round: {
-		id: 1,
-		tournament_id: 1,
-		stage_id: 1,
-		number: 1,
-		completed: false,
-		weight: 1.0,
-		pairings: [Pairing1],
-		pairings_reported: 0,
-		length_minutes: 0,
-		timer: {
-			running: false,
-			paused: false,
-			started: false,
-			show: false,
-			state: {
-				started: false,
-				paused: false,
-				finish_time: undefined,
-				remaining_seconds: undefined,
-				length_minutes: undefined
-			}
-		},
-		unpaired_players: []
-	}
-};
+export const MockStage: SlimStage = makeStage({
+	tournament_id: 1,
+	name: 'Single Sided Swiss',
+	format: 'single_sided_swiss',
+	is_single_sided: true
+});
+
+export const MockRound1: SlimRound = makeRound({
+	tournament_id: 1,
+	stage_id: MockStage.id,
+	timer: MockRound1Timer
+});

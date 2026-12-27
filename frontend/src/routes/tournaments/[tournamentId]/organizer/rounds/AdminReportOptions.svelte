@@ -1,25 +1,21 @@
 <script lang="ts">
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
-	import type { Pairing } from '#lib/model/Pairing.ts';
+	import { player2OnLeft, sideOf, type Pairing, type SlimPairing } from '#lib/model/Pairing.ts';
 	import { type ScoreReport, scorePresets } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { SlimStage, Stage } from '#lib/model/Stage.ts';
 
 	let {
 		stage,
 		pairing,
 		reportScoreCallback
 	}: {
-		stage: Stage;
-		pairing: Pairing;
+		stage: SlimStage;
+		pairing: SlimPairing;
 		reportScoreCallback?: (pairingId: number, report: ScoreReport, selfReport: boolean) => void;
 	} = $props();
 
-	let leftPlayer = $derived(
-		pairing.player2.side === 'corp' && stage.is_single_sided ? pairing.player2 : pairing.player1
-	);
-	let rightPlayer = $derived(
-		pairing.player2.side === 'corp' && stage.is_single_sided ? pairing.player1 : pairing.player2
-	);
+	let swapped = $derived(player2OnLeft(stage, pairing));
+
 	let showScorePresets = $derived(!pairing.reported);
 	let customReport: ScoreReport = $derived.by(() => {
 		let report = $state({
@@ -44,7 +40,7 @@
 	{#if showScorePresets}
 		<div class="form-row justify-content-center">
 			<div>
-				{#each scorePresets(stage, pairing.player1.side) as report (report.label)}
+				{#each scorePresets(stage, sideOf(pairing, pairing.player1_id)) as report (report.label)}
 					<button
 						type="button"
 						class="btn btn-primary mr-1"
@@ -68,7 +64,7 @@
 	{:else}
 		<div class="form-row justify-content-center">
 			<div>
-				{#if leftPlayer === pairing.player1}
+				{#if !swapped}
 					<input
 						id="pairing_score1"
 						aria-label="corp-score"
@@ -98,7 +94,7 @@
 			</button>
 
 			<div>
-				{#if rightPlayer === pairing.player1}
+				{#if swapped}
 					<input
 						id="pairing_score1"
 						aria-label="runner-score"
