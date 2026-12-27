@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { makeSlimPairing, makeStage } from '#lib/testing/fixtures.ts';
+import { makePlayer, makeSlimPairing, makeStage } from '#lib/testing/fixtures.ts';
 import {
+	generatePairingsByName,
 	isBye,
 	player2OnLeft,
 	resultFor,
@@ -133,5 +134,52 @@ describe('resultFor', () => {
 		const pairing = makeSlimPairing({ player1_id: PLAYER1_ID, player2_id: null });
 
 		expect(resultFor(pairing, PLAYER1_ID)).toBe('W');
+	});
+});
+
+describe('generatePairingsByName', () => {
+	const playersById = new Map(
+		[
+			makePlayer({ id: 1, name: 'plural', pronouns: 'they/them' }),
+			makePlayer({ id: 2, name: 'Spiderbro' }),
+			makePlayer({ id: 3, name: 'lia' })
+		].map((p) => [p.id, p])
+	);
+
+	it('lists each pairing under both players, sorted by name ignoring case', () => {
+		const pairings = [
+			makeSlimPairing({ id: 1, table_number: 1, player1_id: 2, player2_id: 1 }),
+			makeSlimPairing({ id: 2, table_number: 2, player1_id: 3, player2_id: null })
+		];
+
+		expect(generatePairingsByName(pairings, playersById, false)).toEqual([
+			{ pairingId: 2, tableNumber: 2, playerName: '(Bye)', opponentName: 'lia' },
+			{ pairingId: 2, tableNumber: 2, playerName: 'lia', opponentName: '(Bye)' },
+			{
+				pairingId: 1,
+				tableNumber: 1,
+				playerName: 'plural (they/them)',
+				opponentName: 'Spiderbro'
+			},
+			{
+				pairingId: 1,
+				tableNumber: 1,
+				playerName: 'Spiderbro',
+				opponentName: 'plural (they/them)'
+			}
+		]);
+	});
+
+	it('adds sides only when single-sided', () => {
+		const pairings = [makeSlimPairing({ side: 'player1_is_runner' })];
+		const names = (isSingleSided: boolean) =>
+			generatePairingsByName(pairings, playersById, isSingleSided).map((r) => r.playerName);
+
+		expect(names(true)).toEqual(['plural (they/them) (Runner)', 'Spiderbro (Corp)']);
+		expect(names(false)).toEqual(['plural (they/them)', 'Spiderbro']);
+	});
+
+	it('returns no rows when there are no pairings', () => {
+		expect(generatePairingsByName([], playersById, false)).toEqual([]);
 	});
 });
