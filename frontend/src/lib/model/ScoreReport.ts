@@ -1,4 +1,4 @@
-import { sideOf, type Pairing, type SlimPairing } from './Pairing.ts';
+import { sideOf, type SlimPairing } from './Pairing.ts';
 import type { Player } from './Player.ts';
 import type { SlimStage, Stage } from './Stage.ts';
 
@@ -357,10 +357,7 @@ export function readableReportScore(
 	return ws !== '' ? `${str} (${ws})` : str;
 }
 
-export function readablePairingScore(
-	pairing: Pairing | SlimPairing,
-	isSingleSided: boolean
-): string {
+export function readablePairingScore(pairing: SlimPairing, isSingleSided: boolean): string {
 	return readableReportScore(
 		{
 			score1: pairing.score1,
@@ -372,7 +369,7 @@ export function readablePairingScore(
 			intentional_draw: pairing.intentional_draw,
 			two_for_one: pairing.two_for_one
 		},
-		'player1' in pairing ? pairing.player1.side : sideOf(pairing, pairing.player1_id),
+		sideOf(pairing, pairing.player1_id),
 		isSingleSided
 	);
 }
