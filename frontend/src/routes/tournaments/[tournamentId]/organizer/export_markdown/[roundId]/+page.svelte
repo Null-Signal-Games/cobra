@@ -12,7 +12,8 @@
 			? generateMarkdownPages(
 					data.stage.format,
 					data.round.number,
-					data.round.pairings,
+					data.pairings,
+					data.playersById,
 					data.stage.is_single_sided
 				)
 			: []

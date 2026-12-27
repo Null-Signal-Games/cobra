@@ -1,20 +1,26 @@
-import type { Pairing } from '#lib/model/Pairing.ts';
-import { name_with_pronouns, type Player } from '#lib/model/Player.ts';
+import { sideOf, type SlimPairing } from '#lib/model/Pairing.ts';
+import { name_with_pronouns, Player } from '#lib/model/Player.ts';
 
 export const MAX_MARKDOWN_PAGE_LENGTH = 2000;
 
-export function pairingPlayerMarkdown(player: Player, isSingleSided: boolean): string {
-	let markdown = `**${name_with_pronouns(player) || player.name}**`;
-	if (isSingleSided && player.side_label) {
-		markdown += ` - ${player.side_label}`;
-	}
-	return markdown;
+function pairingPlayerMarkdown(
+	pairing: SlimPairing,
+	playerId: number | null,
+	playersById: Map<number | null, Player>,
+	isSingleSided: boolean
+): string {
+	// A bye has no player, and a blank one is shown as "(Bye)".
+	const player = playersById.get(playerId) ?? new Player();
+	const side = isSingleSided && player.id ? sideOf(pairing, playerId) : null;
+	const sideLabel = side ? ` - (${side === 'corp' ? 'Corp' : 'Runner'})` : '';
+	return `**${name_with_pronouns(player)}**${sideLabel}`;
 }
 
 export function generateMarkdownPages(
 	format: string,
 	roundNumber: number,
-	pairings: Pairing[],
+	pairings: SlimPairing[],
+	playersById: Map<number | null, Player>,
 	isSingleSided: boolean,
 	maxLength = MAX_MARKDOWN_PAGE_LENGTH
 ): string[] {
@@ -28,8 +34,8 @@ export function generateMarkdownPages(
 
 	for (const pairing of pairings) {
 		let tableMarkdown = `\n### Table ${pairing.table_number}`;
-		tableMarkdown += `\n- ${pairingPlayerMarkdown(pairing.player1, isSingleSided)}`;
-		tableMarkdown += `\n- ${pairingPlayerMarkdown(pairing.player2, isSingleSided)}`;
+		tableMarkdown += `\n- ${pairingPlayerMarkdown(pairing, pairing.player1_id, playersById, isSingleSided)}`;
+		tableMarkdown += `\n- ${pairingPlayerMarkdown(pairing, pairing.player2_id, playersById, isSingleSided)}`;
 
 		if (currentPage.length + tableMarkdown.length >= maxLength) {
 			pages.push(currentPage);
