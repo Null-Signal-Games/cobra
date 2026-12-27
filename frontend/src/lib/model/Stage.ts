@@ -2,7 +2,9 @@ import { type Round } from './Round.ts';
 
 export interface Stage {
 	id: number;
+	tournament_id: number;
 	name: string;
+	number: number;
 	format: string;
 	is_single_sided: boolean;
 	is_elimination: boolean;

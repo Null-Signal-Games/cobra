@@ -31,6 +31,8 @@ const spiderbro: Player = {
 function stage(isSingleSided: boolean): Stage {
 	return {
 		id: 1,
+		tournament_id: 1,
+		number: 1,
 		name: 'Swiss',
 		format: isSingleSided ? 'single_sided_swiss' : 'swiss',
 		is_single_sided: isSingleSided,

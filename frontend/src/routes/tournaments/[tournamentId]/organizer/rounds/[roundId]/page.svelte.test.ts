@@ -33,6 +33,8 @@ export const MockPageData: PageProps['data'] = {
 	policy: { update: true },
 	stage: {
 		id: 1,
+		tournament_id: 1,
+		number: 1,
 		name: 'Single Sided Swiss',
 		format: 'single_sided_swiss',
 		is_single_sided: true,
@@ -42,6 +44,8 @@ export const MockPageData: PageProps['data'] = {
 	},
 	round: {
 		id: 1,
+		tournament_id: 1,
+		stage_id: 1,
 		number: 1,
 		completed: false,
 		weight: 1.0,

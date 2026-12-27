@@ -98,6 +98,8 @@ export function makeRound(overrides: Partial<Round> = {}): Round {
 	return {
 		id: 1,
 		number: 1,
+		tournament_id: 10,
+		stage_id: 100,
 		completed: false,
 		weight: 1,
 		pairings: [],
@@ -111,6 +113,8 @@ export function makeRound(overrides: Partial<Round> = {}): Round {
 export function makeStage(overrides: Partial<Stage> = {}): Stage {
 	return {
 		id: 1,
+		tournament_id: 10,
+		number: 1,
 		name: 'Swiss',
 		format: 'swiss',
 		is_single_sided: false,

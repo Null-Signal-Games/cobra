@@ -62,6 +62,8 @@ function renderMePage(pairing: Pairing, { player = me, singleSidedCut = false } 
 		stages: [
 			{
 				id: 1,
+				tournament_id: 1,
+				number: 1,
 				name: 'Swiss',
 				format: 'swiss',
 				is_single_sided: false,
@@ -70,6 +72,8 @@ function renderMePage(pairing: Pairing, { player = me, singleSidedCut = false } 
 				rounds: [
 					{
 						id: 1,
+						tournament_id: 1,
+						stage_id: 1,
 						number: 1,
 						completed: true,
 						pairings: [pairing],

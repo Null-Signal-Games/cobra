@@ -22,6 +22,8 @@ const createPlayer = (overrides: Partial<Player>): Player =>
 
 const createRound = (overrides: Partial<Round>): Round => ({
 	id: 1,
+	tournament_id: 1,
+	stage_id: 1,
 	number: 1,
 	completed: true,
 	pairings: [],
@@ -81,6 +83,8 @@ describe('transformations', () => {
 				stages: [
 					{
 						id: 1,
+						tournament_id: 1,
+						number: 1,
 						name: 'Swiss',
 						format: 'swiss',
 						is_single_sided: true,
@@ -160,6 +164,8 @@ describe('transformations', () => {
 				stages: [
 					{
 						id: 1,
+						tournament_id: 1,
+						number: 1,
 						name: 'Swiss',
 						format: 'swiss',
 						is_single_sided: true,

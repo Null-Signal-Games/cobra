@@ -3,6 +3,8 @@ import type { Player } from './Player.ts';
 
 export interface Round {
 	id: number;
+	tournament_id: number;
+	stage_id: number;
 	number: number;
 	completed: boolean;
 	weight: number;

@@ -106,6 +106,8 @@ describe('ExportMarkdown Page Component', () => {
 
 	const mockStage: Stage = {
 		id: 1,
+		tournament_id: 1,
+		number: 1,
 		name: 'Stage 1',
 		format: 'Swiss',
 		rounds: [],
@@ -116,6 +118,8 @@ describe('ExportMarkdown Page Component', () => {
 
 	const mockRound: Round = {
 		id: 10,
+		tournament_id: 1,
+		stage_id: 1,
 		number: 3,
 		completed: false,
 		pairings: [
