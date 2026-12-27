@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TournamentInfo } from '../api/v1ApiTypes.ts';
+import { DEFAULT_TIMER, type TournamentInfo } from '../api/v1ApiTypes.ts';
 import { Tournament } from '../model/Tournament.ts';
 import { v1Adapter } from './v1Adapter.ts';
 
@@ -233,6 +233,66 @@ describe('v1Adapter', () => {
 			expect(player.corp_id.faction).toBe('haas-bioroid');
 			expect(player.runner_id.name).toBe('Zahya Sadeghi: Versatile Smuggler');
 			expect(player.runner_id.faction).toBe('criminal');
+		});
+	});
+
+	describe('adaptStage', () => {
+		const attributes = {
+			tournament_id: 42,
+			number: 2,
+			format: 'single_elim',
+			name: 'Single Elim',
+			is_single_sided: true,
+			is_elimination: true,
+			view_decks: true
+		};
+
+		it('throws error for an invalid ID', () => {
+			expect(() =>
+				v1Adapter.adaptStage({ id: 'not-an-integer', type: 'stages', attributes })
+			).toThrow('Invalid stage id: not-an-integer');
+		});
+
+		it('adapts a stage', () => {
+			expect(v1Adapter.adaptStage({ id: '7', type: 'stages', attributes })).toEqual({
+				id: 7,
+				...attributes
+			});
+		});
+	});
+
+	describe('adaptRound', () => {
+		const attributes = {
+			tournament_id: 42,
+			stage_id: 7,
+			number: 3,
+			completed: true,
+			weight: 0.5,
+			length_minutes: 65
+		};
+
+		it('throws error for an invalid ID', () => {
+			expect(() =>
+				v1Adapter.adaptRound({ id: 'not-an-integer', type: 'rounds', attributes })
+			).toThrow('Invalid round id: not-an-integer');
+		});
+
+		it('adapts a round with its timer', () => {
+			const timer = { ...DEFAULT_TIMER, running: true };
+
+			expect(
+				v1Adapter.adaptRound({
+					id: '9',
+					type: 'rounds',
+					attributes: { ...attributes, timer }
+				})
+			).toEqual({ id: 9, ...attributes, timer });
+		});
+
+		it('uses the default timer when there is none', () => {
+			expect(v1Adapter.adaptRound({ id: '9', type: 'rounds', attributes }).timer).toBe(
+				DEFAULT_TIMER
+			);
 		});
 	});
 });

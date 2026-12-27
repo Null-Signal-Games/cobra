@@ -515,4 +515,56 @@ describe('V1Api', () => {
 			expect(await api.loadCurrentRoundTimer(42, mockFetch)).toEqual(DEFAULT_TIMER);
 		});
 	});
+
+	describe('loadStages', () => {
+		it('returns stages sorted by number', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [
+						{ id: '12', type: 'stages', attributes: { number: 2 } },
+						{ id: '11', type: 'stages', attributes: { number: 1 } }
+					]
+				})
+			);
+
+			const stages = await api.loadStages(42, mockFetch);
+
+			expect(stages.map((s) => s.id)).toEqual([11, 12]);
+			expect(getFetchCall().url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/stages'
+			);
+		});
+	});
+
+	describe('loadRounds', () => {
+		it('asks for the timer, which is not returned by default', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '9', type: 'rounds', attributes: { stage_id: 11, number: 1 } }]
+				})
+			);
+
+			const rounds = await api.loadRounds(42, mockFetch);
+
+			expect(rounds).toMatchObject([{ id: 9, stage_id: 11, number: 1 }]);
+			expect(getFetchCall().url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/rounds?extra_fields[rounds]=timer'
+			);
+		});
+		it('returns rounds sorted by stage id, then round number', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [
+						{ id: '1', type: 'rounds', attributes: { stage_id: 12, number: 1 } },
+						{ id: '2', type: 'rounds', attributes: { stage_id: 11, number: 2 } },
+						{ id: '3', type: 'rounds', attributes: { stage_id: 11, number: 1 } }
+					]
+				})
+			);
+
+			const rounds = await api.loadRounds(42, mockFetch);
+
+			expect(rounds.map((r) => r.id)).toEqual([3, 2, 1]);
+		});
+	});
 });

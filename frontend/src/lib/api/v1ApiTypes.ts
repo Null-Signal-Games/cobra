@@ -36,6 +36,22 @@ export interface TournamentTypeInfo {
 	};
 }
 
+export interface StageInfo {
+	id: string;
+	type: string;
+	attributes: {
+		tournament_id: number;
+		number: number;
+		format: string;
+		name: string;
+		is_single_sided: boolean;
+		is_elimination: boolean;
+		view_decks: boolean;
+	};
+}
+
+export type StageResponse = ApiResponse<StageInfo, RoundInfo>;
+
 export interface Printing {
 	id: string;
 	type: string;
