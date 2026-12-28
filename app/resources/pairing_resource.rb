@@ -8,6 +8,8 @@ class PairingResource < ApplicationResource
 
   # Since this is scoped to tournaments, set a larger page size by default.
   self.default_page_size = 1000
+  # TODO(plural): Lower this once the pairings pages load pairings by round.
+  self.max_page_size = 5000
 
   # Construct the self link manually since we have non-standard scoping and
   # the default impl from Graphiti is incorrect in this case.
