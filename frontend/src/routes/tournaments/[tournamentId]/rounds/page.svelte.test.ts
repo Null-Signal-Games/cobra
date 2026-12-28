@@ -32,7 +32,7 @@ import {
 	MockTournament
 } from './RoundsTestData.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
-import { makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
+import { makeAuthUser, makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
 
 // Signed in as player 1 of MockPairing1; self-reports are only shown to players in the pairing.
 vi.mock('$app/state', () => ({ page: { data: { user: { id: 1 } } } }));
@@ -79,12 +79,12 @@ vi.mock('#lib/api/beta.ts', () => ({
 const user = userEvent.setup();
 
 describe('Rounds', () => {
-	function renderRounds() {
+	function renderRounds(user: PageProps['data']['user'] = null) {
 		const props = {
 			params: {
 				tournamentId: MockTournament.id.toString()
 			},
-			data: MockPageData
+			data: { ...MockPageData, user }
 		};
 
 		return render(RoundsPage, { props: props });
@@ -96,6 +96,29 @@ describe('Rounds', () => {
 
 	afterEach(() => {
 		cleanup();
+	});
+
+	describe('organizer pairings link', () => {
+		const organizerLink = () =>
+			screen.queryByRole('link', { name: /see organizer pairings view/i });
+
+		it('is shown to the tournament organizer', () => {
+			renderRounds(makeAuthUser({ id: MockTournament.user_id }));
+
+			expect(organizerLink()).toHaveAttribute(
+				'href',
+				expect.stringContaining(`tournaments/${MockTournament.id}/organizer/rounds`)
+			);
+		});
+
+		it.each([
+			['another player', makeAuthUser({ id: MockTournament.user_id + 1 })],
+			['a signed out user', null]
+		])('is hidden from %s', (_, user) => {
+			renderRounds(user);
+
+			expect(organizerLink()).toBeNull();
+		});
 	});
 
 	describe('as player', () => {
