@@ -1,59 +1,33 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import SelfReportOptions from './SelfReportOptions.svelte';
-import type { Pairing } from '#lib/model/Pairing.ts';
-import type { Player } from '#lib/model/Player.ts';
-import type { Stage } from '#lib/model/Stage.ts';
-import {
-	MockPairing1,
-	MockPlayerAlice,
-	MockPlayerBob
-} from '../../routes/tournaments/[tournamentId]/rounds/RoundsTestData.ts';
+import { sideOf, type Side, type SlimPairing } from '#lib/model/Pairing.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
+import { makePlayer, makeSlimPairing, makeStage } from '#lib/testing/fixtures.ts';
 
 const mockPage = vi.hoisted(() => ({
 	data: { user: null as { id: number } | null }
 }));
 vi.mock('$app/state', () => ({ page: mockPage }));
 
-const plural: Player = {
-	...MockPlayerAlice,
-	name: 'plural',
-	pronouns: 'he/him',
-	user_id: 1
-};
-const spiderbro: Player = {
-	...MockPlayerBob,
-	name: 'spiderbro',
-	pronouns: 'he/him',
-	user_id: 2
-};
+const plural = makePlayer({ id: 11, user_id: 1, name: 'plural' });
+const spiderbro = makePlayer({ id: 12, user_id: 2, name: 'spiderbro' });
 
-function stage(isSingleSided: boolean): Stage {
-	return {
-		id: 1,
-		tournament_id: 1,
-		number: 1,
-		name: 'Swiss',
-		format: isSingleSided ? 'single_sided_swiss' : 'swiss',
-		is_single_sided: isSingleSided,
-		is_elimination: false,
-		view_decks: false,
-		rounds: []
-	};
+function stage(isSingleSided: boolean): SlimStage {
+	return makeStage({ is_single_sided: isSingleSided });
 }
 
-function pairing(isSingleSided: boolean, player1Side: 'corp' | 'runner' = 'runner'): Pairing {
-	const player2Side = player1Side === 'corp' ? 'runner' : 'corp';
-	return {
-		...MockPairing1,
-		policy: { self_report: true },
-		player1: { ...plural, side: isSingleSided ? player1Side : null },
-		player2: { ...spiderbro, side: isSingleSided ? player2Side : null }
-	};
+function pairing(isSingleSided: boolean, player1Side: Side = 'runner'): SlimPairing {
+	return makeSlimPairing({
+		player1_id: plural.id,
+		player2_id: spiderbro.id,
+		side: isSingleSided ? `player1_is_${player1Side}` : null,
+		can_self_report: true
+	});
 }
 
 async function submitCustom(
-	p: Pairing,
+	p: SlimPairing,
 	isSingleSided: boolean,
 	userId: number,
 	opponentName: string,
@@ -63,7 +37,14 @@ async function submitCustom(
 	mockPage.data.user = { id: userId };
 	const reportScoreCallback = vi.fn();
 	render(SelfReportOptions, {
-		props: { stage: stage(isSingleSided), pairing: p, reportScoreCallback }
+		props: {
+			stage: stage(isSingleSided),
+			pairing: p,
+			player1: plural,
+			player2: spiderbro,
+			player1Side: sideOf(p, p.player1_id),
+			reportScoreCallback
+		}
 	});
 
 	await fireEvent.click(screen.getByRole('button', { name: 'Custom', hidden: true }));

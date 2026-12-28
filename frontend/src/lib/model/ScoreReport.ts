@@ -1,5 +1,6 @@
 import type { Pairing } from './Pairing.ts';
-import type { Stage } from './Stage.ts';
+import type { Player } from './Player.ts';
+import type { SlimStage, Stage } from './Stage.ts';
 
 export interface ScoreReport {
 	report_player_id?: number;
@@ -27,7 +28,7 @@ export function reportsMatch(report1: ScoreReport, report2: ScoreReport): boolea
 	return report1.score1 === report2.score1 && report1.score2 === report2.score2;
 }
 
-export function isPreset(stage: Stage, report: ScoreReport): boolean {
+export function isPreset(stage: Stage | SlimStage, report: ScoreReport): boolean {
 	const scores = [report.score1 ?? 0, report.score2 ?? 0];
 	return stage.is_single_sided
 		? [
@@ -43,7 +44,12 @@ export function isPreset(stage: Stage, report: ScoreReport): boolean {
 			].some((s) => s[0] === scores[0] && s[1] === scores[1]);
 }
 
-export function scorePresets(stage: Stage, pairing: Pairing) {
+export function scorePresets(
+	stage: SlimStage,
+	player1Side: string | null,
+	player1Name = '',
+	player2Name = ''
+) {
 	if (!stage.is_elimination && !stage.is_single_sided) {
 		return [
 			{
@@ -82,7 +88,7 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 	}
 
 	if (!stage.is_elimination && stage.is_single_sided) {
-		return pairing.player1.side === 'corp'
+		return player1Side === 'corp'
 			? ([
 					{
 						score1_corp: 3,
@@ -153,8 +159,8 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 				] as ScoreReport[]);
 	}
 
-	if (stage.is_elimination && (pairing.player1.side || pairing.player2.side)) {
-		return pairing.player1.side === 'corp'
+	if (stage.is_elimination && player1Side) {
+		return player1Side === 'corp'
 			? ([
 					{
 						score1: 3,
@@ -165,7 +171,7 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 						score2_corp: 0,
 						intentional_draw: false,
 						label: '3-0',
-						extra_self_report_label: `${pairing.player1.name} wins`
+						extra_self_report_label: `${player1Name} wins`
 					},
 					{
 						score1: 0,
@@ -176,7 +182,7 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 						score2_corp: 0,
 						intentional_draw: false,
 						label: '0-3',
-						extra_self_report_label: `${pairing.player2.name} wins`
+						extra_self_report_label: `${player2Name} wins`
 					}
 				] as ScoreReport[])
 			: ([
@@ -189,7 +195,7 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 						score2_runner: 0,
 						intentional_draw: false,
 						label: '3-0',
-						extra_self_report_label: `${pairing.player2.name} wins`
+						extra_self_report_label: `${player2Name} wins`
 					},
 					{
 						score1: 3,
@@ -200,7 +206,7 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 						score2_runner: 0,
 						intentional_draw: false,
 						label: '0-3',
-						extra_self_report_label: `${pairing.player1.name} wins`
+						extra_self_report_label: `${player1Name} wins`
 					}
 				] as ScoreReport[]);
 	}
@@ -232,17 +238,18 @@ export function scorePresets(stage: Stage, pairing: Pairing) {
 // Self-reporting is only shown to the two players in a pairing, so labels are
 // written for the player reporting ("I Won", "They Swept").
 export function selfReportPresets(
-	stage: Stage,
-	pairing: Pairing,
+	stage: SlimStage,
+	player1Side: string | null,
+	player1: Player,
+	player2: Player,
 	userId: number | null | undefined
 ): ScoreReport[] {
-	const presets = scorePresets(stage, pairing);
+	const presets = scorePresets(stage, player1Side, player1.name, player2.name);
 	if (stage.is_elimination) {
 		return presets;
 	}
 
-	const iAmPlayer1 = pairing.player1.user_id === userId;
-	const me = iAmPlayer1 ? pairing.player1 : pairing.player2;
+	const iAmPlayer1 = player1.user_id === userId;
 
 	if (!stage.is_single_sided) {
 		// "6-0" means player 1 swept.
@@ -274,14 +281,14 @@ export function selfReportPresets(
 		];
 	}
 
-	if (me.side !== 'corp' && me.side !== 'runner') {
+	if (player1Side !== 'corp' && player1Side !== 'runner') {
 		return presets;
 	}
 
-	const myWin = me.side === 'corp' ? 'Corp Win' : 'Runner Win';
+	const iAmCorp = iAmPlayer1 === (player1Side === 'corp');
 	const order = [
-		myWin,
-		me.side === 'corp' ? 'Runner Win' : 'Corp Win',
+		iAmCorp ? 'Corp Win' : 'Runner Win',
+		iAmCorp ? 'Runner Win' : 'Corp Win',
 		'Tie',
 		'Intentional Draw'
 	];
@@ -300,16 +307,18 @@ export function selfReportPresets(
 // A player's own saved self-report. Single-sided swiss uses the matching preset
 // label, or "Me: # - Them: #" for custom scores; other formats show the score.
 export function selfReportDisplay(
-	stage: Stage,
-	pairing: Pairing,
+	stage: SlimStage,
+	player1Side: string | null,
+	player1: Player,
+	player2: Player,
 	report: ScoreReport,
 	userId: number | null | undefined
 ): string {
 	if (stage.is_elimination || !stage.is_single_sided) {
-		return readableReportScore(report, pairing.player1.side, stage.is_single_sided);
+		return readableReportScore(report, player1Side, stage.is_single_sided);
 	}
 
-	const preset = selfReportPresets(stage, pairing, userId).find(
+	const preset = selfReportPresets(stage, player1Side, player1, player2, userId).find(
 		(p) =>
 			(p.score1_corp ?? 0) === (report.score1_corp ?? 0) &&
 			(p.score1_runner ?? 0) === (report.score1_runner ?? 0) &&
@@ -321,7 +330,7 @@ export function selfReportDisplay(
 		return preset.extra_self_report_label ?? preset.label ?? '';
 	}
 
-	const iAmPlayer1 = pairing.player1.user_id === userId;
+	const iAmPlayer1 = player1.user_id === userId;
 	const mine = (iAmPlayer1 ? report.score1 : report.score2) ?? 0;
 	const theirs = (iAmPlayer1 ? report.score2 : report.score1) ?? 0;
 	return `Me: ${mine} - Them: ${theirs}`;

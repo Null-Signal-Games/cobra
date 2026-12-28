@@ -94,9 +94,23 @@
 	<div class="col-4 col-md-2 centre_score px-2">
 		<!-- Self-reporting -->
 		{#if pairing.policy.self_report}
-			<SelfReportOptions {stage} {pairing} {reportScoreCallback} />
+			<SelfReportOptions
+				{stage}
+				{pairing}
+				player1={pairing.player1}
+				player2={pairing.player2}
+				player1Side={pairing.player1.side}
+				{reportScoreCallback}
+			/>
 		{:else if myReport}
-			Report: {selfReportDisplay(stage, pairing, myReport, page.data.user?.id)}
+			Report: {selfReportDisplay(
+				stage,
+				pairing.player1.side,
+				pairing.player1,
+				pairing.player2,
+				myReport,
+				page.data.user?.id
+			)}
 		{:else}
 			<ScoreDisplay {pairing} isSingleSided={stage.is_single_sided} />
 		{/if}

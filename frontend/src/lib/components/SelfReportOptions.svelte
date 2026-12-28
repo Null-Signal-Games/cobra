@@ -1,6 +1,7 @@
 <script lang="ts">
-	import type { Pairing } from '#lib/model/Pairing.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { SlimPairing } from '#lib/model/Pairing.ts';
+	import type { Player } from '#lib/model/Player.ts';
+	import type { SlimStage } from '#lib/model/Stage.ts';
 	import { page } from '$app/state';
 	import { type ScoreReport, selfReportPresets } from '#lib/model/ScoreReport.ts';
 	import ModalDialog from './ModalDialog.svelte';
@@ -8,16 +9,22 @@
 	let {
 		stage,
 		pairing,
+		player1,
+		player2,
+		player1Side,
 		reportScoreCallback
 	}: {
-		stage: Stage;
-		pairing: Pairing;
+		stage: SlimStage;
+		pairing: Pick<SlimPairing, 'id' | 'score1' | 'score2' | 'intentional_draw'>;
+		player1: Player;
+		player2: Player;
+		player1Side: string | null;
 		reportScoreCallback?: (pairingId: number, report: ScoreReport, selfReport: boolean) => void;
 	} = $props();
 
 	let customReporting = $state(false);
-	let iAmPlayer1 = $derived(pairing.player1.user_id === page.data.user?.id);
-	let opponent = $derived(iAmPlayer1 ? pairing.player2 : pairing.player1);
+	let iAmPlayer1 = $derived(player1.user_id === page.data.user?.id);
+	let opponent = $derived(iAmPlayer1 ? player2 : player1);
 	// svelte-ignore state_referenced_locally
 	let customReport: ScoreReport = $state({
 		score1: pairing.score1,
@@ -29,7 +36,9 @@
 		score2_corp: 0
 	});
 
-	let presets = $derived(selfReportPresets(stage, pairing, page.data.user?.id));
+	let presets = $derived(
+		selfReportPresets(stage, player1Side, player1, player2, page.data.user?.id)
+	);
 
 	function onCustomReportClicked() {
 		customReporting = !customReporting;

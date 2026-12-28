@@ -277,6 +277,9 @@
 														<SelfReportOptions
 															stage={myPairing.stage}
 															pairing={myPairing}
+															player1={myPairing.player1}
+															player2={myPairing.player2}
+															player1Side={myPairing.player1.side}
 															reportScoreCallback={async (
 																pairingId: number,
 																report: ScoreReport,
@@ -297,7 +300,9 @@
 													{#if myReport}
 														Report: {selfReportDisplay(
 															myPairing.stage,
-															myPairing,
+															myPairing.player1.side,
+															myPairing.player1,
+															myPairing.player2,
 															myReport,
 															userId
 														)}
