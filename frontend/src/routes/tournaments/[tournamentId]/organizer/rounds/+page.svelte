@@ -350,10 +350,9 @@
 		</div>
 
 		<!-- Elimination stage controls -->
-		<!-- TODO(plural): Update cut controls to only show up if *all* the rounds for this stage are completed -->
-		{#if data.stages.length == 1 && !data.stages.some((s) => s.is_elimination) && data.roundsByStageId
+		{#if data.stages.length === 1 && !data.stages[0].is_elimination && data.roundsByStageId
 				.get(data.stages[0].id)
-				?.some((r) => r.completed)}
+				?.every((r) => r.completed)}
 			<h4>Cut to...</h4>
 			<table>
 				<tbody>

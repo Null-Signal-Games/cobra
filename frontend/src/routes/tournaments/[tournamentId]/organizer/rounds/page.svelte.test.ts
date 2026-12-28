@@ -595,6 +595,15 @@ describe('Rounds', () => {
 				expect(betaApi.createStage).toHaveBeenCalledOnce();
 				expect(screen.queryByText(/^double elim$/i)).not.toBeNull();
 			});
+
+			it('has no cut links while a later round is still being played', () => {
+				vi.spyOn(MockPageData, 'roundsByStageId', 'get').mockReturnValue(
+					new Map([[MockSwissStage.id, [MockRound1, MockRound2]]])
+				);
+				renderRounds();
+
+				expect(screen.queryByText(/cut to\.\.\./i)).toBeNull();
+			});
 		});
 
 		describe('manage self-reports', () => {
