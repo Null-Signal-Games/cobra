@@ -3,16 +3,21 @@
 	import RoundTimerControls from './RoundTimerControls.svelte';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import type { Tournament } from '#lib/model/Tournament.ts';
-	import type { Round } from '#lib/model/Round.ts';
-	import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { SlimRound } from '#lib/model/Round.ts';
+	import type { ScoreReport, SlimSelfReport } from '#lib/model/ScoreReport.ts';
+	import type { SlimStage } from '#lib/model/Stage.ts';
 	import { resolve } from '$app/paths';
 	import { showReportedPairings } from '#lib/utils/ShowReportedPairings.ts';
+	import type { SlimPairing } from '#lib/model/Pairing.ts';
+	import type { Player } from '#lib/model/Player.ts';
 
 	let {
 		tournament,
+		playersById,
 		stage,
 		round,
+		pairings,
+		selfReportsByPairingId,
 		startExpanded,
 		deletePairingCallback,
 		changePlayerSideCallback,
@@ -22,8 +27,11 @@
 		updateTimerCallback
 	}: {
 		tournament: Tournament;
-		stage: Stage;
-		round: Round;
+		playersById: Map<number | null, Player>;
+		stage: SlimStage;
+		round: SlimRound;
+		pairings: SlimPairing[];
+		selfReportsByPairingId: Map<number, SlimSelfReport[]>;
 		startExpanded: boolean;
 		deletePairingCallback?: (roundId: number, pairingId: number) => void;
 		changePlayerSideCallback?: (roundId: number, pairingId: number, side: string) => void;
@@ -38,11 +46,13 @@
 		updateTimerCallback?: (roundId: number, length_minutes: number, operation: string) => void;
 	} = $props();
 
+	let unreported = $derived(pairings.filter((p) => !p.reported).length);
+
 	function complete() {
 		if (
-			round.pairings.length == round.pairings_reported ||
+			unreported === 0 ||
 			confirm(
-				`${round.pairings.length - round.pairings_reported} pairings have not been reported. Are you sure you want to complete this round?`
+				`${unreported} pairings have not been reported. Are you sure you want to complete this round?`
 			)
 		) {
 			completeCallback?.(round.id);
@@ -59,7 +69,7 @@
 				</a>
 			</div>
 			<div class="col-sm-3">
-				{round.pairings_reported} / {round.pairings.length} pairings reported
+				{pairings.length - unreported} / {pairings.length} pairings reported
 			</div>
 		</div>
 	</div>
@@ -109,15 +119,17 @@
 			{/if}
 
 			<!-- Pairings -->
-			{#each round.pairings as pairing (pairing.id)}
+			{#each pairings as pairing (pairing.id)}
 				{#if $showReportedPairings || !pairing.reported}
 					<hr />
 
 					<Pairing
 						{tournament}
-						{pairing}
-						{round}
+						{playersById}
 						{stage}
+						{round}
+						{pairing}
+						{selfReportsByPairingId}
 						deleteCallback={(pairingId: number) => {
 							deletePairingCallback?.(round.id, pairingId);
 						}}

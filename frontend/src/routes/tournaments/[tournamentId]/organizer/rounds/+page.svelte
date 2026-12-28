@@ -188,7 +188,7 @@
 </script>
 
 <div class="col-12">
-	{#if data.stages.length == 0}
+	{#if data.stages.length === 0}
 		<!-- Add Swiss stage button -->
 		<button
 			type="button"
@@ -203,7 +203,7 @@
 		<!-- Upper controls -->
 		<div class="row">
 			<div class="col-12">
-				{#if data.stages.every((s) => s.rounds.length === 0)}
+				{#if data.roundsByStageId.size === 0}
 					<a
 						href={resolve(
 							`tournaments/${params.tournamentId}/player_meeting?back_to=pairings`
@@ -278,7 +278,7 @@
 				>
 					<FontAwesomeIcon icon="lock" /> Close registration
 				</button>
-			{:else if data.tournamentData.tournament.self_registration && data.stages.every((s) => s.rounds.length == 0)}
+			{:else if data.tournamentData.tournament.self_registration && data.roundsByStageId.size === 0}
 				<button
 					type="button"
 					class="btn btn-secondary"
@@ -312,7 +312,9 @@
 				{/if}
 			{/if}
 
-			{#if data.stages.every((s) => s.rounds.every((r) => r.completed))}
+			{#if Array.from(data.roundsByStageId.values())
+				.flat()
+				.every((r) => r.completed)}
 				<button type="button" class="btn btn-success" onclick={pairNewRound}>
 					<FontAwesomeIcon icon="plus" /> Pair new round!
 				</button>
@@ -331,8 +333,12 @@
 			{#each data.stages as stage, index (stage.format)}
 				<Stage
 					{stage}
+					rounds={data.roundsByStageId.get(stage.id) ?? []}
+					pairingsByRoundId={data.pairingsByRoundId}
+					selfReportsByPairingId={data.selfReportsByPairingId}
 					startExpanded={index === data.stages.length - 1}
 					tournament={data.tournamentData.tournament}
+					playersById={data.playersById}
 					{deletePairingCallback}
 					{changePlayerSideCallback}
 					{reportScoreCallback}
@@ -344,7 +350,9 @@
 		</div>
 
 		<!-- Elimination stage controls -->
-		{#if data.stages.length > 0 && !data.stages[data.stages.length - 1].is_elimination && data.stages[data.stages.length - 1].rounds.some((r) => r.completed)}
+		{#if data.stages.length === 1 && !data.stages[0].is_elimination && data.roundsByStageId
+				.get(data.stages[0].id)
+				?.every((r) => r.completed)}
 			<h4>Cut to...</h4>
 			<table>
 				<tbody>

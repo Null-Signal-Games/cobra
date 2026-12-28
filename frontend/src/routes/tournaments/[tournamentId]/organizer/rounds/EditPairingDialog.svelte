@@ -1,16 +1,23 @@
 <script lang="ts">
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import ModalDialog from '#lib/components/ModalDialog.svelte';
-	import type { Pairing } from '#lib/model/Pairing.ts';
+	import { sideOf, type Pairing, type SlimPairing } from '#lib/model/Pairing.ts';
 	import { Player } from '#lib/model/Player.ts';
-	import { readableReportScore, type ScoreReport } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import {
+		readableReportScore,
+		type ScoreReport,
+		type SlimSelfReport
+	} from '#lib/model/ScoreReport.ts';
+	import type { SlimStage, Stage } from '#lib/model/Stage.ts';
 	import AdminReportOptions from './AdminReportOptions.svelte';
 
 	let {
 		id,
 		pairing,
 		stage,
+		leftPlayer,
+		rightPlayer,
+		selfReports,
 		self_reporting_enabled,
 		reportScoreCallback,
 		resetReportsCallback,
@@ -18,8 +25,11 @@
 		deleteCallback
 	}: {
 		id: string;
-		pairing: Pairing;
-		stage: Stage;
+		pairing: SlimPairing;
+		stage: SlimStage;
+		leftPlayer: Player;
+		rightPlayer: Player;
+		selfReports: SlimSelfReport[];
 		self_reporting_enabled: boolean;
 		reportScoreCallback?: (
 			pairingId: number,
@@ -33,17 +43,11 @@
 
 	let dialog = $state<ModalDialog>();
 
-	let leftPlayer = $derived(
-		stage.is_single_sided && pairing.player2.side == 'corp' ? pairing.player2 : pairing.player1
-	);
-	let rightPlayer = $derived(
-		stage.is_single_sided && pairing.player2.side == 'corp' ? pairing.player1 : pairing.player2
-	);
 	let leftPlayerReport = $derived(
-		pairing.self_reports?.find((r) => r.report_player_id === leftPlayer.user_id)
+		selfReports?.find((r) => r.report_player_id === leftPlayer.user_id)
 	);
 	let rightPlayerReport = $derived(
-		pairing.self_reports?.find((r) => r.report_player_id === rightPlayer.user_id)
+		selfReports?.find((r) => r.report_player_id === rightPlayer.user_id)
 	);
 	let playersReported = $derived(
 		leftPlayerReport !== undefined && rightPlayerReport !== undefined
@@ -89,7 +93,11 @@
 		</div>
 		<div class="col-3">
 			{#if report}
-				{readableReportScore(report, pairing.player1.side, stage.is_single_sided)}
+				{readableReportScore(
+					report,
+					sideOf(pairing, pairing.player1_id),
+					stage.is_single_sided
+				)}
 				{#if playersReported && !selfReportsMatch}
 					<FontAwesomeIcon icon="times" />
 				{/if}
@@ -118,13 +126,15 @@
 
 {#snippet setSideButton(player: Player, side: string)}
 	<button
-		class="btn btn-sm {player.side === side ? 'btn-secondary' : 'btn-outline-secondary'} w-100"
+		class="btn btn-sm {sideOf(pairing, player.id) === side
+			? 'btn-secondary'
+			: 'btn-outline-secondary'} w-100"
 		onclick={() => {
 			changePlayerSide?.(player, side);
 		}}
 		aria-label={`change ${player.name} to ${side}`}
 	>
-		{#if player.side === side}
+		{#if sideOf(pairing, player.id) === side}
 			<FontAwesomeIcon icon="check" dataTestId="selected" />
 		{/if}
 		{side == 'corp' ? 'Corp' : 'Runner'}
@@ -163,7 +173,7 @@
 	<AdminReportOptions {stage} {pairing} reportScoreCallback={reportScore} />
 	<hr />
 
-	{#if changePlayerSideCallback && stage.is_single_sided && pairing.player1.id && pairing.player2.id}
+	{#if changePlayerSideCallback && stage.is_single_sided && pairing.player1_id && pairing.player2_id}
 		<h5>Change Player Sides</h5>
 		<div class="container">
 			<div class="row mb-2 align-items-center">

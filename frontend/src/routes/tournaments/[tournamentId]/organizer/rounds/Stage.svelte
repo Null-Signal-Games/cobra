@@ -1,14 +1,21 @@
 <script lang="ts">
 	import Round from './Round.svelte';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
-	import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-	import type { Stage } from '#lib/model/Stage.ts';
+	import type { ScoreReport, SlimSelfReport } from '#lib/model/ScoreReport.ts';
+	import type { SlimRound } from '#lib/model/Round.ts';
+	import type { SlimStage } from '#lib/model/Stage.ts';
 	import type { Tournament } from '#lib/model/Tournament.ts';
 	import { resolve } from '$app/paths';
+	import type { SlimPairing } from '#lib/model/Pairing.ts';
+	import type { Player } from '#lib/model/Player.ts';
 
 	let {
 		tournament,
+		playersById,
 		stage,
+		rounds,
+		pairingsByRoundId,
+		selfReportsByPairingId,
 		startExpanded,
 		deletePairingCallback,
 		changePlayerSideCallback,
@@ -18,7 +25,11 @@
 		updateTimerCallback
 	}: {
 		tournament: Tournament;
-		stage: Stage;
+		playersById: Map<number | null, Player>;
+		stage: SlimStage;
+		rounds: SlimRound[];
+		pairingsByRoundId: Map<number, SlimPairing[]>;
+		selfReportsByPairingId: Map<number, SlimSelfReport[]>;
 		startExpanded: boolean;
 		deletePairingCallback?: (roundId: number, pairingId: number) => void;
 		changePlayerSideCallback?: (roundId: number, pairingId: number, side: string) => void;
@@ -56,13 +67,16 @@
 	</div>
 
 	<!-- Rounds -->
-	{#if stage.rounds.length > 0}
-		{#each stage.rounds as round, index (round.id)}
+	{#if rounds.length > 0}
+		{#each rounds as round, index (round.id)}
 			<Round
 				{tournament}
+				{playersById}
 				{round}
 				{stage}
-				startExpanded={startExpanded && index === stage.rounds.length - 1}
+				pairings={pairingsByRoundId.get(round.id) ?? []}
+				{selfReportsByPairingId}
+				startExpanded={startExpanded && index === rounds.length - 1}
 				{deletePairingCallback}
 				{changePlayerSideCallback}
 				{reportScoreCallback}

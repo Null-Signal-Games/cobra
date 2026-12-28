@@ -19,15 +19,12 @@
 		side: 'player1_is_corp',
 		player2_id: null
 	});
-	let sortedUnpairedPlayers = $derived(
-		(data.round.unpaired_players ?? []).toSorted((a, b) => a.name.localeCompare(b.name))
-	);
 	// Each player list leaves out whoever is picked in the other one.
 	let player1Options = $derived(
-		(data.round.unpaired_players ?? []).filter((p) => p.id !== newPairing.player2_id)
+		data.unpairedPlayers.filter((p) => p.id !== newPairing.player2_id)
 	);
 	let player2Options = $derived(
-		(data.round.unpaired_players ?? []).filter((p) => p.id !== newPairing.player1_id)
+		data.unpairedPlayers.filter((p) => p.id !== newPairing.player1_id)
 	);
 	const sideOptions = [
 		{ id: 'player1_is_corp', name: 'Corp' },
@@ -35,6 +32,8 @@
 	];
 	// svelte-ignore state_referenced_locally
 	let sosWeight = $state(data.round.weight);
+
+	let unreported = $derived(data.pairings.filter((p) => !p.reported).length);
 
 	async function rePair() {
 		if (!confirm('Are you sure? This cannot be reversed.')) {
@@ -53,11 +52,12 @@
 		await refreshAll();
 	}
 
+	// TODO(plural): Don't ask about completing the round when uncompleting it.
 	async function complete(completed: boolean) {
 		if (
-			data.round.pairings.length != data.round.pairings_reported &&
+			unreported > 0 &&
 			!confirm(
-				`${data.round.pairings.length - data.round.pairings_reported} pairings have not been reported. Are you sure you want to complete this round?`
+				`${unreported} pairings have not been reported. Are you sure you want to complete this round?`
 			)
 		) {
 			return;
@@ -245,11 +245,13 @@
 	</p>
 
 	<!-- Pairings -->
-	{#each data.round.pairings as pairing (pairing.id)}
+	{#each data.pairings as pairing (pairing.id)}
 		<hr />
 		<Pairing
 			tournament={data.tournamentData.tournament}
+			playersById={data.playersById}
 			{pairing}
+			selfReportsByPairingId={data.selfReportsByPairingId}
 			round={data.round}
 			stage={data.stage}
 			deleteCallback={deletePairingCallback}
@@ -262,14 +264,14 @@
 
 	<h3 class="mt-2 col-12">
 		Unpaired players
-		{#if data.round.unpaired_players?.length}
-			({data.round.unpaired_players.length})
+		{#if data.unpairedPlayers.length}
+			({data.unpairedPlayers.length})
 		{/if}
 	</h3>
 	<div class="col-12">
-		{#if data.round.unpaired_players && data.round.unpaired_players.length !== 0}
+		{#if data.unpairedPlayers.length}
 			<div class="unpaired-players">
-				{#each sortedUnpairedPlayers as player (player.id)}
+				{#each data.unpairedPlayers as player (player.id)}
 					<span class="badge badge-secondary" class:dropped={player.active === false}>
 						{player.name}{#if player.active === false}&nbsp;(Dropped){/if}
 					</span>

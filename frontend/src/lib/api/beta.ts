@@ -302,6 +302,7 @@ export class BetaApi {
 		);
 	}
 
+	// TODO(plural): Remove, now that the round edit page uses v1 data.
 	loadRound(tournamentId: number, roundId: number, altFetch = fetch): Promise<RoundData> {
 		return this.api.getOrThrow<RoundData>(
 			`/beta/tournaments/${tournamentId}/rounds/${roundId}/round_data`,

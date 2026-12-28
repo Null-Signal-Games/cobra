@@ -69,11 +69,11 @@ const MockPageData: PageProps['data'] = {
 	},
 	player: MockPlayerAlice,
 	policy: MockPolicy,
-	playersById: new Map(),
-	roundsByStageId: new Map(),
-	pairingsByRoundId: new Map(),
-	selfReportsByPairingId: new Map(),
-	stages: [MockSwissStage]
+	stages: [MockSwissStage],
+	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
+	roundsByStageId: new Map([[MockSwissStage.id, [MockRound1]]]),
+	pairingsByRoundId: new Map([[MockRound1.id, [MockPairing1]]]),
+	selfReportsByPairingId: new Map([[MockPairing1.id, [MockSelfReport1, MockSelfReport2]]])
 };
 
 vi.mock('#lib/api/beta.ts', () => ({
@@ -170,7 +170,7 @@ describe('Rounds', () => {
 
 		describe('with no rounds', () => {
 			beforeEach(() => {
-				vi.spyOn(MockSwissStage, 'rounds', 'get').mockReturnValue([]);
+				vi.spyOn(MockPageData, 'roundsByStageId', 'get').mockReturnValue(new Map());
 			});
 
 			describe('with registration open', () => {
@@ -303,11 +303,7 @@ describe('Rounds', () => {
 			it('deletes a pairing', async () => {
 				const { rerender } = renderRounds();
 
-				vi.spyOn(MockRound1, 'pairings', 'get').mockReturnValue([]);
-				vi.spyOn(MockRound1, 'unpaired_players', 'get').mockReturnValue([
-					MockPlayerAlice,
-					MockPlayerBob
-				]);
+				vi.spyOn(MockPageData, 'pairingsByRoundId', 'get').mockReturnValue(new Map());
 				vi.spyOn(window, 'confirm').mockReturnValue(true);
 
 				const { table1Row, editDialog } = await openEditPairingDialog();
@@ -535,7 +531,9 @@ describe('Rounds', () => {
 
 				expect(screen.queryByText(/round 2/i)).toBeNull();
 
-				vi.spyOn(MockSwissStage, 'rounds', 'get').mockReturnValue([MockRound1, MockRound2]);
+				vi.spyOn(MockPageData, 'roundsByStageId', 'get').mockReturnValue(
+					new Map([[MockSwissStage.id, [MockRound1, MockRound2]]])
+				);
 				vi.spyOn(window, 'confirm').mockReturnValue(true);
 
 				await user.click(screen.getByRole('button', { name: /pair new round!/i }));
@@ -597,6 +595,15 @@ describe('Rounds', () => {
 				expect(betaApi.createStage).toHaveBeenCalledOnce();
 				expect(screen.queryByText(/^double elim$/i)).not.toBeNull();
 			});
+
+			it('has no cut links while a later round is still being played', () => {
+				vi.spyOn(MockPageData, 'roundsByStageId', 'get').mockReturnValue(
+					new Map([[MockSwissStage.id, [MockRound1, MockRound2]]])
+				);
+				renderRounds();
+
+				expect(screen.queryByText(/cut to\.\.\./i)).toBeNull();
+			});
 		});
 
 		describe('manage self-reports', () => {
@@ -609,7 +616,9 @@ describe('Rounds', () => {
 			});
 
 			it('displays the Partial badge when only one player has reported', () => {
-				vi.spyOn(MockPairing1, 'self_reports', 'get').mockReturnValue([MockSelfReport1]);
+				vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(
+					new Map([[MockPairing1.id, [MockSelfReport1]]])
+				);
 
 				renderRounds();
 				const table1Row = document.getElementsByClassName('table_1')[0] as HTMLElement;
@@ -728,7 +737,9 @@ describe('Rounds', () => {
 
 					const { editButton, editDialog } = await openEditPairingDialog();
 
-					vi.spyOn(MockPairing1, 'self_reports', 'get').mockReturnValue(null);
+					vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(
+						new Map()
+					);
 					vi.spyOn(MockPairing1, 'reported', 'get').mockReturnValue(false);
 					vi.spyOn(MockPairing1, 'score1', 'get').mockReturnValue(0);
 					vi.spyOn(MockPairing1, 'score2', 'get').mockReturnValue(0);

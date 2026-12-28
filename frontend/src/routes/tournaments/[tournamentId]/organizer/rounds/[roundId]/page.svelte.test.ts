@@ -16,10 +16,11 @@ import EditRound from './+page.svelte';
 import {
 	MockPlayerAlice,
 	MockPlayerBob,
+	MockRound1,
 	MockRound1Timer,
-	MockRoundData,
 	MockSelfReport1,
 	MockSelfReport2,
+	MockStage,
 	Pairing1
 } from './EditRoundTestData.ts';
 import { betaApi } from '#lib/api/beta.ts';
@@ -31,40 +32,20 @@ export const MockPageData: PageProps['data'] = {
 	user: null,
 	tournamentTypes: [],
 	policy: { update: true },
-	stage: {
-		id: 1,
-		tournament_id: 1,
-		number: 1,
-		name: 'Single Sided Swiss',
-		format: 'single_sided_swiss',
-		is_single_sided: true,
-		is_elimination: false,
-		view_decks: false,
-		rounds: []
-	},
-	round: {
-		id: 1,
-		tournament_id: 1,
-		stage_id: 1,
-		number: 1,
-		completed: false,
-		weight: 1.0,
-		pairings: [Pairing1],
-		pairings_reported: 0,
-		length_minutes: 0,
-		timer: MockRound1Timer,
-		unpaired_players: []
-	},
+	stage: MockStage,
+	round: MockRound1,
+	pairings: [Pairing1],
+	unpairedPlayers: [],
+	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
+	roundsByStageId: new Map([[MockStage.id, [MockRound1]]]),
+	pairingsByRoundId: new Map([[MockRound1.id, [Pairing1]]]),
+	selfReportsByPairingId: new Map([[Pairing1.id, [MockSelfReport1, MockSelfReport2]]]),
 	tournamentData: {
 		tournament: new Tournament()
 	},
 	timer: MockRound1Timer,
 	player: null,
-	playersById: new Map(),
-	roundsByStageId: new Map(),
-	pairingsByRoundId: new Map(),
-	selfReportsByPairingId: new Map(),
-	stages: []
+	stages: [MockStage]
 };
 
 vi.mock('#lib/api/beta.ts', () => ({
@@ -74,7 +55,6 @@ vi.mock('#lib/api/beta.ts', () => ({
 		createPairing: vi.fn(() => true),
 		deletePairing: vi.fn(() => true),
 		deleteRound: vi.fn(() => true),
-		loadRound: vi.fn(() => MockRoundData),
 		rePairRound: vi.fn(() => true),
 		reportScore: vi.fn(() => true),
 		resetReports: vi.fn(() => true),
@@ -102,7 +82,7 @@ describe('EditRound', () => {
 		const props = {
 			params: {
 				tournamentId: '1',
-				roundId: MockRoundData.round.id.toString()
+				roundId: MockRound1.id.toString()
 			},
 			data: MockPageData
 		};
@@ -211,8 +191,8 @@ describe('EditRound', () => {
 
 	describe('create pairing', () => {
 		beforeEach(() => {
-			vi.spyOn(MockPageData.round, 'pairings', 'get').mockReturnValue([]);
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
+			vi.spyOn(MockPageData, 'pairings', 'get').mockReturnValue([]);
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([
 				MockPlayerAlice,
 				MockPlayerBob
 			]);
@@ -245,8 +225,8 @@ describe('EditRound', () => {
 
 			// What the page shows once the pairing exists.
 			vi.spyOn(Pairing1, 'table_number', 'get').mockReturnValue(11);
-			vi.spyOn(MockPageData.round, 'pairings', 'get').mockReturnValue([Pairing1]);
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([]);
+			vi.spyOn(MockPageData, 'pairings', 'get').mockReturnValue([Pairing1]);
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([]);
 			await user.click(getByRole(newPairingForm, 'button', { name: /create/i }));
 
 			await rerender({ data: structuredClone(MockPageData) });
@@ -267,10 +247,8 @@ describe('EditRound', () => {
 
 	describe('create bye', () => {
 		beforeEach(() => {
-			vi.spyOn(MockPageData.round, 'pairings', 'get').mockReturnValue([]);
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
-				MockPlayerAlice
-			]);
+			vi.spyOn(MockPageData, 'pairings', 'get').mockReturnValue([]);
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([MockPlayerAlice]);
 		});
 
 		it('creates a bye when player 2 is left empty', async () => {
@@ -309,17 +287,13 @@ describe('EditRound', () => {
 			await user.type(input, '0.8');
 			await user.click(screen.getByRole('button', { name: /Save/ }));
 
-			expect(betaApi.saveSOSWeighting).toHaveBeenCalledExactlyOnceWith(
-				1,
-				MockRoundData.round.id,
-				0.8
-			);
+			expect(betaApi.saveSOSWeighting).toHaveBeenCalledExactlyOnceWith(1, MockRound1.id, 0.8);
 		});
 	});
 
 	describe('create pairing side', () => {
 		beforeEach(() => {
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([
 				MockPlayerAlice,
 				MockPlayerBob
 			]);
@@ -376,10 +350,10 @@ describe('EditRound', () => {
 	});
 
 	describe('unpaired players', () => {
-		it('shows a count and a sorted badge per player, fading dropped players', () => {
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
-				Object.assign(structuredClone(MockPlayerBob), { active: false }),
-				MockPlayerAlice
+		it('shows a count and a badge per player, fading dropped players', () => {
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([
+				MockPlayerAlice,
+				Object.assign(structuredClone(MockPlayerBob), { active: false })
 			]);
 
 			renderEditRound();
@@ -391,16 +365,12 @@ describe('EditRound', () => {
 			expect(screen.getByText(/Bob.*\(Dropped\)/, { selector: '.badge' })).toHaveClass(
 				'dropped'
 			);
-			const badgeNames = [...document.querySelectorAll('.unpaired-players .badge')].map(
-				(badge) => badge.textContent.trim()
-			);
-			expect(badgeNames).toEqual(['Alice', 'Bob\u00a0(Dropped)']);
 		});
 	});
 
 	describe('create pairing player lists', () => {
 		beforeEach(() => {
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([
 				MockPlayerAlice,
 				MockPlayerBob
 			]);
@@ -435,8 +405,8 @@ describe('EditRound', () => {
 		it('deletes a pairing', async () => {
 			const { rerender } = renderEditRound();
 
-			vi.spyOn(MockPageData.round, 'pairings', 'get').mockReturnValue([]);
-			vi.spyOn(MockPageData.round, 'unpaired_players', 'get').mockReturnValue([
+			vi.spyOn(MockPageData, 'pairings', 'get').mockReturnValue([]);
+			vi.spyOn(MockPageData, 'unpairedPlayers', 'get').mockReturnValue([
 				MockPlayerAlice,
 				MockPlayerBob
 			]);
@@ -469,8 +439,7 @@ describe('EditRound', () => {
 	describe('player side', () => {
 		it('changes player side', async () => {
 			const { rerender } = renderEditRound();
-			vi.spyOn(MockPlayerAlice, 'side', 'get').mockReturnValue('runner');
-			vi.spyOn(MockPlayerBob, 'side', 'get').mockReturnValue('corp');
+			vi.spyOn(Pairing1, 'side', 'get').mockReturnValue('player1_is_runner');
 			vi.spyOn(window, 'confirm').mockReturnValue(true);
 
 			const { editDialog } = await openEditPairingDialog();
@@ -586,10 +555,8 @@ describe('EditRound', () => {
 
 		it('saves an intentional draw', async () => {
 			const { rerender } = renderEditRound();
-			vi.spyOn(MockRoundData.round.pairings[0], 'reported', 'get').mockReturnValue(true);
-			vi.spyOn(MockRoundData.round.pairings[0], 'intentional_draw', 'get').mockReturnValue(
-				true
-			);
+			vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(true);
+			vi.spyOn(Pairing1, 'intentional_draw', 'get').mockReturnValue(true);
 
 			const { table1Row, editDialog } = await openEditPairingDialog();
 
@@ -614,7 +581,9 @@ describe('EditRound', () => {
 		});
 
 		it('displays the Partial badge when only one player has reported', () => {
-			vi.spyOn(Pairing1, 'self_reports', 'get').mockReturnValue([MockSelfReport1]);
+			vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(
+				new Map([[Pairing1.id, [MockSelfReport1]]])
+			);
 
 			renderEditRound();
 			const table1Row = document.getElementsByClassName('table_1')[0] as HTMLElement;
@@ -711,7 +680,7 @@ describe('EditRound', () => {
 
 				const { editButton, editDialog } = await openEditPairingDialog();
 
-				vi.spyOn(Pairing1, 'self_reports', 'get').mockReturnValue(null);
+				vi.spyOn(MockPageData, 'selfReportsByPairingId', 'get').mockReturnValue(new Map());
 				vi.spyOn(Pairing1, 'reported', 'get').mockReturnValue(false);
 				vi.spyOn(Pairing1, 'score1', 'get').mockReturnValue(0);
 				vi.spyOn(Pairing1, 'score2', 'get').mockReturnValue(0);
