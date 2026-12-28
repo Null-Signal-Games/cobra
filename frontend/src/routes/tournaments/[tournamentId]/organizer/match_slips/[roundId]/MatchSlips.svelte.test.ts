@@ -52,6 +52,8 @@ describe('MatchSlips', () => {
 
 		mockRound = {
 			id: 1,
+			tournament_id: 10,
+			stage_id: 100,
 			number: 1,
 			completed: false,
 			pairings: mockPairings,

@@ -144,6 +144,8 @@ describe('PairingsByName Page Component', () => {
 
 	const mockStage: Stage = {
 		id: 1,
+		tournament_id: 1,
+		number: 1,
 		name: 'Stage 1',
 		format: 'swiss',
 		rounds: [],
@@ -154,6 +156,8 @@ describe('PairingsByName Page Component', () => {
 
 	const mockRound: Round = {
 		id: 10,
+		tournament_id: 1,
+		stage_id: 1,
 		number: 2,
 		completed: false,
 		pairings: [

@@ -12,6 +12,8 @@ describe('Stats Page Container', () => {
 	function mockRound(id: number, number: number) {
 		return {
 			id,
+			tournament_id: 1,
+			stage_id: 1,
 			number,
 			completed: true,
 			pairings: [],
@@ -30,6 +32,8 @@ describe('Stats Page Container', () => {
 
 	const mockSwissStage: Stage = {
 		id: 1,
+		tournament_id: 1,
+		number: 1,
 		name: 'Swiss Stage',
 		format: 'swiss',
 		is_single_sided: false,
@@ -40,6 +44,8 @@ describe('Stats Page Container', () => {
 
 	const mockElimStage: Stage = {
 		id: 2,
+		tournament_id: 1,
+		number: 2,
 		name: 'Top 4 Double Elimination',
 		format: 'double_elim',
 		is_single_sided: true,

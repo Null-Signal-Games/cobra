@@ -111,6 +111,8 @@ export const MockRound1Timer: RoundTimer = {
 
 export const MockRound1: Round = {
 	id: 1,
+	tournament_id: 1,
+	stage_id: 1,
 	number: 1,
 	completed: false,
 	pairings: [MockPairing1],
@@ -123,6 +125,8 @@ export const MockRound1: Round = {
 
 export const MockRound2: Round = {
 	id: 2,
+	tournament_id: 1,
+	stage_id: 1,
 	number: 2,
 	completed: false,
 	pairings: [MockPairing1],
@@ -147,6 +151,8 @@ export const MockRound2: Round = {
 
 export const MockSwissStage: Stage = {
 	id: 1,
+	tournament_id: 1,
+	number: 1,
 	name: 'Swiss',
 	format: 'swiss',
 	is_single_sided: false,
@@ -157,6 +163,8 @@ export const MockSwissStage: Stage = {
 
 export const MockSingleElimCutStage: Stage = {
 	id: 2,
+	tournament_id: 1,
+	number: 1,
 	name: 'Single Elim',
 	format: 'single_elim',
 	is_single_sided: false,
@@ -167,6 +175,8 @@ export const MockSingleElimCutStage: Stage = {
 
 export const MockDoubleElimCutStage: Stage = {
 	id: 2,
+	tournament_id: 1,
+	number: 1,
 	name: 'Double Elim',
 	format: 'double_elim',
 	is_single_sided: false,

@@ -29,6 +29,8 @@ describe('Danger Zone Page', () => {
 
 	const mockSwissStage: Stage = {
 		id: 101,
+		tournament_id: 1,
+		number: 1,
 		name: 'Single Sided Swiss',
 		format: 'single_sided_swiss',
 		is_single_sided: true,
@@ -39,6 +41,8 @@ describe('Danger Zone Page', () => {
 
 	const mockElimStage: Stage = {
 		id: 102,
+		tournament_id: 1,
+		number: 1,
 		name: 'Single Elim',
 		format: 'single_elim',
 		is_single_sided: true,
