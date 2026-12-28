@@ -32,7 +32,6 @@ import {
 	MockTournament
 } from './RoundsTestData.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
-import type { TournamentPolicies } from '#lib/model/Tournament.ts';
 import { makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
 
 // Signed in as player 1 of MockPairing1; self-reports are only shown to players in the pairing.
@@ -43,10 +42,6 @@ vi.mock('$app/env/public', () => {
 		CLIENT_COBRA_API_ENDPOINT: 'http://localhost:3000'
 	};
 });
-
-const MockPolicy: TournamentPolicies = {
-	update: false
-};
 
 const MockPageData: PageProps['data'] = {
 	user: null,
@@ -68,7 +63,6 @@ const MockPageData: PageProps['data'] = {
 		}
 	},
 	player: new Player(),
-	policy: MockPolicy,
 	stages: [MockSwissStage],
 	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
 	roundsByStageId: new Map([[MockSwissStage.id, [MockRound1]]]),
@@ -105,10 +99,6 @@ describe('Rounds', () => {
 	});
 
 	describe('as player', () => {
-		beforeEach(() => {
-			vi.spyOn(MockPolicy, 'update', 'get').mockReturnValue(false);
-		});
-
 		describe('does not show', () => {
 			beforeEach(() => {
 				renderRounds();

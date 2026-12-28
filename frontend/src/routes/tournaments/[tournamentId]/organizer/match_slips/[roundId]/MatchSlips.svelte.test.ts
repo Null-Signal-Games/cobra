@@ -5,7 +5,6 @@ import MatchSlips from './+page.svelte';
 import { name_with_pronouns, Player } from '#lib/model/Player.ts';
 import type { Pairing } from '#lib/model/Pairing.ts';
 import type { Round } from '#lib/model/Round.ts';
-import { TournamentPolicies } from '#lib/model/Tournament.ts';
 
 const user = userEvent.setup();
 
@@ -82,8 +81,7 @@ describe('MatchSlips', () => {
 				params: { tournamentId: '1', roundId: '1' },
 				// @ts-expect-error PageProps additional layout data
 				data: {
-					round: mockRound,
-					policy: new TournamentPolicies()
+					round: mockRound
 				}
 			}
 		});

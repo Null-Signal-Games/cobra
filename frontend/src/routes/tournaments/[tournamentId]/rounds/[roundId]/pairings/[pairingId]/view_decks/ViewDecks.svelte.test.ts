@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import ViewDecksPage from './+page.svelte';
 import type { PageProps } from './$types';
-import { Tournament, TournamentPolicies } from '#lib/model/Tournament.ts';
+import { Tournament } from '#lib/model/Tournament.ts';
 import type { Player } from '#lib/model/Player.ts';
 import { Identity } from '#lib/model/Identity.ts';
 import { Deck } from '#lib/model/Deck.ts';
@@ -142,7 +142,6 @@ const MockPageData: PageProps['data'] = {
 		}
 	},
 	player: null,
-	policy: new TournamentPolicies(),
 	stages: [],
 	playersById: new Map(),
 	roundsByStageId: new Map(),

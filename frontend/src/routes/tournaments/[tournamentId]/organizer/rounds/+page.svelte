@@ -247,14 +247,12 @@
 					>
 						<FontAwesomeIcon icon="question" /> FAQ
 					</button>
-					{#if data.policy.update}
-						<a
-							href={resolve(`tournaments/${params.tournamentId}/rounds`)}
-							class="btn btn-primary float-right"
-						>
-							<FontAwesomeIcon icon="users" /> See player pairings view
-						</a>
-					{/if}
+					<a
+						href={resolve(`tournaments/${params.tournamentId}/rounds`)}
+						class="btn btn-primary float-right"
+					>
+						<FontAwesomeIcon icon="users" /> See player pairings view
+					</a>
 
 					{#if !$showReportedPairings}
 						<div class="alert alert-info mt-3">

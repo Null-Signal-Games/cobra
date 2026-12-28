@@ -31,7 +31,6 @@ import { goto } from '$app/navigation';
 export const MockPageData: PageProps['data'] = {
 	user: null,
 	tournamentTypes: [],
-	policy: { update: true },
 	stage: MockStage,
 	round: MockRound1,
 	pairings: [Pairing1],
