@@ -40,7 +40,7 @@
 		<!-- Upper controls -->
 		<div class="row">
 			<div class="col-12">
-				{#if data.stages.every((s) => s.rounds.length === 0)}
+				{#if data.roundsByStageId.size === 0}
 					<a
 						href={resolve(
 							`tournaments/${params.tournamentId}/player_meeting?back_to=rounds`
@@ -81,9 +81,13 @@
 
 		<!-- Stages -->
 		<div class="mt-3">
-			{#each data.stages as stage, index (stage.format)}
+			{#each data.stages as stage, index (stage.id)}
 				<Stage
 					{stage}
+					rounds={data.roundsByStageId.get(stage.id) ?? []}
+					playersById={data.playersById}
+					pairingsByRoundId={data.pairingsByRoundId}
+					selfReportsByPairingId={data.selfReportsByPairingId}
 					startExpanded={index === data.stages.length - 1}
 					tournament={data.tournamentData.tournament}
 					{reportScoreCallback}

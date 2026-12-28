@@ -1,10 +1,16 @@
 import { Identity } from '#lib/model/Identity.ts';
-import type { Pairing } from '#lib/model/Pairing.ts';
+import type { SlimPairing } from '#lib/model/Pairing.ts';
 import type { Player } from '#lib/model/Player.ts';
-import type { Round, RoundTimer } from '#lib/model/Round.ts';
-import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-import type { Stage } from '#lib/model/Stage.ts';
+import type { SlimRound } from '#lib/model/Round.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
 import { Tournament } from '#lib/model/Tournament.ts';
+import {
+	makeRound,
+	makeSlimPairing,
+	makeSlimSelfReport,
+	makeStage
+} from '#lib/testing/fixtures.ts';
 
 export const MockTournament = new Tournament({
 	id: 1,
@@ -68,124 +74,13 @@ export const MockPlayerBob: Player = {
 	fixed_table_number: null
 };
 
-export const MockPairing1: Pairing = {
-	id: 1,
-	table_number: 1,
-	table_label: 'Table 1',
-	policy: {
-		self_report: false
-	},
-	player1: MockPlayerAlice,
-	player2: MockPlayerBob,
-	score1: 0,
-	score1_corp: 0,
-	score1_runner: 0,
-	score2: 0,
-	score2_corp: 0,
-	score2_runner: 0,
-	intentional_draw: false,
-	two_for_one: false,
-	self_reports: null,
-	reported: false,
-	winner_game: null,
-	loser_game: null,
-	bracket_type: null,
-	ui_metadata: {
-		row_highlighted: false
-	}
-};
+export const MockPairing1: SlimPairing = makeSlimPairing({ viewer_in_pairing: true });
 
-export const MockRound1Timer: RoundTimer = {
-	running: false,
-	paused: false,
-	started: false,
-	show: false,
-	state: {
-		started: false,
-		paused: false,
-		finish_time: undefined,
-		remaining_seconds: undefined,
-		length_minutes: undefined
-	}
-};
+export const MockRound1: SlimRound = makeRound({ tournament_id: 1, stage_id: 1 });
 
-export const MockRound1: Round = {
-	id: 1,
-	tournament_id: 1,
-	stage_id: 1,
-	number: 1,
-	completed: false,
-	pairings: [MockPairing1],
-	pairings_reported: 0,
-	length_minutes: 65,
-	timer: MockRound1Timer,
-	unpaired_players: [],
-	weight: 0
-};
+export const MockSwissStage: SlimStage = makeStage({ tournament_id: 1 });
 
-export const MockRound2: Round = {
-	id: 2,
-	tournament_id: 1,
-	stage_id: 1,
-	number: 2,
-	completed: false,
-	pairings: [MockPairing1],
-	pairings_reported: 0,
-	length_minutes: 0,
-	timer: {
-		running: false,
-		paused: false,
-		started: false,
-		show: false,
-		state: {
-			started: false,
-			paused: false,
-			finish_time: undefined,
-			remaining_seconds: undefined,
-			length_minutes: undefined
-		}
-	},
-	unpaired_players: [],
-	weight: 0
-};
-
-export const MockSwissStage: Stage = {
-	id: 1,
-	tournament_id: 1,
-	number: 1,
-	name: 'Swiss',
-	format: 'swiss',
-	is_single_sided: false,
-	is_elimination: false,
-	view_decks: false,
-	rounds: [MockRound1]
-};
-
-export const MockSingleElimCutStage: Stage = {
-	id: 2,
-	tournament_id: 1,
-	number: 1,
-	name: 'Single Elim',
-	format: 'single_elim',
-	is_single_sided: false,
-	is_elimination: true,
-	view_decks: false,
-	rounds: []
-};
-
-export const MockDoubleElimCutStage: Stage = {
-	id: 2,
-	tournament_id: 1,
-	number: 1,
-	name: 'Double Elim',
-	format: 'double_elim',
-	is_single_sided: false,
-	is_elimination: true,
-	view_decks: false,
-	rounds: []
-};
-
-export const MockSelfReportPlayer1Sweep: ScoreReport = {
+export const MockSelfReportPlayer1Sweep: SlimSelfReport = makeSlimSelfReport({
 	report_player_id: 1,
 	score1: 6,
 	score2: 0,
@@ -195,9 +90,9 @@ export const MockSelfReportPlayer1Sweep: ScoreReport = {
 	score2_corp: null,
 	score1_runner: 3,
 	score2_runner: null
-};
+});
 
-export const MockSelfReportCorpSplit: ScoreReport = {
+export const MockSelfReportCorpSplit: SlimSelfReport = makeSlimSelfReport({
 	report_player_id: 1,
 	score1: 3,
 	score2: 3,
@@ -207,9 +102,9 @@ export const MockSelfReportCorpSplit: ScoreReport = {
 	score2_corp: 3,
 	score1_runner: null,
 	score2_runner: null
-};
+});
 
-export const MockSelfReportRunnerSplit: ScoreReport = {
+export const MockSelfReportRunnerSplit: SlimSelfReport = makeSlimSelfReport({
 	report_player_id: 1,
 	score1: 3,
 	score2: 3,
@@ -219,9 +114,9 @@ export const MockSelfReportRunnerSplit: ScoreReport = {
 	score2_corp: null,
 	score1_runner: 3,
 	score2_runner: 3
-};
+});
 
-export const MockSelfReportPlayer2Sweep: ScoreReport = {
+export const MockSelfReportPlayer2Sweep: SlimSelfReport = makeSlimSelfReport({
 	report_player_id: 1,
 	score1: 0,
 	score2: 6,
@@ -231,4 +126,4 @@ export const MockSelfReportPlayer2Sweep: ScoreReport = {
 	score2_corp: 3,
 	score1_runner: null,
 	score2_runner: 3
-};
+});
