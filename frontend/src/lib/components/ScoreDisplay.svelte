@@ -1,12 +1,12 @@
 <script lang="ts">
-	import type { Pairing } from '#lib/model/Pairing.ts';
+	import type { Pairing, SlimPairing } from '#lib/model/Pairing.ts';
 	import { readablePairingScore } from '#lib/model/ScoreReport.ts';
 
 	let {
 		pairing,
 		isSingleSided
 	}: {
-		pairing: Pairing;
+		pairing: Pairing | SlimPairing;
 		isSingleSided: boolean;
 	} = $props();
 </script>

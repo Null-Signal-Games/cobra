@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { type Pairing } from '#lib/model/Pairing.ts';
+	import type { Pairing, SlimPairing, Side } from '#lib/model/Pairing.ts';
 	import { name_with_pronouns, type Player } from '#lib/model/Player.ts';
 	import Identity from './identity/Identity.svelte';
 	import { showIdentities } from '#lib/utils/ShowIdentities.ts';
@@ -7,12 +7,14 @@
 	let {
 		player,
 		pairing,
+		side,
 		left_or_right,
 		is_single_sided,
 		show_ids = true
 	}: {
 		player: Player;
-		pairing?: Pairing;
+		pairing?: Pairing | SlimPairing;
+		side?: Side | null;
 		left_or_right: string;
 		is_single_sided: boolean;
 		show_ids?: boolean;
@@ -21,6 +23,14 @@
 	let identityClass = $derived(
 		left_or_right === 'left' ? 'justify-content-end' : 'justify-content-start'
 	);
+	// TODO(plural): Drop the beta Pairing and player.side once every page uses v1 data.
+	let playerSide = $derived(side ?? player.side);
+	let hasBothPlayers = $derived(
+		pairing &&
+			('player1' in pairing
+				? pairing.player1.id && pairing.player2.id
+				: pairing.player1_id && pairing.player2_id)
+	);
 </script>
 
 <div class="{left_or_right}_player_name">
@@ -28,9 +38,9 @@
 	{name_with_pronouns(player)}
 
 	<!-- Side -->
-	{#if is_single_sided && pairing?.player1.id && pairing.player2.id}
+	{#if is_single_sided && hasBothPlayers}
 		<br />
-		{player.side_label}
+		{side ? (side === 'corp' ? '(Corp)' : '(Runner)') : player.side_label}
 	{/if}
 
 	<!-- IDs -->
@@ -38,7 +48,7 @@
 		<div class="ids" style={$showIdentities ? 'display: block;' : 'display: none;'}>
 			{#if is_single_sided}
 				<Identity
-					identity={player.side == 'corp' ? player.corp_id : player.runner_id}
+					identity={playerSide === 'corp' ? player.corp_id : player.runner_id}
 					name_if_missing="Unspecified"
 					icon_if_missing="interrupt"
 					class={identityClass}
