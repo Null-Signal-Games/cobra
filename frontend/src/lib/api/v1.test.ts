@@ -584,7 +584,45 @@ describe('V1Api', () => {
 			expect(selfReports).toMatchObject([{ id: 8, pairing_id: 5, report_player_id: 3 }]);
 			const url = new URL(getFetchCall().url);
 			expect(url.pathname).toBe('/api/v1/public/tournaments/42/pairings');
-			expect(Object.fromEntries(url.searchParams)).toEqual({ include: 'self_reports' });
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				include: 'self_reports',
+				'page[size]': '5000',
+				sort: 'id'
+			});
+			expect(mockFetch).toHaveBeenCalledOnce();
+		});
+
+		it('follows the next links until every page is loaded', async () => {
+			const page = (id: number, next?: string) =>
+				Response.json({
+					data: [{ id: String(id), attributes: { round_id: 9 } }],
+					included: [{ id: String(id + 100), attributes: { pairing_id: id } }],
+					links: { next }
+				});
+			const page2 = '/api/v1/public/tournaments/42/pairings?page[number]=2';
+			const page3 = '/api/v1/public/tournaments/42/pairings?page[number]=3';
+			mockFetch
+				.mockResolvedValueOnce(page(1, page2))
+				.mockResolvedValueOnce(page(2, page3))
+				.mockResolvedValueOnce(page(3));
+
+			const { pairings, selfReports } = await api.loadPairings(42, undefined, mockFetch);
+
+			expect(pairings.map((p) => p.id)).toEqual([1, 2, 3]);
+			expect(selfReports.map((r) => r.pairing_id)).toEqual([1, 2, 3]);
+			expect(mockFetch).toHaveBeenCalledTimes(3);
+			expect(getFetchCall(1).url).toBe(`https://tournaments.nullsignal.games${page2}`);
+			expect(getFetchCall(2).url).toBe(`https://tournaments.nullsignal.games${page3}`);
+		});
+
+		it('throws if a later page fails, rather than returning only some pairings', async () => {
+			mockFetch
+				.mockResolvedValueOnce(
+					Response.json({ data: [], links: { next: '/api/v1/public/next' } })
+				)
+				.mockResolvedValueOnce(Response.json({ error: 'Oh no' }, { status: 500 }));
+
+			await expect(api.loadPairings(42, undefined, mockFetch)).rejects.toThrow('Oh no');
 		});
 
 		it('returns no self reports when none are included', async () => {
@@ -603,6 +641,8 @@ describe('V1Api', () => {
 
 			expect(Object.fromEntries(new URL(getFetchCall().url).searchParams)).toEqual({
 				include: 'self_reports',
+				'page[size]': '5000',
+				sort: 'id',
 				'filter[stage_id]': '7',
 				'filter[round_id]': '9',
 				'filter[user_id]': '3'

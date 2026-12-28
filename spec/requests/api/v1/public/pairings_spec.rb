@@ -70,6 +70,32 @@ RSpec.describe 'Public API Pairings' do
       expect(relationships[bye_as_player1.id]['player2']['data']).to eq('type' => 'players', 'id' => player2.id.to_s)
     end
 
+    it 'allows up to 5,000 pairings per page' do
+      get "/api/v1/public/tournaments/#{tournament.id}/pairings", params: { page: { size: 5000 } }
+
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['links']).not_to have_key('next')
+    end
+
+    it 'links to the next page, keeping the includes, filters and sort' do
+      second = create(:pairing, round:, player1:, player2:)
+      third = create(:pairing, round:, player1:, player2:)
+      other_round = create(:round, stage:, number: 2)
+      create(:pairing, round: other_round, player1:, player2:)
+      SelfReport.create!(tournament:, stage:, round:, pairing:, report_player_id: user.id, score1: 3, score2: 0)
+      sign_in_api(user)
+
+      get "/api/v1/public/tournaments/#{tournament.id}/pairings",
+          params: { include: 'self_reports', filter: { round_id: round.id }, sort: '-id', page: { size: 2 } }
+      expect(jsonapi_body['data'].pluck('id')).to eq([third.id.to_s, second.id.to_s])
+
+      get jsonapi_body['links']['next']
+      expect(response).to have_http_status(:ok)
+      expect(jsonapi_body['data'].pluck('id')).to eq([pairing.id.to_s])
+      expect(jsonapi_body['included'].pluck('type')).to eq(['self_reports'])
+      expect(jsonapi_body['links']).not_to have_key('next')
+    end
+
     describe 'filter[user_id]' do
       let(:plural) { create(:user) }
       let(:plural_player) { create(:player, tournament:, user: plural) }

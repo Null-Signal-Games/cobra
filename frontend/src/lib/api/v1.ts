@@ -232,13 +232,17 @@ export class V1Api {
 			.sort((a, b) => a.stage_id - b.stage_id || a.number - b.number);
 	}
 
+	// Loads every page of pairings.
+	// TODO(plural): Load pairings by round when needed instead of all at once.
 	async loadPairings(
 		tournamentId: number,
 		options?: { stageId?: number; roundId?: number; userId?: number },
 		altFetch = fetch
 	): Promise<{ pairings: SlimPairing[]; selfReports: SlimSelfReport[] }> {
 		const params = new URLSearchParams({
-			include: 'self_reports'
+			include: 'self_reports',
+			'page[size]': '5000', // The most the API allows.
+			sort: 'id'
 		});
 
 		if (options?.stageId !== undefined) {
@@ -253,15 +257,22 @@ export class V1Api {
 			params.set('filter[user_id]', String(options.userId));
 		}
 
-		const res = await this.api.getOrThrow<PairingsResponse>(
-			`/api/v1/public/tournaments/${tournamentId}/pairings?${params.toString()}`,
-			{ altFetch, headers: JSON_API_HEADERS }
-		);
+		const pairings: SlimPairing[] = [];
+		const selfReports: SlimSelfReport[] = [];
+		let url: string | null | undefined =
+			`/api/v1/public/tournaments/${tournamentId}/pairings?${params.toString()}`;
 
-		return {
-			pairings: res.data.map((p) => v1Adapter.adaptPairing(p)),
-			selfReports: (res.included ?? []).map((r) => v1Adapter.adaptSelfReport(r))
-		};
+		while (url) {
+			const res: PairingsResponse = await this.api.getOrThrow<PairingsResponse>(url, {
+				altFetch,
+				headers: JSON_API_HEADERS
+			});
+			pairings.push(...res.data.map((p) => v1Adapter.adaptPairing(p)));
+			selfReports.push(...(res.included ?? []).map((r) => v1Adapter.adaptSelfReport(r)));
+			url = res.links?.next;
+		}
+
+		return { pairings, selfReports };
 	}
 }
 
