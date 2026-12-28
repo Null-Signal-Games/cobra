@@ -19,6 +19,7 @@ export const load: PageLoad = async ({ parent, params, fetch }) => {
 		error(404, 'Pairing not found');
 	}
 
+	// TODO(plural): Add side constraint to the v1 version of loadDecks so we only load the decks we need.
 	async function loadDeck(player: Player, side: Side): Promise<Deck> {
 		const decks = player.id ? await betaApi.loadDecks(tournamentId, player.id, fetch) : [];
 		const deck = decks.find((d) => d.details.side_id === side) ?? new Deck(side);
