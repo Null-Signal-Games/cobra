@@ -1,331 +1,205 @@
 <script lang="ts">
 	import type { PageProps } from './$types';
 	import { refreshAll } from '$app/navigation';
-	import type { Pairing } from '#lib/model/Pairing.ts';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import PlayerDisplay from '#lib/components/PlayerDisplay.svelte';
 	import SelfReportOptions from '#lib/components/SelfReportOptions.svelte';
 	import { betaApi } from '#lib/api/beta.ts';
-	import { selfReportDisplay, type ScoreReport } from '#lib/model/ScoreReport.ts';
+	import { isBye, resultFor, sideOf } from '#lib/model/Pairing.ts';
+	import { Player } from '#lib/model/Player.ts';
+	import { selfReportDisplay } from '#lib/model/ScoreReport.ts';
+	import type { Identity as IdentityType } from '#lib/model/Identity.ts';
 	import Identity from '#lib/components/identity/Identity.svelte';
-	import {
-		CreateMyTournamentSummary,
-		type MyTournamentPairing
-	} from '#lib/utils/transformations.ts';
+	import { CreateMyTournamentSummary, type ScoreSummary } from '#lib/utils/transformations.ts';
+
+	const RESULT_STYLES = {
+		W: 'background-color: limegreen; color: black;',
+		L: 'background-color: orangered; color: black;',
+		T: 'background-color: lightgrey; color: black;'
+	};
 
 	let { data }: PageProps = $props();
 
 	let tournament = $derived(data.tournamentData.tournament);
-	let tournamentId = $derived(tournament.id);
-	let userId = $derived(data.user?.id);
-	let pairings = $derived(data.pairings);
-
-	let showPreviousRounds = $state(false);
-
-	let numPairings = $derived(
-		pairings
-			? pairings.stages.reduce(
-					(acc, s) => acc + s.rounds.reduce((acc, r) => acc + r.pairings.length, 0),
-					0
-				)
-			: 0
+	let myId = $derived(data.player?.id ?? null);
+	let summary = $derived(CreateMyTournamentSummary(data.pairings, data.stagesById, myId));
+	let showSides = $derived(
+		data.pairings.some((p) => data.stagesById.get(p.stage_id)?.is_single_sided)
 	);
 
-	let me = $derived(CreateMyTournamentSummary(pairings, userId));
-	let showSides = $derived(me.pairings.some((p) => p.stage.is_single_sided));
-
-	function isLatestRound(myPairing: MyTournamentPairing): boolean {
-		if (!pairings || pairings.stages.length === 0) return false;
-		const latestStage = pairings.stages[pairings.stages.length - 1];
-		if (latestStage.rounds.length === 0) return false;
-		const latestRound = latestStage.rounds[latestStage.rounds.length - 1];
-		return myPairing.stage.id === latestStage.id && myPairing.round.id === latestRound.id;
-	}
-
-	function isBye(pairing: Pairing): boolean {
-		return pairing.player1.id === 0 || pairing.player2.id === 0;
-	}
-
-	function iWon(pairing: Pairing): boolean {
-		if (isBye(pairing) || !pairing.reported) return false;
-		const isMe1 = pairing.player1.user_id === userId;
-		const myScore = isMe1 ? pairing.score1 : pairing.score2;
-		const oppScore = isMe1 ? pairing.score2 : pairing.score1;
-		return myScore > oppScore;
-	}
-
-	function opponentWon(pairing: Pairing): boolean {
-		if (isBye(pairing) || !pairing.reported) return false;
-		const isMe1 = pairing.player1.user_id === userId;
-		const myScore = isMe1 ? pairing.score1 : pairing.score2;
-		const oppScore = isMe1 ? pairing.score2 : pairing.score1;
-		return oppScore > myScore;
-	}
-
-	function hasResult(pairing: Pairing): boolean {
-		return isBye(pairing) || pairing.reported;
-	}
-
-	function getScoreResultStyle(pairing: Pairing): string {
-		if (!hasResult(pairing)) {
-			return '';
-		}
-		if (isBye(pairing) || iWon(pairing)) {
-			return 'background-color: limegreen; color: black;';
-		}
-		if (opponentWon(pairing)) {
-			return 'background-color: orangered; color: black;';
-		}
-		return 'background-color: lightgrey; color: black;';
-	}
-
-	async function reportScoreCallback(
-		roundId: number,
-		pairingId: number,
-		report: ScoreReport,
-		selfReport: boolean
-	) {
-		const success = await betaApi.reportScore(
-			tournamentId,
-			roundId,
-			pairingId,
-			report,
-			selfReport
-		);
-		if (!success) {
-			return;
-		}
-
-		await refreshAll();
-	}
+	let showPreviousRounds = $state(false);
 </script>
 
+{#snippet record(score: ScoreSummary)}
+	<h4 class="text-bold">
+		{score.wins} - {score.losses} - {score.ties}
+	</h4>
+{/snippet}
+
+{#snippet sideSummary(title: string, identity: IdentityType, score: ScoreSummary)}
+	<div class="col-12 col-md-4 d-flex flex-column justify-content-center text-center mt-3 mt-md-0">
+		<h2>{title}</h2>
+		{#if identity.name}
+			<div class="text-muted mb-2">
+				<Identity {identity} />
+			</div>
+		{/if}
+		{@render record(score)}
+	</div>
+{/snippet}
+
+{#snippet badge(text: string)}
+	<span class="badge badge-pill badge-secondary score-badge">{text}</span>
+{/snippet}
+
 <div class="col-12">
-	{#if !data.player?.id}
+	{#if !data.player}
 		<div class="alert alert-warning">
 			<FontAwesomeIcon icon="exclamation-triangle" />
 			You are not registered as a player in this tournament.
 		</div>
+	{:else if data.pairings.length === 0}
+		<div class="container">
+			<div class="alert alert-info">
+				<FontAwesomeIcon icon="info-circle" />
+				You don't have any pairings in this tournament yet.
+			</div>
+		</div>
 	{:else}
-		{#if data}
-			<div class="container">
-				{#if numPairings > 0}
-					<div class="row mb-3 align-items-center">
-						<div
-							class="col-12 col-md-4 d-flex flex-column justify-content-center text-center mt-3 mt-md-0"
-						>
-							<h2>Corp</h2>
-							{#if me.corpIdentity}
-								<div class="text-muted mb-2">
-									<Identity identity={me.corpIdentity} />
-								</div>
+		<div class="container">
+			<div class="row mb-3 align-items-center">
+				{@render sideSummary('Corp', data.player.corp_id, summary.corp)}
+				<div
+					class="col-12 col-md-4 d-flex flex-column justify-content-center text-center mt-3 mt-md-0"
+				>
+					<h4>Total Points</h4>
+					<h1>{summary.total.points}</h1>
+					{@render record(summary.total)}
+				</div>
+				{@render sideSummary('Runner', data.player.runner_id, summary.runner)}
+			</div>
+
+			{#if data.pairings.length > 1}
+				<button
+					class="btn btn-link btn-sm p-0 mb-2 d-flex align-items-center small"
+					onclick={() => (showPreviousRounds = !showPreviousRounds)}
+				>
+					<FontAwesomeIcon icon={showPreviousRounds ? 'chevron-down' : 'chevron-right'} />
+					<span class="ml-2">
+						{showPreviousRounds ? 'Hide' : 'Show'} previous rounds
+					</span>
+				</button>
+			{/if}
+
+			<div class="row col-12 table-responsive">
+				<table id="rounds_table" class="table">
+					<thead>
+						<tr>
+							<th>Round</th>
+							<th>Table</th>
+							{#if showSides}
+								<th>Side</th>
 							{/if}
-							<h4 class="text-bold">
-								{me.corp.wins} - {me.corp.losses} - {me.corp.ties}
-							</h4>
-						</div>
-
-						<div
-							class="col-12 col-md-4 d-flex flex-column justify-content-center text-center mt-3 mt-md-0"
-						>
-							<h4>Total Points</h4>
-							<h1>{me.total.points}</h1>
-							<h4 class="text-bold">
-								{me.total.wins} - {me.total.losses} - {me.total.ties}
-							</h4>
-						</div>
-
-						<div
-							class="col-12 col-md-4 d-flex flex-column justify-content-center text-center mt-3 mt-md-0"
-						>
-							<h2>Runner</h2>
-							{#if me.runnerIdentity}
-								<div class="text-muted mb-2">
-									<Identity identity={me.runnerIdentity} />
-								</div>
-							{/if}
-							<h4 class="text-bold">
-								{me.runner.wins} - {me.runner.losses} - {me.runner.ties}
-							</h4>
-						</div>
-					</div>
-				{/if}
-
-				{#if numPairings === 0}
-					<div class="row">
-						<div class="col-12">
-							<div class="alert alert-info">
-								<FontAwesomeIcon icon="info-circle" />
-								You don't have any pairings in this tournament yet.
-							</div>
-						</div>
-					</div>
-				{:else}
-					{#if numPairings > 1}
-						<div class="row">
-							<div class="col-12">
-								<button
-									class="btn btn-link btn-sm p-0 mb-2 d-flex align-items-center small"
-									onclick={() => (showPreviousRounds = !showPreviousRounds)}
-								>
-									<FontAwesomeIcon
-										icon={showPreviousRounds ? 'chevron-down' : 'chevron-right'}
-									/>
-									<span class="ml-2">
-										{showPreviousRounds ? 'Hide' : 'Show'} previous rounds
-									</span>
-								</button>
-							</div>
-						</div>
-					{/if}
-
-					<div class="row col-12 table-responsive">
-						<table id="rounds_table" class="table">
-							<thead>
+							<th>Opponent</th>
+							<th class="text-center">Result</th>
+							<th class="text-center">Points</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.pairings as pairing (pairing.id)}
+							{@const stage = data.stagesById.get(pairing.stage_id)}
+							{@const round = data.roundsById.get(pairing.round_id)}
+							{@const player1 =
+								data.playersById.get(pairing.player1_id) ?? new Player()}
+							{@const player2 =
+								data.playersById.get(pairing.player2_id) ?? new Player()}
+							{@const opponent = pairing.player1_id === myId ? player2 : player1}
+							{@const player1Side = sideOf(pairing, pairing.player1_id)}
+							{@const result = resultFor(pairing, myId)}
+							{@const myReport = data.myReportsByPairingId.get(pairing.id)}
+							{#if stage && round && (showPreviousRounds || round.id === data.latestRoundId)}
 								<tr>
-									<th>Round</th>
-									<th>Table</th>
+									<td>{stage.is_elimination ? 'Cut ' : ''}{round.number}</td>
+									<td>{isBye(pairing) ? '' : pairing.table_number}</td>
 									{#if showSides}
-										<th>Side</th>
-									{/if}
-									<th>Opponent</th>
-									<th class="text-center">Result</th>
-									<th class="text-center">Points</th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each me.pairings as myPairing (myPairing.id)}
-									{#if showPreviousRounds || isLatestRound(myPairing)}
-										<tr>
-											<td>
-												{myPairing.stage.is_elimination
-													? 'Cut '
-													: ''}{myPairing.round.number}
-											</td>
-											<td>
-												{isBye(myPairing) ? '' : myPairing.table_number}
-											</td>
-											{#if showSides}
-												<td
-													class={iWon(myPairing)
-														? 'font-weight-bold'
-														: ''}
-												>
-													{#if myPairing.stage.is_single_sided && !isBye(myPairing)}
-														<PlayerDisplay
-															player={myPairing.player1.user_id ===
-															userId
-																? myPairing.player1
-																: myPairing.player2}
-															pairing={myPairing}
-															left_or_right="right"
-															is_single_sided={myPairing.stage
-																.is_single_sided}
-														/>
-													{/if}
-												</td>
+										<td class={result === 'W' ? 'font-weight-bold' : ''}>
+											{#if stage.is_single_sided && !isBye(pairing)}
+												<PlayerDisplay
+													player={data.player}
+													{pairing}
+													side={sideOf(pairing, myId)}
+													left_or_right="right"
+													is_single_sided={stage.is_single_sided}
+												/>
 											{/if}
-											<td
-												class={opponentWon(myPairing)
-													? 'font-weight-bold'
-													: ''}
-											>
-												{#if isBye(myPairing)}
-													(Bye)
-												{:else}
-													<PlayerDisplay
-														player={myPairing.player1.user_id === userId
-															? myPairing.player2
-															: myPairing.player1}
-														pairing={myPairing}
-														left_or_right="right"
-														is_single_sided={myPairing.stage
-															.is_single_sided}
-													/>
-												{/if}
-											</td>
-											<td
-												class="text-center align-middle"
-												style={getScoreResultStyle(myPairing)}
-											>
-												{#if hasResult(myPairing)}
-													<div class="h4 mb-0 font-weight-bold">
-														{#if isBye(myPairing) || iWon(myPairing)}
-															W
-														{:else if opponentWon(myPairing)}
-															L
-														{:else}
-															T
-														{/if}
-													</div>
-													{#if myPairing.intentional_draw}
-														<span
-															class="badge badge-pill badge-secondary score-badge"
-														>
-															ID
-														</span>
-													{/if}
-													{#if myPairing.two_for_one}
-														<span
-															class="badge badge-pill badge-secondary score-badge"
-														>
-															2 for 1
-														</span>
-													{/if}
-												{:else}
-													{#if myPairing.policy.self_report}
-														<SelfReportOptions
-															stage={myPairing.stage}
-															pairing={myPairing}
-															player1={myPairing.player1}
-															player2={myPairing.player2}
-															player1Side={myPairing.player1.side}
-															reportScoreCallback={async (
-																pairingId: number,
-																report: ScoreReport,
-																selfReport: boolean
-															) => {
-																await reportScoreCallback(
-																	myPairing.round.id,
-																	pairingId,
-																	report,
-																	selfReport
-																);
-															}}
-														/>
-													{/if}
-													{@const myReport = myPairing.self_reports?.find(
-														(r) => r.report_player_id === userId
-													)}
-													{#if myReport}
-														Report: {selfReportDisplay(
-															myPairing.stage,
-															myPairing.player1.side,
-															myPairing.player1,
-															myPairing.player2,
-															myReport,
-															userId
-														)}
-													{/if}
-												{/if}
-											</td>
-											<td class="text-center align-middle">
-												{#if myPairing.cumulativePoints !== null}
-													{myPairing.cumulativePoints}
-												{/if}
-											</td>
-										</tr>
+										</td>
 									{/if}
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				{/if}
+									<td class={result === 'L' ? 'font-weight-bold' : ''}>
+										{#if isBye(pairing)}
+											(Bye)
+										{:else}
+											<PlayerDisplay
+												player={opponent}
+												{pairing}
+												side={sideOf(pairing, opponent.id)}
+												left_or_right="right"
+												is_single_sided={stage.is_single_sided}
+											/>
+										{/if}
+									</td>
+									<td
+										class="text-center align-middle"
+										style={result ? RESULT_STYLES[result] : ''}
+									>
+										{#if result}
+											<div class="h4 mb-0 font-weight-bold">{result}</div>
+											{#if pairing.intentional_draw}{@render badge('ID')}{/if}
+											{#if pairing.two_for_one}{@render badge('2 for 1')}{/if}
+										{:else}
+											{#if pairing.can_self_report}
+												<SelfReportOptions
+													{stage}
+													{pairing}
+													{player1}
+													{player2}
+													{player1Side}
+													reportScoreCallback={async (
+														pairingId,
+														report,
+														selfReport
+													) => {
+														const success = await betaApi.reportScore(
+															tournament.id,
+															round.id,
+															pairingId,
+															report,
+															selfReport
+														);
+														if (success) await refreshAll();
+													}}
+												/>
+											{/if}
+											{#if myReport}
+												Report: {selfReportDisplay(
+													stage,
+													player1Side,
+													player1,
+													player2,
+													myReport,
+													data.user?.id
+												)}
+											{/if}
+										{/if}
+									</td>
+									<td class="text-center align-middle">
+										{summary.pointsByPairingId.get(pairing.id) ?? ''}
+									</td>
+								</tr>
+							{/if}
+						{/each}
+					</tbody>
+				</table>
 			</div>
-		{:else}
-			<div class="d-flex align-items-center m-2">
-				<div class="spinner-border m-auto"></div>
-			</div>
-		{/if}
+		</div>
 	{/if}
 </div>

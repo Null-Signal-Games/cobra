@@ -27,6 +27,7 @@ export class ClassicApi {
 		return data.csrf_token;
 	}
 
+	// TODO(plural): Remove, now that the Me page uses v1 data.
 	async loadPairingsForUser(
 		tournamentId: number,
 		userId: number,
