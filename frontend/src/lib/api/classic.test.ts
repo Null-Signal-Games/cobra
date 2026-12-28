@@ -43,36 +43,6 @@ describe('ClassicApi', () => {
 		expect(classicApi).toBeInstanceOf(ClassicApi);
 	});
 
-	describe('loadPairingsForUser', () => {
-		it('fetches pairings for a specific user successfully', async () => {
-			const mockPairings = {
-				tournament_id: 10,
-				player_id: 5,
-				round_number: 1,
-				table_number: 2
-			};
-			mockFetch.mockResolvedValueOnce(
-				new Response(JSON.stringify(mockPairings), { status: 200 })
-			);
-
-			const result = await api.loadPairingsForUser(10, 5, mockFetch);
-
-			expect(result).toEqual(mockPairings);
-			expect(mockFetch).toHaveBeenCalledTimes(1);
-			const { url } = getFetchCall();
-			expect(url).toContain('/api/classic/tournaments/10/rounds/pairings_data/5');
-		});
-
-		it('returns null and pushes global error on failure', async () => {
-			mockFetch.mockResolvedValueOnce(new Response(null, { status: 404 }));
-
-			const result = await api.loadPairingsForUser(10, 5, mockFetch);
-
-			expect(result).toBeNull();
-			expect(globalMessages.errors).toContain('Error loading pairings for user 5.');
-		});
-	});
-
 	describe('loadStandings', () => {
 		it('loads standings data via getOrThrow', async () => {
 			const mockStandings = {

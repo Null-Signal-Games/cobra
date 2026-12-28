@@ -3,7 +3,7 @@
 module Beta
   class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLength,Style/Documentation
     before_action :set_tournament
-    before_action :set_round, only: %i[update destroy repair complete update_timer round_data]
+    before_action :set_round, only: %i[update destroy repair complete update_timer]
 
     def create
       authorize @tournament, :update?
@@ -71,32 +71,6 @@ module Beta
       render json: {
         policy: helpers.tournament_policies_json(@tournament),
         stages: pairings_data_stages,
-        warnings: ([@tournament.current_stage&.validate_table_count].compact if policy(@tournament).update?)
-      }
-    end
-
-    def round_data
-      authorize @tournament, :update?
-
-      stage = Stage.find @round.stage_id
-      round = Round.includes([{ pairings: %i[player1 player2] }]).find(params[:id])
-      round = edit_data_round(round, pairings_data_players)
-      round[:unpaired_players] = @round.unpaired_players
-
-      render json: {
-        policy: {
-          update: @tournament.user == current_user
-        },
-        stage: {
-          id: stage.id,
-          name: stage.format.titleize,
-          format: stage.format,
-          is_single_sided: stage.single_sided?,
-          is_elimination: stage.elimination?,
-          view_decks: stage.decks_visible_to?(current_user),
-          player_count: stage.players.count
-        },
-        round:,
         warnings: ([@tournament.current_stage&.validate_table_count].compact if policy(@tournament).update?)
       }
     end

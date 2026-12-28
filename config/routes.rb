@@ -57,7 +57,6 @@ Rails.application.routes.draw do
       end
       resources :rounds, only: [] do
         get :brackets, on: :collection
-        get 'pairings_data(/:user_id)', on: :collection, action: 'pairings_data', as: :pairings_data
       end
       resources :stages, only: %i[update] do
         get :settings, on: :member
@@ -74,7 +73,6 @@ Rails.application.routes.draw do
         end
         patch :repair, on: :member
         patch :complete, on: :member
-        get :round_data, on: :member
         patch :update_timer, on: :member
         get :pairings_data, on: :collection
       end

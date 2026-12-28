@@ -1,5 +1,4 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type { PairingsData } from '#lib/api/betaTypes.ts';
 import type {
 	AbrUploadResponse,
 	DemoTournamentSettings,
@@ -13,7 +12,6 @@ import type {
 import type { BracketData } from '#lib/model/Bracket.ts';
 import type { StandingsData } from '#lib/model/Standings.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
-import { addError } from '#lib/utils/GlobalMessageState.svelte.ts';
 
 export class ClassicApi {
 	constructor(private api: ApiBase = defaultApi) {}
@@ -25,25 +23,6 @@ export class ClassicApi {
 			'Failed to load CSRF token'
 		);
 		return data.csrf_token;
-	}
-
-	// TODO(plural): Remove, now that the Me page uses v1 data.
-	async loadPairingsForUser(
-		tournamentId: number,
-		userId: number,
-		altFetch = fetch
-	): Promise<PairingsData | null> {
-		const res = await this.api.get<PairingsData>(
-			`/api/classic/tournaments/${tournamentId}/rounds/pairings_data/${userId}`,
-			{ altFetch }
-		);
-
-		if (!res.ok) {
-			addError(`Error loading pairings for user ${userId}.`);
-			return null;
-		}
-
-		return res.data;
 	}
 
 	loadStandings(tournamentId: number, altFetch = fetch): Promise<StandingsData> {
