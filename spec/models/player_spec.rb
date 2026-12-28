@@ -63,7 +63,7 @@ RSpec.describe Player do
 
     it 'unlinks identities when they are cleared' do
       corp = create(:id_ampere)
-      runner = create(:identity)
+      runner = create(:id_ari)
       player.update!(corp_identity: corp.name, runner_identity: runner.name)
       expect(player.reload).to have_attributes(corp_identity_ref: corp, runner_identity_ref: runner)
 
