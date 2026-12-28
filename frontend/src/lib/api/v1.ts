@@ -4,6 +4,7 @@ import {
 	type CurrentUserResponse,
 	type IdentitiesResponse,
 	type IdentityInfo,
+	type PairingsResponse,
 	type PlayerResponse,
 	type PlayersResponse,
 	type RoundsResponse,
@@ -14,8 +15,10 @@ import {
 	type TournamentTypesResponse
 } from '#lib/api/v1ApiTypes.ts';
 import type { IdentityNames } from '#lib/model/Identity.ts';
+import type { SlimPairing } from '#lib/model/Pairing.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { RoundTimer, SlimRound } from '#lib/model/Round.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
 import type { SlimStage } from '#lib/model/Stage.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { v1Adapter } from '#lib/model/v1Adapter.ts';
@@ -227,6 +230,38 @@ export class V1Api {
 		return res.data
 			.map((r) => v1Adapter.adaptRound(r))
 			.sort((a, b) => a.stage_id - b.stage_id || a.number - b.number);
+	}
+
+	async loadPairings(
+		tournamentId: number,
+		options?: { stageId?: number; roundId?: number; userId?: number },
+		altFetch = fetch
+	): Promise<{ pairings: SlimPairing[]; selfReports: SlimSelfReport[] }> {
+		const params = new URLSearchParams({
+			include: 'self_reports'
+		});
+
+		if (options?.stageId !== undefined) {
+			params.set('filter[stage_id]', String(options.stageId));
+		}
+
+		if (options?.roundId !== undefined) {
+			params.set('filter[round_id]', String(options.roundId));
+		}
+
+		if (options?.userId !== undefined) {
+			params.set('filter[user_id]', String(options.userId));
+		}
+
+		const res = await this.api.getOrThrow<PairingsResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/pairings?${params.toString()}`,
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return {
+			pairings: res.data.map((p) => v1Adapter.adaptPairing(p)),
+			selfReports: (res.included ?? []).map((r) => v1Adapter.adaptSelfReport(r))
+		};
 	}
 }
 

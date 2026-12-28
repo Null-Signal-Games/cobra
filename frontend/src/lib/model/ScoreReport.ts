@@ -15,6 +15,14 @@ export interface ScoreReport {
 	extra_self_report_label?: string;
 }
 
+export type SlimSelfReport = ScoreReport & {
+	id: number;
+	tournament_id: number;
+	stage_id: number;
+	round_id: number;
+	pairing_id: number;
+};
+
 export function reportsMatch(report1: ScoreReport, report2: ScoreReport): boolean {
 	return report1.score1 === report2.score1 && report1.score2 === report2.score2;
 }

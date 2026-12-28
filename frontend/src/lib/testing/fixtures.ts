@@ -8,9 +8,10 @@
 // Existing *TestData.ts files can move to these gradually.
 import type { TournamentInfo, TournamentsResponse } from '#lib/api/v1ApiTypes.ts';
 import { Identity } from '#lib/model/Identity.ts';
-import type { Pairing } from '#lib/model/Pairing.ts';
+import type { Pairing, SlimPairing } from '#lib/model/Pairing.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { Round, RoundTimer } from '#lib/model/Round.ts';
+import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
 import type { Stage } from '#lib/model/Stage.ts';
 import { Tournament } from '#lib/model/Tournament.ts';
 import type { AuthUser } from '#lib/utils/auth.svelte.ts';
@@ -90,6 +91,51 @@ export function makePairing(overrides: Partial<Pairing> = {}): Pairing {
 		loser_game: null,
 		bracket_type: null,
 		ui_metadata: { row_highlighted: false },
+		...overrides
+	};
+}
+export function makeSlimPairing(overrides: Partial<SlimPairing> = {}): SlimPairing {
+	const tableNumber = overrides.table_number ?? 1;
+	return {
+		id: 1,
+		tournament_id: 1,
+		stage_id: 1,
+		round_id: 1,
+		player1_id: 1,
+		player2_id: 2,
+		side: null,
+		table_number: tableNumber,
+		table_label: `Table ${tableNumber}`,
+		score1: null,
+		score1_corp: null,
+		score1_runner: null,
+		score2: null,
+		score2_corp: null,
+		score2_runner: null,
+		reported: false,
+		intentional_draw: false,
+		two_for_one: false,
+		viewer_in_pairing: false,
+		can_self_report: false,
+		...overrides
+	};
+}
+
+export function makeSlimSelfReport(overrides: Partial<SlimSelfReport> = {}): SlimSelfReport {
+	return {
+		id: 1,
+		tournament_id: 1,
+		stage_id: 1,
+		round_id: 1,
+		pairing_id: 1,
+		report_player_id: 1,
+		score1: 0,
+		score1_corp: 0,
+		score1_runner: 0,
+		score2: 0,
+		score2_corp: 0,
+		score2_runner: 0,
+		intentional_draw: false,
 		...overrides
 	};
 }

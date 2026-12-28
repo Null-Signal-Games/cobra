@@ -551,6 +551,7 @@ describe('V1Api', () => {
 				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/rounds?extra_fields[rounds]=timer'
 			);
 		});
+
 		it('returns rounds sorted by stage id, then round number', async () => {
 			mockFetch.mockResolvedValueOnce(
 				Response.json({
@@ -565,6 +566,47 @@ describe('V1Api', () => {
 			const rounds = await api.loadRounds(42, mockFetch);
 
 			expect(rounds.map((r) => r.id)).toEqual([3, 2, 1]);
+		});
+	});
+
+	describe('loadPairings', () => {
+		it('returns pairings and their self reports separately', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '5', attributes: { round_id: 9, player2_id: null } }],
+					included: [{ id: '8', attributes: { pairing_id: 5, report_player_id: 3 } }]
+				})
+			);
+
+			const { pairings, selfReports } = await api.loadPairings(42, undefined, mockFetch);
+
+			expect(pairings).toMatchObject([{ id: 5, round_id: 9, player2_id: null }]);
+			expect(selfReports).toMatchObject([{ id: 8, pairing_id: 5, report_player_id: 3 }]);
+			const url = new URL(getFetchCall().url);
+			expect(url.pathname).toBe('/api/v1/public/tournaments/42/pairings');
+			expect(Object.fromEntries(url.searchParams)).toEqual({ include: 'self_reports' });
+		});
+
+		it('returns no self reports when none are included', async () => {
+			mockFetch.mockResolvedValueOnce(Response.json({ data: [] }));
+
+			expect(await api.loadPairings(42, undefined, mockFetch)).toEqual({
+				pairings: [],
+				selfReports: []
+			});
+		});
+
+		it('filters by stage, round and user', async () => {
+			mockFetch.mockResolvedValueOnce(Response.json({ data: [] }));
+
+			await api.loadPairings(42, { stageId: 7, roundId: 9, userId: 3 }, mockFetch);
+
+			expect(Object.fromEntries(new URL(getFetchCall().url).searchParams)).toEqual({
+				include: 'self_reports',
+				'filter[stage_id]': '7',
+				'filter[round_id]': '9',
+				'filter[user_id]': '3'
+			});
 		});
 	});
 });

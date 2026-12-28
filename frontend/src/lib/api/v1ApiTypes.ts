@@ -1,3 +1,4 @@
+import type { PairingSide } from '#lib/model/Pairing.ts';
 import type { RoundTimer } from '#lib/model/Round.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 
@@ -162,3 +163,54 @@ export type RoundsResponse = ApiResponse<RoundInfo>;
 export interface RoundResponse {
 	data: RoundInfo;
 }
+
+export interface PairingInfo {
+	id: string;
+	type?: string;
+	attributes: PairingAttributes;
+}
+
+export interface PairingAttributes {
+	tournament_id: number;
+	stage_id: number;
+	round_id: number;
+	table_number: number;
+	side: PairingSide | null;
+	score1: number | null;
+	score2: number | null;
+	score1_corp: number | null;
+	score1_runner: number | null;
+	score2_corp: number | null;
+	score2_runner: number | null;
+	table_label: string;
+	player1_id: number | null; // null is a Bye
+	player2_id: number | null; // null is a Bye
+	reported: boolean;
+	intentional_draw: boolean;
+	two_for_one: boolean;
+	viewer_in_pairing: boolean;
+	can_self_report: boolean;
+}
+
+export interface SelfReportInfo {
+	id: string;
+	type?: string;
+	attributes: SelfReportAttributes;
+}
+
+export interface SelfReportAttributes {
+	tournament_id: number;
+	stage_id: number;
+	round_id: number;
+	pairing_id: number;
+	report_player_id: number; // actually a user id, despite the name.
+	score1: number | null;
+	score1_corp: number | null;
+	score1_runner: number | null;
+	score2: number | null;
+	score2_corp: number | null;
+	score2_runner: number | null;
+	intentional_draw: boolean;
+}
+
+export type PairingsResponse = ApiResponse<PairingInfo, SelfReportInfo>;
