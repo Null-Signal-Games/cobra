@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_171442) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_214035) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -539,6 +539,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_171442) do
      FROM calculated
     GROUP BY calculated.tournament_id, calculated.stage_number
     ORDER BY calculated.tournament_id, calculated.stage_number;
+  SQL
+  create_view "stage_side_identity_stats", sql_definition: <<-SQL
+      SELECT concat_ws(':'::text, s.id, side.name, COALESCE(min(i.id), 0)) AS id,
+      s.tournament_id,
+      s.id AS stage_id,
+      s.number AS stage_number,
+      s.format AS stage_format,
+      side.name AS side,
+      min(i.id) AS identity_id,
+      COALESCE(i.name, 'Unspecified'::character varying) AS identity,
+      COALESCE(i.faction, 'unspecified'::character varying) AS faction,
+      count(DISTINCT p.id) AS num_players
+     FROM ((((stages s
+       JOIN registrations r ON ((r.stage_id = s.id)))
+       JOIN players p ON ((p.id = r.player_id)))
+       CROSS JOIN LATERAL ( VALUES ('corp'::text,p.corp_identity_ref_id), ('runner'::text,p.runner_identity_ref_id)) side(name, identity_id))
+       LEFT JOIN identities i ON ((i.id = side.identity_id)))
+    GROUP BY s.id, side.name, i.name, i.faction;
   SQL
   create_view "summarized_pairings", sql_definition: <<-SQL
       WITH players_with_identities AS (
