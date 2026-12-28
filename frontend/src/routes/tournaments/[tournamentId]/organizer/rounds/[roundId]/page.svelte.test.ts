@@ -60,6 +60,10 @@ export const MockPageData: PageProps['data'] = {
 	},
 	timer: MockRound1Timer,
 	player: null,
+	playersById: new Map(),
+	roundsByStageId: new Map(),
+	pairingsByRoundId: new Map(),
+	selfReportsByPairingId: new Map(),
 	stages: []
 };
 
