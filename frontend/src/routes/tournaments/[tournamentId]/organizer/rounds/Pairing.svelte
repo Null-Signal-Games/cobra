@@ -144,9 +144,9 @@
 		{#if selfReports.length > 0}
 			<div>
 				{#if !pairing.reported}
-					{#if selfReports.length == 1}
+					{#if selfReports.length === 1}
 						<div class="badge badge-warning">Partial</div>
-					{:else if selfReports.length == 2 && !reportsMatch(selfReports[0], selfReports[1])}
+					{:else if selfReports.length === 2 && !reportsMatch(selfReports[0], selfReports[1])}
 						<div class="badge badge-warning">Mismatch</div>
 					{/if}
 				{/if}

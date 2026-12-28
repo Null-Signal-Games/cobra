@@ -188,7 +188,7 @@
 </script>
 
 <div class="col-12">
-	{#if data.stages.length == 0}
+	{#if data.stages.length === 0}
 		<!-- Add Swiss stage button -->
 		<button
 			type="button"
