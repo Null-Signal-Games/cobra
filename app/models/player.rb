@@ -109,11 +109,10 @@ class Player < ApplicationRecord # rubocop:disable Style/Documentation
   end
 
   def set_identities
-    self.corp_identity = nil if corp_identity == ''
+    # A cleared identity arrives as '', which matches nothing and unlinks the old one.
     self.corp_identity_ref = Identity.find_by(name: corp_identity) if corp_identity
-    self.runner_identity = nil if runner_identity == ''
-    return unless runner_identity
-
-    self.runner_identity_ref = Identity.find_by(name: runner_identity)
+    self.corp_identity = corp_identity.presence
+    self.runner_identity_ref = Identity.find_by(name: runner_identity) if runner_identity
+    self.runner_identity = runner_identity.presence
   end
 end
