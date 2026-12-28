@@ -12,9 +12,12 @@
 	let collated = $state(false);
 	let showByes = $state(false);
 
-	let displayPairings = $derived(
-		getProcessedPairings(data.round?.pairings ?? [], collated, showByes)
-	);
+	let displayPairings = $derived(getProcessedPairings(data.pairings, collated, showByes));
+
+	function playerName(playerId: number | null) {
+		const player = data.playersById.get(playerId);
+		return player ? name_with_pronouns(player) : '(Bye)';
+	}
 </script>
 
 <div class="col-12">
@@ -88,7 +91,7 @@
 									{#if blank}
 										&nbsp;
 									{:else}
-										{name_with_pronouns(pairing.player1)}
+										{playerName(pairing.player1_id)}
 									{/if}
 								</td>
 								<td></td>
@@ -101,7 +104,7 @@
 									{#if blank}
 										&nbsp;
 									{:else}
-										{name_with_pronouns(pairing.player2)}
+										{playerName(pairing.player2_id)}
 									{/if}
 								</td>
 								<td></td>

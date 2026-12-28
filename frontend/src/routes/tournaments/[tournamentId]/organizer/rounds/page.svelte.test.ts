@@ -76,7 +76,6 @@ vi.mock('#lib/api/beta.ts', () => ({
 		completeRound: vi.fn(),
 		createStage: vi.fn(),
 		deletePairing: vi.fn(),
-		loadPairings: vi.fn(),
 		pairRound: vi.fn(),
 		reportScore: vi.fn(),
 		resetReports: vi.fn(),

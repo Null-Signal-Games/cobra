@@ -1,87 +1,40 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import MatchSlips from './+page.svelte';
-import { name_with_pronouns, Player } from '#lib/model/Player.ts';
-import type { Pairing } from '#lib/model/Pairing.ts';
-import type { Round } from '#lib/model/Round.ts';
+import { makePlayer, makeRound, makeSlimPairing } from '#lib/testing/fixtures.ts';
 
 const user = userEvent.setup();
 
 describe('MatchSlips', () => {
-	let mockPairings: Pairing[];
-	let mockRound: Round;
+	const players = Array.from({ length: 17 }, (_, i) =>
+		makePlayer({ id: i + 1, name: `Player ${i + 1}`, pronouns: 'they/them' })
+	);
+	const pairings = Array.from({ length: 8 }, (_, i) =>
+		makeSlimPairing({
+			id: i + 1,
+			table_number: i + 1,
+			player1_id: i * 2 + 1,
+			player2_id: i * 2 + 2
+		})
+	);
+	const bye = makeSlimPairing({ id: 9, table_number: 9, player1_id: 17, player2_id: null });
 
-	beforeAll(() => {
-		mockPairings = Array.from({ length: 8 }, (_, i) => {
-			const player1 = new Player();
-			player1.id = i * 2 + 1;
-			player1.name = `Player ${player1.id}`;
-			const player2 = new Player();
-			player2.id = i * 2 + 2;
-			player2.name = `Player ${player2.id}`;
-
-			return {
-				id: i + 1,
-				table_number: i + 1,
-				table_label: '',
-				policy: {
-					self_report: false
-				},
-				player1: player1,
-				player2: player2,
-				score1: 0,
-				score1_corp: 0,
-				score1_runner: 0,
-				score2: 0,
-				score2_corp: 0,
-				score2_runner: 0,
-				intentional_draw: false,
-				two_for_one: false,
-				self_reports: null,
-				reported: false,
-				winner_game: null,
-				loser_game: null,
-				bracket_type: null,
-				ui_metadata: {
-					row_highlighted: false
-				}
-			};
-		});
-
-		mockRound = {
-			id: 1,
-			tournament_id: 10,
-			stage_id: 100,
-			number: 1,
-			completed: false,
-			pairings: mockPairings,
-			pairings_reported: 0,
-			length_minutes: 65,
-			timer: {
-				show: false,
-				running: false,
-				paused: false,
-				started: false,
-				state: {
-					started: false,
-					paused: false
-				}
-			},
-			weight: 0
-		};
-	});
+	const player1Name = (i: number) => `Player ${i * 2 + 1} (they/them)`;
+	const player2Name = (i: number) => `Player ${i * 2 + 2} (they/them)`;
 
 	beforeEach(() => {
 		cleanup();
-		vi.restoreAllMocks();
 
 		render(MatchSlips, {
 			props: {
 				params: { tournamentId: '1', roundId: '1' },
 				// @ts-expect-error PageProps additional layout data
 				data: {
-					round: mockRound
+					round: makeRound(),
+					// Out of order, since the page sorts by table.
+					pairings: [bye, ...pairings.toReversed()],
+					playersById: new Map(players.map((p) => [p.id, p]))
 				}
 			}
 		});
@@ -93,12 +46,8 @@ describe('MatchSlips', () => {
 		expect(matchSlips.length).toBe(8);
 		for (let i = 0; i < 8; i++) {
 			expect(matchSlips[i]).toHaveTextContent(`Round ____ - Table ____`);
-			expect(matchSlips[i]).not.toHaveTextContent(
-				name_with_pronouns(mockPairings[i].player1)
-			);
-			expect(matchSlips[i]).not.toHaveTextContent(
-				name_with_pronouns(mockPairings[i].player2)
-			);
+			expect(matchSlips[i]).not.toHaveTextContent(player1Name(i));
+			expect(matchSlips[i]).not.toHaveTextContent(player2Name(i));
 		}
 	});
 
@@ -110,8 +59,8 @@ describe('MatchSlips', () => {
 		expect(matchSlips.length).toBe(8);
 		for (let i = 0; i < 8; i++) {
 			expect(matchSlips[i]).toHaveTextContent(`Round 1 - Table ${i + 1}`);
-			expect(matchSlips[i]).toHaveTextContent(name_with_pronouns(mockPairings[i].player1));
-			expect(matchSlips[i]).toHaveTextContent(name_with_pronouns(mockPairings[i].player2));
+			expect(matchSlips[i]).toHaveTextContent(player1Name(i));
+			expect(matchSlips[i]).toHaveTextContent(player2Name(i));
 		}
 	});
 
@@ -126,12 +75,20 @@ describe('MatchSlips', () => {
 		for (let i = 0; i < 8; i++) {
 			const tableIndex = collatedOrder[i];
 			expect(matchSlips[i]).toHaveTextContent(`Round 1 - Table ${tableIndex + 1}`);
-			expect(matchSlips[i]).toHaveTextContent(
-				name_with_pronouns(mockPairings[tableIndex].player1)
-			);
-			expect(matchSlips[i]).toHaveTextContent(
-				name_with_pronouns(mockPairings[tableIndex].player2)
-			);
+			expect(matchSlips[i]).toHaveTextContent(player1Name(tableIndex));
+			expect(matchSlips[i]).toHaveTextContent(player2Name(tableIndex));
 		}
+	});
+
+	it('includes byes when asked', async () => {
+		await user.click(screen.getByRole('button', { name: /pre-populated/i }));
+		await user.click(screen.getByRole('button', { name: /show byes/i }));
+
+		const matchSlips = document.getElementsByClassName('match_slip');
+
+		expect(matchSlips.length).toBe(9);
+		expect(matchSlips[8]).toHaveTextContent('Round 1 - Table 9');
+		expect(matchSlips[8]).toHaveTextContent('Player 17 (they/them)');
+		expect(matchSlips[8]).toHaveTextContent('(Bye)');
 	});
 });
