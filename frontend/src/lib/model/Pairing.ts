@@ -46,57 +46,6 @@ export interface PairingByNameRow {
 	opponentName: string;
 }
 
-export function formatPlayerDisplay(
-	player: Player | undefined | null,
-	isSingleSided: boolean
-): string {
-	if (!player) {
-		return '(Bye)';
-	}
-	const name = name_with_pronouns(player) || player.name || '(Bye)';
-	if (isSingleSided && player.side_label) {
-		const trimmed = player.side_label.trim();
-		return `${name} ${trimmed}`;
-	}
-	return name;
-}
-
-export function generatePairingsByName(
-	pairings: Pairing[],
-	format: string,
-	isSingleSided = false
-): PairingByNameRow[] {
-	const isSingle = format === 'single_sided_swiss' || isSingleSided;
-	const rows: PairingByNameRow[] = [];
-
-	for (const pairing of pairings) {
-		const p1Name = formatPlayerDisplay(pairing.player1, isSingle);
-		const p2Name = formatPlayerDisplay(pairing.player2, isSingle);
-
-		rows.push({
-			pairingId: pairing.id,
-			tableNumber: pairing.table_number,
-			playerName: p1Name,
-			opponentName: p2Name
-		});
-
-		rows.push({
-			pairingId: pairing.id,
-			tableNumber: pairing.table_number,
-			playerName: p2Name,
-			opponentName: p1Name
-		});
-	}
-
-	return rows.sort((a, b) => {
-		const aLower = a.playerName.toLowerCase();
-		const bLower = b.playerName.toLowerCase();
-		if (aLower < bLower) return -1;
-		if (aLower > bLower) return 1;
-		return a.tableNumber - b.tableNumber;
-	});
-}
-
 export type PairingSide = 'player1_is_corp' | 'player1_is_runner';
 
 // SlimPairing is used for the v1 methods to flatten some of the deep nesting.
@@ -153,4 +102,37 @@ export function resultFor(p: SlimPairing, playerId: number | null): 'W' | 'L' | 
 	if (!p.reported) return null;
 	const { mine, theirs } = scoresFor(p, playerId);
 	return mine.score > theirs.score ? 'W' : mine.score < theirs.score ? 'L' : 'T';
+}
+
+// Lists each pairing twice, once under each player's name.
+export function generatePairingsByName(
+	pairings: SlimPairing[],
+	playersById: Map<number | null, Player>,
+	isSingleSided: boolean
+): PairingByNameRow[] {
+	const displayName = (pairing: SlimPairing, playerId: number | null) => {
+		const player = playersById.get(playerId);
+		if (!player) return '(Bye)';
+		const side = isSingleSided ? sideOf(pairing, playerId) : null;
+		const sideLabel = side ? ` (${side === 'corp' ? 'Corp' : 'Runner'})` : '';
+		return `${name_with_pronouns(player)}${sideLabel}`;
+	};
+
+	const rows = pairings.flatMap((pairing) => {
+		const { id: pairingId, table_number: tableNumber } = pairing;
+		const player1 = displayName(pairing, pairing.player1_id);
+		const player2 = displayName(pairing, pairing.player2_id);
+		return [
+			{ pairingId, tableNumber, playerName: player1, opponentName: player2 },
+			{ pairingId, tableNumber, playerName: player2, opponentName: player1 }
+		];
+	});
+
+	return rows.sort((a, b) => {
+		const aLower = a.playerName.toLowerCase();
+		const bLower = b.playerName.toLowerCase();
+		if (aLower < bLower) return -1;
+		if (aLower > bLower) return 1;
+		return a.tableNumber - b.tableNumber;
+	});
 }
