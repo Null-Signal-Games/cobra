@@ -8,7 +8,7 @@
 	import { getFaction } from '#lib/utils/factions.ts';
 
 	let { data }: PageProps = $props();
-	let { stats, stages, cutStats } = $derived(data);
+	let { stats, stages, rounds, cutStats } = $derived(data);
 
 	interface PieChartData {
 		series: number[];
@@ -191,7 +191,7 @@
 		{/snippet}
 
 		<div>
-			{#if stages.some((s) => s.rounds.length > 0)}
+			{#if rounds.length > 0}
 				<h3>Swiss Rounds</h3>
 
 				{#if stats.swiss}

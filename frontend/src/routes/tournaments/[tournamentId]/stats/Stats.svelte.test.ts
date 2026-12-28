@@ -1,23 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/svelte';
 import StatsPage from './+page.svelte';
-import type { Stage } from '#lib/model/Stage.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
 import type { CutStats, Stats } from '#lib/model/Stats.ts';
+import type { SlimRound } from '#lib/model/Round.ts';
 
 describe('Stats Page Container', () => {
 	afterEach(() => {
 		cleanup();
 	});
 
-	function mockRound(id: number, number: number) {
+	function mockRound(id: number, stage_id: number, number: number): SlimRound {
 		return {
 			id,
 			tournament_id: 1,
-			stage_id: 1,
+			stage_id: stage_id,
 			number,
 			completed: true,
-			pairings: [],
-			pairings_reported: 0,
 			length_minutes: 65,
 			timer: {
 				show: false,
@@ -30,7 +29,8 @@ describe('Stats Page Container', () => {
 		};
 	}
 
-	const mockSwissStage: Stage = {
+	const mockRounds: SlimRound[] = [mockRound(1, 1, 1), mockRound(2, 2, 1)];
+	const mockSwissStage: SlimStage = {
 		id: 1,
 		tournament_id: 1,
 		number: 1,
@@ -38,20 +38,18 @@ describe('Stats Page Container', () => {
 		format: 'swiss',
 		is_single_sided: false,
 		is_elimination: false,
-		view_decks: false,
-		rounds: [mockRound(1, 1)]
+		view_decks: false
 	};
 
-	const mockElimStage: Stage = {
+	const mockElimStage: SlimStage = {
 		id: 2,
-		tournament_id: 1,
-		number: 2,
+		tournament_id: 2,
+		number: 1,
 		name: 'Top 4 Double Elimination',
 		format: 'double_elim',
 		is_single_sided: true,
 		is_elimination: true,
-		view_decks: false,
-		rounds: [mockRound(2, 1)]
+		view_decks: false
 	};
 
 	const mockStats: Stats = {
@@ -234,7 +232,12 @@ describe('Stats Page Container', () => {
 		}
 	};
 
-	function renderStatsPage(data: { stages: Stage[]; stats: Stats; cutStats: CutStats | null }) {
+	function renderStatsPage(data: {
+		stages: SlimStage[];
+		rounds: SlimRound[];
+		stats: Stats;
+		cutStats: CutStats | null;
+	}) {
 		return render(StatsPage, {
 			props: {
 				// Quiet this up just to tidy up the test data.
@@ -246,13 +249,9 @@ describe('Stats Page Container', () => {
 	}
 
 	it("renders 'No stats available' when tournament has no rounds played", () => {
-		const unstartedStage: Stage = {
-			...mockSwissStage,
-			rounds: []
-		};
-
 		renderStatsPage({
-			stages: [unstartedStage],
+			stages: [mockSwissStage],
+			rounds: [],
 			stats: mockStats,
 			cutStats: null
 		});
@@ -265,6 +264,7 @@ describe('Stats Page Container', () => {
 	it('renders Swiss round faction charts and ID tables when rounds exist', () => {
 		const { container } = renderStatsPage({
 			stages: [mockSwissStage],
+			rounds: [mockRounds[0]],
 			stats: mockStats,
 			cutStats: null
 		});
@@ -300,6 +300,7 @@ describe('Stats Page Container', () => {
 	it('renders Elimination rounds faction charts and ID tables when elimination stage exists', () => {
 		const { container } = renderStatsPage({
 			stages: [mockSwissStage, mockElimStage],
+			rounds: mockRounds,
 			stats: mockStats,
 			cutStats: null
 		});
@@ -326,6 +327,7 @@ describe('Stats Page Container', () => {
 	it('renders Cut Conversion Rate faction and ID tables when cutStats is provided', () => {
 		const { container } = renderStatsPage({
 			stages: [mockSwissStage, mockElimStage],
+			rounds: mockRounds,
 			stats: mockStats,
 			cutStats: mockCutStats
 		});
