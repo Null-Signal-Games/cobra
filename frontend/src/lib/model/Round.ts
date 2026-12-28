@@ -28,3 +28,6 @@ export interface RoundTimer {
 		length_minutes?: number;
 	};
 }
+
+// SlimRound is used for the v1 methods to flatten some of the deep nesting.
+export type SlimRound = Omit<Round, 'pairings' | 'pairings_reported' | 'unpaired_players'>;

@@ -7,6 +7,7 @@ import {
 	type PlayerResponse,
 	type PlayersResponse,
 	type RoundsResponse,
+	type StageResponse,
 	type TournamentResponse,
 	type TournamentsResponse,
 	type TournamentTypeInfo,
@@ -14,7 +15,8 @@ import {
 } from '#lib/api/v1ApiTypes.ts';
 import type { IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
-import type { RoundTimer } from '#lib/model/Round.ts';
+import type { RoundTimer, SlimRound } from '#lib/model/Round.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { v1Adapter } from '#lib/model/v1Adapter.ts';
 import { addError } from '#lib/utils/GlobalMessageState.svelte.ts';
@@ -203,6 +205,28 @@ export class V1Api {
 		const player = new Player();
 		player.user_id = userId;
 		return player;
+	}
+
+	// Returns stages sorted by number.
+	async loadStages(tournamentId: number, altFetch = fetch): Promise<SlimStage[]> {
+		const res = await this.api.getOrThrow<StageResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/stages`,
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return res.data.map((s) => v1Adapter.adaptStage(s)).sort((a, b) => a.number - b.number);
+	}
+
+	// Returns rounds sorted by stage
+	async loadRounds(tournamentId: number, altFetch = fetch): Promise<SlimRound[]> {
+		const res = await this.api.getOrThrow<RoundsResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/rounds?extra_fields[rounds]=timer`,
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return res.data
+			.map((r) => v1Adapter.adaptRound(r))
+			.sort((a, b) => a.stage_id - b.stage_id || a.number - b.number);
 	}
 }
 

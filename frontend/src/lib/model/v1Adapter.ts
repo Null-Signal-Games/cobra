@@ -1,6 +1,15 @@
-import type { IdentityInfo, PlayerInfo, TournamentInfo } from '#lib/api/v1ApiTypes.ts';
+import {
+	DEFAULT_TIMER,
+	type IdentityInfo,
+	type PlayerInfo,
+	type RoundInfo,
+	type StageInfo,
+	type TournamentInfo
+} from '#lib/api/v1ApiTypes.ts';
 import type { IdentityName, IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
+import type { SlimRound } from '#lib/model/Round.ts';
+import type { SlimStage } from '#lib/model/Stage.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 
 export class V1Adapter {
@@ -55,6 +64,42 @@ export class V1Adapter {
 			tournament_type_id: t.attributes.tournament_type_id,
 			updated_at: t.attributes.updated_at,
 			user_id: t.attributes.user_id
+		};
+	}
+
+	adaptStage(s: StageInfo): SlimStage {
+		const id = Number.parseInt(s.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid stage id: ${s.id}`);
+		}
+		return {
+			id: id,
+			tournament_id: s.attributes.tournament_id,
+			name: s.attributes.name,
+			number: s.attributes.number,
+			format: s.attributes.format,
+			is_single_sided: s.attributes.is_single_sided,
+			is_elimination: s.attributes.is_elimination,
+			view_decks: s.attributes.view_decks
+		};
+	}
+
+	adaptRound(r: RoundInfo): SlimRound {
+		const id = Number.parseInt(r.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid round id: ${r.id}`);
+		}
+		return {
+			id: id,
+			tournament_id: r.attributes.tournament_id,
+			stage_id: r.attributes.stage_id,
+			number: r.attributes.number,
+			completed: r.attributes.completed,
+			weight: r.attributes.weight,
+			length_minutes: r.attributes.length_minutes,
+			timer: r.attributes.timer ?? DEFAULT_TIMER
 		};
 	}
 
