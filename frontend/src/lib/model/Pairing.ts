@@ -1,5 +1,6 @@
 import { name_with_pronouns, type Player } from './Player.ts';
 import type { ScoreReport } from './ScoreReport.ts';
+import type { SlimStage } from './Stage.ts';
 
 export interface Pairing {
 	id: number;
@@ -120,4 +121,36 @@ export interface SlimPairing {
 	two_for_one: boolean;
 	viewer_in_pairing: boolean;
 	can_self_report: boolean;
+}
+
+export type Side = 'corp' | 'runner';
+
+export function sideOf(pairing: SlimPairing, playerId: number | null): Side | null {
+	if (!pairing.side) return null;
+	const isPlayer1 = playerId === pairing.player1_id;
+	return isPlayer1 === (pairing.side === 'player1_is_corp') ? 'corp' : 'runner';
+}
+
+// The corp player goes on the left in single-sided rounds.
+export function player2OnLeft(stage: SlimStage, pairing: SlimPairing): boolean {
+	return stage.is_single_sided && pairing.side === 'player1_is_runner';
+}
+
+export function isBye(p: SlimPairing): boolean {
+	return p.player1_id === null || p.player2_id === null;
+}
+
+// Scores as seen by one of the two players.
+export function scoresFor(p: SlimPairing, playerId: number | null) {
+	const one = { score: p.score1 ?? 0, corp: p.score1_corp ?? 0, runner: p.score1_runner ?? 0 };
+	const two = { score: p.score2 ?? 0, corp: p.score2_corp ?? 0, runner: p.score2_runner ?? 0 };
+	return playerId === p.player1_id ? { mine: one, theirs: two } : { mine: two, theirs: one };
+}
+
+export function resultFor(p: SlimPairing, playerId: number | null): 'W' | 'L' | 'T' | null {
+	if (playerId === null || ![p.player1_id, p.player2_id].includes(playerId)) return null;
+	if (isBye(p)) return 'W';
+	if (!p.reported) return null;
+	const { mine, theirs } = scoresFor(p, playerId);
+	return mine.score > theirs.score ? 'W' : mine.score < theirs.score ? 'L' : 'T';
 }
