@@ -22,6 +22,7 @@ Rails.application.routes.draw do
           resources :players, only: %i[index show]
           resources :rounds, only: %i[index show]
           resources :stages, only: %i[index show]
+          resources :stage_side_identity_stats, only: %i[index show]
         end
         resources :tournament_types, only: %i[index show]
         resources :users, only: %i[show]
