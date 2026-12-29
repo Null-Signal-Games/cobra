@@ -7,7 +7,7 @@ ruby '~> 3.4'
 # Gems that have trouble with native packages on alpine.
 gem 'nokogiri', force_ruby_platform: true
 
-gem 'faraday', '~> 2.14'
+gem 'faraday', '~> 2.17'
 gem 'faraday-multipart'
 gem 'flipper'
 gem 'flipper-active_record'
