@@ -536,6 +536,35 @@ describe('V1Api', () => {
 		});
 	});
 
+	describe('loadTableCountWarning', () => {
+		it("returns the current stage's warning", async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '12', attributes: { table_count_warning: 'Not enough tables' } }]
+				})
+			);
+
+			expect(await api.loadTableCountWarning(42, mockFetch)).toBe('Not enough tables');
+			const url = new URL(getFetchCall().url);
+			expect(url.pathname).toBe('/api/v1/public/tournaments/42/stages');
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				sort: '-number',
+				'page[size]': '1',
+				'extra_fields[stages]': 'table_count_warning'
+			});
+		});
+
+		it.each([
+			['there is no warning', { data: [{ id: '12', attributes: {} }] }, 200],
+			['there are no stages', { data: [] }, 200],
+			['the request fails', { error: 'Oh no' }, 500]
+		])('returns null when %s', async (_, body, status) => {
+			mockFetch.mockResolvedValueOnce(Response.json(body, { status }));
+
+			expect(await api.loadTableCountWarning(42, mockFetch)).toBeNull();
+		});
+	});
+
 	describe('loadRounds', () => {
 		it('asks for the timer, which is not returned by default', async () => {
 			mockFetch.mockResolvedValueOnce(

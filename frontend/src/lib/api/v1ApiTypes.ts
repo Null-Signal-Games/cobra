@@ -48,6 +48,7 @@ export interface StageInfo {
 		is_single_sided: boolean;
 		is_elimination: boolean;
 		view_decks: boolean;
+		table_count_warning?: string | null;
 	};
 }
 

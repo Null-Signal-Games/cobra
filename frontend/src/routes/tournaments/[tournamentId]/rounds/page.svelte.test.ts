@@ -32,8 +32,7 @@ import {
 	MockTournament
 } from './RoundsTestData.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
-import type { TournamentPolicies } from '#lib/model/Tournament.ts';
-import { makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
+import { makeAuthUser, makeSlimPairing, makeSlimSelfReport } from '#lib/testing/fixtures.ts';
 
 // Signed in as player 1 of MockPairing1; self-reports are only shown to players in the pairing.
 vi.mock('$app/state', () => ({ page: { data: { user: { id: 1 } } } }));
@@ -43,10 +42,6 @@ vi.mock('$app/env/public', () => {
 		CLIENT_COBRA_API_ENDPOINT: 'http://localhost:3000'
 	};
 });
-
-const MockPolicy: TournamentPolicies = {
-	update: false
-};
 
 const MockPageData: PageProps['data'] = {
 	user: null,
@@ -68,7 +63,6 @@ const MockPageData: PageProps['data'] = {
 		}
 	},
 	player: new Player(),
-	policy: MockPolicy,
 	stages: [MockSwissStage],
 	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
 	roundsByStageId: new Map([[MockSwissStage.id, [MockRound1]]]),
@@ -85,12 +79,12 @@ vi.mock('#lib/api/beta.ts', () => ({
 const user = userEvent.setup();
 
 describe('Rounds', () => {
-	function renderRounds() {
+	function renderRounds(user: PageProps['data']['user'] = null) {
 		const props = {
 			params: {
 				tournamentId: MockTournament.id.toString()
 			},
-			data: MockPageData
+			data: { ...MockPageData, user }
 		};
 
 		return render(RoundsPage, { props: props });
@@ -104,11 +98,30 @@ describe('Rounds', () => {
 		cleanup();
 	});
 
-	describe('as player', () => {
-		beforeEach(() => {
-			vi.spyOn(MockPolicy, 'update', 'get').mockReturnValue(false);
+	describe('organizer pairings link', () => {
+		const organizerLink = () =>
+			screen.queryByRole('link', { name: /see organizer pairings view/i });
+
+		it('is shown to the tournament organizer', () => {
+			renderRounds(makeAuthUser({ id: MockTournament.user_id }));
+
+			expect(organizerLink()).toHaveAttribute(
+				'href',
+				expect.stringContaining(`tournaments/${MockTournament.id}/organizer/rounds`)
+			);
 		});
 
+		it.each([
+			['another player', makeAuthUser({ id: MockTournament.user_id + 1 })],
+			['a signed out user', null]
+		])('is hidden from %s', (_, user) => {
+			renderRounds(user);
+
+			expect(organizerLink()).toBeNull();
+		});
+	});
+
+	describe('as player', () => {
 		describe('does not show', () => {
 			beforeEach(() => {
 				renderRounds();

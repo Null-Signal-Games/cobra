@@ -220,6 +220,17 @@ export class V1Api {
 		return res.data.map((s) => v1Adapter.adaptStage(s)).sort((a, b) => a.number - b.number);
 	}
 
+	// The current stage's warning, which the API only sends to the tournament organizer.
+	// TODO(plural): Revisit this as a separate API call once the full v1 migration is done.
+	async loadTableCountWarning(tournamentId: number, altFetch = fetch): Promise<string | null> {
+		const res = await this.api.get<StageResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/stages?sort=-number&page[size]=1&extra_fields[stages]=table_count_warning`,
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return res.data?.data[0]?.attributes.table_count_warning ?? null;
+	}
+
 	// Returns rounds sorted by stage
 	async loadRounds(tournamentId: number, altFetch = fetch): Promise<SlimRound[]> {
 		const res = await this.api.getOrThrow<RoundsResponse>(

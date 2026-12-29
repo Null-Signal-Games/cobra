@@ -17,7 +17,6 @@ export const load: PageLoad = async ({ params, fetch, parent }) => {
 	}
 
 	return {
-		round,
-		policy: pairingsData.policy
+		round
 	};
 };
