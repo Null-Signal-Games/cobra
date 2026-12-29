@@ -6,7 +6,7 @@ module Beta
 
     before_action :set_tournament, only: %i[
       update destroy open_registration close_registration lock_player_registrations
-      unlock_player_registrations cut id_and_faction_data cut_conversion_rates
+      unlock_player_registrations cut
     ]
     before_action :validate_confirmation_name, only: :destroy
 
@@ -116,20 +116,6 @@ module Beta
       @tournament.cut_to!(format, number)
 
       head :ok
-    end
-
-    def id_and_faction_data
-      authorize @tournament, :show?
-
-      data = @tournament.id_and_faction_data
-
-      render json: { swiss: transform_stats(data), elim: transform_stats(data[:cut]) }
-    end
-
-    def cut_conversion_rates
-      authorize @tournament, :show?
-
-      render json: transform_cut_stats(@tournament.cut_conversion_rates_data)
     end
 
     private

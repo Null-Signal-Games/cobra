@@ -116,45 +116,6 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
     end
   end
 
-  def corp_counts
-    total_players = players.count
-    players.group_by(&:corp_identity).map do |id, players|
-      [
-        Identity.find_or_initialize_by(name: id),
-        players.count,
-        total_players
-      ]
-    end.sort_by { |element| element[1] }.reverse # rubocop:disable Style/MultilineBlockChain
-  end
-
-  def runner_counts
-    total_players = players.count
-    players.group_by(&:runner_identity).map do |id, players|
-      [
-        Identity.find_or_initialize_by(name: id),
-        players.count,
-        total_players
-      ]
-    end.sort_by { |element| element[1] }.reverse # rubocop:disable Style/MultilineBlockChain
-  end
-
-  def cut_stage?
-    latest_stage = stages.last
-    !latest_stage.nil? && stages.last.elimination?
-  end
-
-  def id_and_faction_data
-    results = build_id_stats(id)
-
-    latest_stage = stages.last
-    results[:cut] = if !latest_stage.nil? && stages.last.elimination?
-                      build_id_stats(id, is_cut: true)
-                    else
-                      default_id_stats
-                    end
-    results
-  end
-
   # Simple helper used when an API or UI needs to check if ids should be exposed.
   # Before a round is paired, identities should not be visible to players to avoid
   # any angle-shooting and id choices based on the id choices of other players.
@@ -227,54 +188,6 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
     end
   end
 
-  def cut_conversion_rates_data
-    sql = ActiveRecord::Base.sanitize_sql([
-                                            'SELECT * FROM cut_conversion_rates WHERE tournament_id = ?', id
-                                          ])
-    rows = ActiveRecord::Base.connection.exec_query(sql).to_a
-    results = {
-      factions: {
-        corp: {},
-        runner: {}
-      },
-      identities: {
-        corp: {},
-        runner: {}
-      }
-    }
-
-    return results unless show_identities?
-
-    rows.each do |row|
-      side = row['side'].to_sym
-
-      # Make a place for factions
-      unless results[:factions][side].key?(row['faction'])
-        results[:factions][side][row['faction']] =
-          { num_swiss_players: 0, num_cut_players: 0,
-            cut_conversion_percentage: 0.0 }
-      end
-
-      results[:factions][side][row['faction']][:num_swiss_players] += row['num_swiss_players'].to_i
-      results[:factions][side][row['faction']][:num_cut_players] += row['num_cut_players'].to_i
-
-      # Identities are already unique, so just insert them into results.
-      results[:identities][side][row['identity']] = {
-        faction: row['faction'],
-        num_swiss_players: row['num_swiss_players'].to_i,
-        num_cut_players: row['num_cut_players'].to_i,
-        cut_conversion_percentage: row['cut_conversion_percentage'].to_f.floor(2)
-      }
-    end
-    results[:factions].each_key do |side|
-      results[:factions][side].each do |faction, data|
-        results[:factions][side][faction][:cut_conversion_percentage] =
-          ((data[:num_cut_players].to_f / data[:num_swiss_players]) * 100).floor(2)
-      end
-    end
-    results
-  end
-
   protected
 
   def nil_if_blank
@@ -292,85 +205,5 @@ class Tournament < ApplicationRecord # rubocop:disable Metrics/ClassLength,Style
       number: 1,
       format: single_sided? ? :single_sided_swiss : :swiss
     )
-  end
-
-  # Default data structure for the id and faction data, shared between swiss and elimination stages.
-  def default_id_stats
-    {
-      num_players: 0,
-      corp: {
-        ids: {},
-        factions: {}
-      },
-      runner: {
-        ids: {},
-        factions: {}
-      }
-    }
-  end
-
-  def build_id_stats(id, is_cut: false)
-    results = default_id_stats
-
-    return results unless show_identities?
-
-    sql = build_id_stats_sql(id, is_cut:)
-    ActiveRecord::Base.connection.exec_query(sql).each do |row|
-      side = row['side'] == Pairing.sides[:player1_is_corp] ? :corp : :runner
-
-      # We only need to use 1 side to get the total number of players
-      results[:num_players] += row['num_ids'] if side == :corp
-
-      # Only 1 row per id
-      results[side][:ids][row['id']] = { count: row['num_ids'], faction: row['faction'] }
-
-      # Multiple rows per faction so we need to sum them up
-      results[side][:factions][row['faction']] ||= 0
-      results[side][:factions][row['faction']] += row['num_ids']
-    end
-    results
-  end
-
-  def build_id_stats_sql(id, is_cut: false)
-    ids_where = if is_cut
-                  'p.tournament_id = ? AND p.id IN (SELECT player_id FROM registrations WHERE stage_id IN (' \
-                    'SELECT MAX(id) FROM stages WHERE tournament_id = ?))'
-                else
-                  'p.tournament_id = ?'
-                end
-
-    sql = <<~SQL.squish
-      WITH corp_ids AS (
-        SELECT
-          1 AS side,
-          COALESCE(corp_ids.name, 'Unspecified') as id,
-          COALESCE(corp_ids.faction, 'unspecified') AS faction
-        FROM
-          players AS p
-          LEFT JOIN identities AS corp_ids
-            ON p.corp_identity_ref_id = corp_ids.id
-        WHERE #{ids_where}
-      ),
-      runner_ids AS (
-          SELECT
-            2 AS side,
-            COALESCE(runner_ids.name, 'Unspecified') as id,
-            COALESCE(runner_ids.faction, 'unspecified') AS faction
-          FROM
-            players AS p
-            LEFT JOIN identities AS runner_ids
-              ON p.runner_identity_ref_id = runner_ids.id
-          WHERE #{ids_where}
-      )
-      SELECT side, id, faction, COUNT(*) AS num_ids FROM corp_ids GROUP BY 1,2,3
-      UNION ALL
-      SELECT side, id, faction, COUNT(*) AS num_ids FROM runner_ids GROUP BY 1,2,3
-    SQL
-
-    if is_cut
-      ActiveRecord::Base.sanitize_sql([sql, id, id, id, id])
-    else
-      ActiveRecord::Base.sanitize_sql([sql, id, id])
-    end
   end
 end
