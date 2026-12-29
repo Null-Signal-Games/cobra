@@ -1,5 +1,5 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type { PairingsData, RoundData } from '#lib/api/betaTypes.ts';
+import type { PairingsData } from '#lib/api/betaTypes.ts';
 import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
 import { type Player, playerRequestObject, type PlayersData } from '#lib/model/Player.ts';
@@ -298,14 +298,6 @@ export class BetaApi {
 			`/beta/tournaments/${tournamentId}/stages/${stageId}`,
 			confirmationName,
 			'stage',
-			altFetch
-		);
-	}
-
-	// TODO(plural): Remove, now that the round edit page uses v1 data.
-	loadRound(tournamentId: number, roundId: number, altFetch = fetch): Promise<RoundData> {
-		return this.api.getOrThrow<RoundData>(
-			`/beta/tournaments/${tournamentId}/rounds/${roundId}/round_data`,
 			altFetch
 		);
 	}
