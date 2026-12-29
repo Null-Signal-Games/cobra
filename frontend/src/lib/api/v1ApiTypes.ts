@@ -73,6 +73,47 @@ export interface StageSideIdentityStatInfo {
 
 export type StageSideIdentityStatsResponse = ApiResponse<StageSideIdentityStatInfo>;
 
+export interface DeckInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		player_id: number;
+		user_id: number | null;
+		side_id: string;
+		name: string | null;
+		identity_title: string | null;
+		identity_nrdb_card_id: string | null;
+		identity_nrdb_printing_id: string | null;
+		faction_id: string | null;
+		min_deck_size: number | null;
+		max_influence: number | null;
+		nrdb_uuid: string | null;
+		created_at: string;
+		updated_at: string;
+	};
+}
+
+export interface DeckCardInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		player_id: number;
+		deck_id: number;
+		title: string;
+		quantity: number;
+		influence: number;
+		influence_cost: number;
+		card_type_id: string;
+		faction_id: string;
+		nrdb_card_id: string;
+		nrdb_printing_id: string | null;
+	};
+}
+
+export type DecksResponse = ApiResponse<DeckInfo, DeckCardInfo>;
+
 export interface Printing {
 	id: string;
 	type: string;

@@ -1,5 +1,5 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
+import type { NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
 import { type Player, playerRequestObject } from '#lib/model/Player.ts';
 import type { ScoreReport } from '#lib/model/ScoreReport.ts';
@@ -82,14 +82,6 @@ export class BetaApi {
 	setRegistrationStatus(tournamentId: number, open: boolean): Promise<boolean> {
 		const action = open ? 'open_registration' : 'close_registration';
 		return this.api.patchAction(`/beta/tournaments/${tournamentId}/${action}`);
-	}
-
-	loadDecks(tournamentId: number, playerId?: number, altFetch = fetch): Promise<Deck[]> {
-		const path =
-			playerId === undefined
-				? `/beta/tournaments/${tournamentId}/players/decks`
-				: `/beta/tournaments/${tournamentId}/players/${playerId}/decks`;
-		return this.api.getOrThrow<Deck[]>(path, altFetch);
 	}
 
 	loadNrdbDecks(tournamentId: number, playerId: number, altFetch = fetch): Promise<NrdbDeck[]> {

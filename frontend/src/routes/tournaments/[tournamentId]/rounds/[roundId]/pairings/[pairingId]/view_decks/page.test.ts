@@ -1,13 +1,13 @@
 import { isHttpError } from '@sveltejs/kit';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { betaApi } from '#lib/api/beta.ts';
+import { v1Api } from '#lib/api/v1.ts';
 import { Deck } from '#lib/model/Deck.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
 import { makePlayer, makeRound, makeSlimPairing, makeStage } from '#lib/testing/fixtures.ts';
 import { makeLoadEvent } from '#lib/testing/loaders.ts';
 import { load } from './+page.ts';
 
-vi.mock('#lib/api/beta.ts', () => ({ betaApi: { loadDecks: vi.fn() } }));
+vi.mock('#lib/api/v1.ts', () => ({ v1Api: { loadDecks: vi.fn() } }));
 
 describe('pairing view_decks load', () => {
 	const plural = makePlayer({ id: 1, name: 'plural' });
@@ -24,6 +24,7 @@ describe('pairing view_decks load', () => {
 			makeLoadEvent({
 				params: { tournamentId: '7', roundId: '31', pairingId },
 				parentData: {
+					user: null,
 					stages: [makeStage({ id: 1, name: 'Swiss' })],
 					roundsByStageId: new Map([
 						[1, [makeRound({ id: 31, stage_id: 1, number: 3 })]]
@@ -49,10 +50,12 @@ describe('pairing view_decks load', () => {
 
 	beforeEach(() => {
 		vi.resetAllMocks();
-		vi.mocked(betaApi.loadDecks).mockImplementation((_tournamentId, playerId) =>
+		vi.mocked(v1Api.loadDecks).mockImplementation((_tournamentId, options) =>
 			Promise.resolve([
-				deck(`${String(playerId)} corp`, 'corp'),
-				deck(`${String(playerId)} runner`, 'runner')
+				deck(
+					`${String(options?.playerId)} ${String(options?.sideId)}`,
+					options?.sideId ?? ''
+				)
 			])
 		);
 	});
@@ -75,7 +78,7 @@ describe('pairing view_decks load', () => {
 	it('loads no deck for a bye', async () => {
 		const result = await loadPairing({ side: 'player1_is_corp', player2_id: null });
 
-		expect(betaApi.loadDecks).toHaveBeenCalledOnce();
+		expect(v1Api.loadDecks).toHaveBeenCalledOnce();
 		expect(result).toMatchObject({ runnerPlayerDeck: { cards: [] } });
 	});
 

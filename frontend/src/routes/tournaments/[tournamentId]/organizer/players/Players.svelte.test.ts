@@ -63,8 +63,7 @@ vi.mock('#lib/api/beta.ts', () => ({
 		togglePlayerLock: vi.fn(() => Promise.resolve(true)),
 		reinstatePlayer: vi.fn(() => Promise.resolve(true)),
 		deletePlayer: vi.fn(() => Promise.resolve(true)),
-		savePlayer: vi.fn(() => true),
-		loadDecks: vi.fn(() => Promise.resolve([]))
+		savePlayer: vi.fn(() => true)
 	}
 }));
 
