@@ -1,5 +1,13 @@
 import type { Identity } from './Identity.ts';
 
+export interface StageSideIdentityStat {
+	stage_id: number;
+	side: 'corp' | 'runner';
+	identity: string;
+	faction: string;
+	num_players: number;
+}
+
 export interface IdStats {
 	identity: Identity;
 	count: number;

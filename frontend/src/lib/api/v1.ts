@@ -9,6 +9,7 @@ import {
 	type PlayersResponse,
 	type RoundsResponse,
 	type StageResponse,
+	type StageSideIdentityStatsResponse,
 	type TournamentResponse,
 	type TournamentsResponse,
 	type TournamentTypeInfo,
@@ -20,6 +21,7 @@ import { Player } from '#lib/model/Player.ts';
 import type { RoundTimer, SlimRound } from '#lib/model/Round.ts';
 import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
 import type { SlimStage } from '#lib/model/Stage.ts';
+import type { StageSideIdentityStat } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { v1Adapter } from '#lib/model/v1Adapter.ts';
 import { addError } from '#lib/utils/GlobalMessageState.svelte.ts';
@@ -229,6 +231,19 @@ export class V1Api {
 		);
 
 		return res.data?.data[0]?.attributes.table_count_warning ?? null;
+	}
+
+	// Returns nothing until the first round is paired (enforced by the backend).
+	async loadStageSideIdentityStats(
+		tournamentId: number,
+		altFetch = fetch
+	): Promise<StageSideIdentityStat[]> {
+		const res = await this.api.getOrThrow<StageSideIdentityStatsResponse>(
+			`/api/v1/public/tournaments/${tournamentId}/stage_side_identity_stats?sort=faction,identity`,
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return res.data.map((s) => v1Adapter.adaptStageSideIdentityStat(s));
 	}
 
 	// Returns rounds sorted by stage

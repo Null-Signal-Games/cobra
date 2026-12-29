@@ -324,6 +324,18 @@ describe('Stats Page Container', () => {
 		expect(elimRunnerTable?.textContent).toContain('2 (66.7%)');
 	});
 
+	it('renders only the elimination rounds when there is no Swiss stage', () => {
+		renderStatsPage({
+			stages: [mockElimStage],
+			rounds: [mockRounds[1]],
+			stats: mockStats,
+			cutStats: null
+		});
+
+		const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+		expect(headings).toEqual(['Elimination Rounds']);
+	});
+
 	it('renders Cut Conversion Rate faction and ID tables when cutStats is provided', () => {
 		const { container } = renderStatsPage({
 			stages: [mockSwissStage, mockElimStage],

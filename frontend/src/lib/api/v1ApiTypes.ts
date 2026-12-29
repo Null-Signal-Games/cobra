@@ -54,6 +54,25 @@ export interface StageInfo {
 
 export type StageResponse = ApiResponse<StageInfo, RoundInfo>;
 
+export interface StageSideIdentityStatInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		stage_id: number;
+		stage_number: number;
+		stage_format: string;
+		side: 'corp' | 'runner';
+		identity_id: number | null;
+		// identity and faction will never be null, returning Undefined and undefined respectively.
+		identity: string;
+		faction: string;
+		num_players: number;
+	};
+}
+
+export type StageSideIdentityStatsResponse = ApiResponse<StageSideIdentityStatInfo>;
+
 export interface Printing {
 	id: string;
 	type: string;

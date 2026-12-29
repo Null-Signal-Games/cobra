@@ -3,7 +3,6 @@ import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
 import { type Player, playerRequestObject } from '#lib/model/Player.ts';
 import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-import type { Stats, CutStats } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { addError, setErrors } from '#lib/utils/GlobalMessageState.svelte.ts';
 import { ValidationError } from '#lib/utils/errors.ts';
@@ -73,20 +72,6 @@ export class BetaApi {
 		return this.api.patchAction(`/beta/tournaments/${tournamentId}/players/${player.id}/drop`, {
 			player: playerRequestObject(player)
 		});
-	}
-
-	loadStats(tournamentId: number, altFetch = fetch): Promise<Stats> {
-		return this.api.getOrThrow<Stats>(
-			`/beta/tournaments/${tournamentId}/id_and_faction_data`,
-			altFetch
-		);
-	}
-
-	loadCutStats(tournamentId: number, altFetch = fetch): Promise<CutStats> {
-		return this.api.getOrThrow<CutStats>(
-			`/beta/tournaments/${tournamentId}/cut_conversion_rates`,
-			altFetch
-		);
 	}
 
 	setPlayerRegistrationStatus(tournamentId: number, locked: boolean): Promise<boolean> {
