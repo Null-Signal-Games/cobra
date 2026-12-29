@@ -15,7 +15,7 @@ The top-level `Dockerfile`, `docker-compose.yml`, and `docker-compose.deploy.yml
 | `location = /up` | `rails_upstream` (`rails:3000`) | Rails | Rails 8 built-in application healthcheck (`rails/health#show`) |
 | `location = /api/classic/csrf_token` | `rails_upstream` (`rails:3000`) | Rails | CSRF token for the Svelte frontend's mutating requests. Without it, POST/PATCH/DELETE requests to Rails fail with 422. |
 | `location /api/classic/tournaments/...` | `rails_upstream` (`rails:3000`) | Rails | Explicit literal routes for legacy JSON endpoints (`new_form`, `new_demo_form`, `create_demo`, `edit_form`, `standings_data`, `brackets`, `stages`). The config is spelled out to make cleanup easier as we migrate more pieces to the v1 JSON:API. |
-| `location /beta/tournaments/...` | `rails_upstream` (`rails:3000`) | Rails | Explicit literal routes for active beta endpoints (timer, stats, registration, players, decks, rounds, pairings) |
+| `location /beta/tournaments/...` | `rails_upstream` (`rails:3000`) | Rails | Explicit literal routes for active beta endpoints (timer, registration, players, NetrunnerDB decks, rounds, pairings) |
 | `location /_app/immutable/` | `node_upstream` (`svelte:3000`) | Svelte | Svelte compiled assets, with long cache. |
 | `location /_app/` | `node_upstream` (`svelte:3000`) | Svelte | General SvelteKit client bundles and asset manifests |
 | `location ~ ^/(favicon.*\|robots\.txt)$` | `node_upstream` (`svelte:3000`) | Svelte | Static favicon and crawler configuration |
