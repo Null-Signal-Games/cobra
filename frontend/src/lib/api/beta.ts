@@ -1,7 +1,7 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
 import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
-import { type Player, playerRequestObject, type PlayersData } from '#lib/model/Player.ts';
+import { type Player, playerRequestObject } from '#lib/model/Player.ts';
 import type { ScoreReport } from '#lib/model/ScoreReport.ts';
 import type { Stats, CutStats } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
@@ -85,13 +85,6 @@ export class BetaApi {
 	loadCutStats(tournamentId: number, altFetch = fetch): Promise<CutStats> {
 		return this.api.getOrThrow<CutStats>(
 			`/beta/tournaments/${tournamentId}/cut_conversion_rates`,
-			altFetch
-		);
-	}
-
-	loadPlayers(tournamentId: number, altFetch = fetch): Promise<PlayersData> {
-		return this.api.getOrThrow<PlayersData>(
-			`/beta/tournaments/${tournamentId}/players/players_data`,
 			altFetch
 		);
 	}

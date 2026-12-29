@@ -3,7 +3,7 @@ import { cleanup, getByLabelText, getByRole, render, screen } from '@testing-lib
 import userEvent from '@testing-library/user-event';
 import PlayersPage from './+page.svelte';
 import type { PageProps } from './$types';
-import { Player, type PlayersData } from '#lib/model/Player.ts';
+import { Player } from '#lib/model/Player.ts';
 import {
 	CutDeckVisibility,
 	deckVisibilityString,
@@ -34,13 +34,8 @@ vi.mock('$app/navigation', () => ({
 				params: { tournamentId: '1' },
 				data: {
 					tournamentData: { tournament: clonedTournament },
-					players: {
-						tournamentPolicies: {
-							update: true
-						},
-						activePlayers: [mockAlice, mockBob],
-						droppedPlayers: []
-					},
+					activePlayers: [mockAlice, mockBob],
+					droppedPlayers: [],
 					identities: MockIdentityNames
 				}
 			});
@@ -69,7 +64,6 @@ vi.mock('#lib/api/beta.ts', () => ({
 		reinstatePlayer: vi.fn(() => Promise.resolve(true)),
 		deletePlayer: vi.fn(() => Promise.resolve(true)),
 		savePlayer: vi.fn(() => true),
-		loadPlayers: vi.fn(),
 		loadDecks: vi.fn(() => Promise.resolve([]))
 	}
 }));
@@ -203,22 +197,15 @@ describe('Players', () => {
 			mockAlice = createMockAlice();
 			mockBob = createMockBob();
 
-			const playersData: PlayersData = $state({
-				tournamentPolicies: {
-					update: true
-				},
-				activePlayers: [mockAlice, mockBob],
-				droppedPlayers: []
-			});
-
 			const res = render(PlayersPage, {
 				props: {
 					params: { tournamentId: '1' },
 					data: {
 						tournamentData: { tournament: new Tournament(currentTournament) },
-						players: playersData,
+						activePlayers: [mockAlice, mockBob],
+						droppedPlayers: [],
 						identities: MockIdentityNames
-					} as PageProps['data']
+					} as unknown as PageProps['data']
 				}
 			});
 			rerenderFn = res.rerender;
@@ -486,22 +473,15 @@ describe('Players', () => {
 			const mockAlice = createMockAlice();
 			mockBob = createMockBob();
 
-			const playersData: PlayersData = $state({
-				tournamentPolicies: {
-					update: true
-				},
-				activePlayers: [mockAlice],
-				droppedPlayers: [mockBob]
-			});
-
 			render(PlayersPage, {
 				props: {
 					params: { tournamentId: '1' },
 					data: {
 						tournamentData: { tournament: new Tournament(currentTournament) },
-						players: playersData,
+						activePlayers: [mockAlice],
+						droppedPlayers: [mockBob],
 						identities: MockIdentityNames
-					} as PageProps['data']
+					} as unknown as PageProps['data']
 				}
 			});
 		});

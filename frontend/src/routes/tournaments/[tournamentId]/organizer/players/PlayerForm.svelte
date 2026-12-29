@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import type { IdentityNames } from '#lib/model/Identity.ts';
-	import type { Tournament, TournamentPolicies } from '#lib/model/Tournament.ts';
+	import type { Tournament } from '#lib/model/Tournament.ts';
 	import FontAwesomeIcon from '#lib/components/FontAwesomeIcon.svelte';
 	import ProgressButton from '#lib/components/ProgressButton.svelte';
 	import { Player } from '#lib/model/Player.ts';
@@ -12,7 +12,6 @@
 	let {
 		player,
 		tournament,
-		tournamentPolicies,
 		identityNames,
 		organizerView = false,
 		savedCallback,
@@ -21,7 +20,6 @@
 	}: {
 		player: Player;
 		tournament: Tournament;
-		tournamentPolicies: TournamentPolicies;
 		identityNames: IdentityNames;
 		organizerView?: boolean;
 		savedCallback?: (player: Player) => void;
@@ -163,34 +161,32 @@
 		</div>
 	{/if}
 
-	{#if tournamentPolicies.update}
-		<!-- First round bye -->
-		<div class="col-auto form-check form-check-inline">
-			<input
-				id="player_first_round_bye_{playerEdit.id}"
-				type="checkbox"
-				class="form-check-input"
-				bind:checked={playerEdit.first_round_bye}
-			/>
-			<label for="player_first_round_bye_{playerEdit.id}" class="form-check-label">
-				First round bye
-			</label>
-		</div>
+	<!-- First round bye -->
+	<div class="col-auto form-check form-check-inline">
+		<input
+			id="player_first_round_bye_{playerEdit.id}"
+			type="checkbox"
+			class="form-check-input"
+			bind:checked={playerEdit.first_round_bye}
+		/>
+		<label for="player_first_round_bye_{playerEdit.id}" class="form-check-label">
+			First round bye
+		</label>
+	</div>
 
-		<!-- Manual seed -->
-		{#if tournament.manual_seed}
-			<div class="col-auto form-inline">
-				<label for="player_seed_{playerEdit.id}">Manual Seed</label>
-				<input
-					id="player_seed_{playerEdit.id}"
-					type="number"
-					class="form-control ml-1"
-					style="width: 6em"
-					placeholder="Set seed"
-					bind:value={playerEdit.manual_seed}
-				/>
-			</div>
-		{/if}
+	<!-- Manual seed -->
+	{#if tournament.manual_seed}
+		<div class="col-auto form-inline">
+			<label for="player_seed_{playerEdit.id}">Manual Seed</label>
+			<input
+				id="player_seed_{playerEdit.id}"
+				type="number"
+				class="form-control ml-1"
+				style="width: 6em"
+				placeholder="Set seed"
+				bind:value={playerEdit.manual_seed}
+			/>
+		</div>
 	{/if}
 
 	<!-- Fixed table number -->
