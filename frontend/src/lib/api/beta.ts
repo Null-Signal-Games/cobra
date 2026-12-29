@@ -1,5 +1,4 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type { PairingsData } from '#lib/api/betaTypes.ts';
 import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
 import { type Player, playerRequestObject, type PlayersData } from '#lib/model/Player.ts';
@@ -74,13 +73,6 @@ export class BetaApi {
 		return this.api.patchAction(`/beta/tournaments/${tournamentId}/players/${player.id}/drop`, {
 			player: playerRequestObject(player)
 		});
-	}
-
-	loadPairings(tournamentId: number, altFetch = fetch): Promise<PairingsData> {
-		return this.api.getOrThrow<PairingsData>(
-			`/beta/tournaments/${tournamentId}/rounds/pairings_data`,
-			altFetch
-		);
 	}
 
 	loadStats(tournamentId: number, altFetch = fetch): Promise<Stats> {
