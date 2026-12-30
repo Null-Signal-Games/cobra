@@ -769,16 +769,14 @@ describe('V1Api', () => {
 		it("returns the signed-in user's NetrunnerDB decks", async () => {
 			const attributes = {
 				name: 'Rush',
-				cards: [{ nrdb_printing_id: '30075', quantity: 3 }],
-				created_at: '2026-01-01T10:00:00+00:00',
-				updated_at: '2026-01-02T10:00:00+00:00'
+				cards: [{ nrdb_printing_id: '30075', quantity: 3 }]
 			};
 			mockFetch.mockResolvedValueOnce(
 				Response.json({ data: [{ id: 'uuid-1', type: 'nrdb_printing_decks', attributes }] })
 			);
 
 			expect(await api.loadNrdbPrintingDecks(mockFetch)).toEqual([
-				{ id: 'uuid-1', name: attributes.name, cards: attributes.cards }
+				{ id: 'uuid-1', ...attributes }
 			]);
 			expect(getFetchCall().url).toBe(
 				'https://tournaments.nullsignal.games/api/v1/private/user/nrdb_printing_decks'

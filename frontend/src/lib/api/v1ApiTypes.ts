@@ -120,8 +120,6 @@ export interface NrdbPrintingDeckInfo {
 	attributes: {
 		name: string;
 		cards: { nrdb_printing_id: string; quantity: number }[];
-		created_at: string;
-		updated_at: string;
 	};
 }
 

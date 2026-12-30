@@ -28,9 +28,7 @@ RSpec.describe 'Private API NRDB printing decks' do
       expect(deck['attributes']).to eq(
         'name' => 'Rush',
         'cards' => [{ 'nrdb_printing_id' => '30077', 'quantity' => 1 },
-                    { 'nrdb_printing_id' => '30075', 'quantity' => 3 }],
-        'created_at' => '2026-01-01T10:00:00+00:00',
-        'updated_at' => '2026-01-02T10:00:00+00:00'
+                    { 'nrdb_printing_id' => '30075', 'quantity' => 3 }]
       )
     end
 
