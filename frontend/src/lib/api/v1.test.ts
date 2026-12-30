@@ -778,7 +778,7 @@ describe('V1Api', () => {
 			);
 
 			expect(await api.loadNrdbPrintingDecks(mockFetch)).toEqual([
-				{ id: 'uuid-1', ...attributes }
+				{ id: 'uuid-1', name: attributes.name, cards: attributes.cards }
 			]);
 			expect(getFetchCall().url).toBe(
 				'https://tournaments.nullsignal.games/api/v1/private/user/nrdb_printing_decks'

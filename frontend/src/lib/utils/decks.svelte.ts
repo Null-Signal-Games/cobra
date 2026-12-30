@@ -37,13 +37,10 @@ export function convertNrdbPrintingDeck(
 
 		cards.push({
 			id: 0,
-			deck_id: 0,
 			title: printing.attributes.title,
 			quantity: card.quantity,
 			influence: (printing.attributes.influence_cost ?? 0) * card.quantity,
 			nrdb_card_id: printing.attributes.card_id,
-			created_at: '',
-			updated_at: '',
 			nrdb_printing_id: card.nrdb_printing_id,
 			card_type_id: printing.attributes.card_type_id,
 			faction_id: printing.attributes.faction_id,
@@ -62,8 +59,6 @@ export function convertNrdbPrintingDeck(
 			max_influence: identity?.attributes.influence_limit ?? 0,
 			nrdb_uuid: nrdbDeck.id,
 			identity_nrdb_card_id: identity?.attributes.card_id ?? '',
-			created_at: nrdbDeck.created_at,
-			updated_at: nrdbDeck.updated_at,
 			identity_nrdb_printing_id: identityNrdbId,
 			user_id: 0,
 			faction_id: identity?.attributes.faction_id ?? '',
