@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { cleanup, getByLabelText, getByRole, render, screen } from '@testing-library/svelte';
 import Registration from './+page.svelte';
-import { Deck, type NrdbDeck } from '#lib/model/Deck.ts';
+import { Deck, type NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import { betaApi } from '#lib/api/beta.ts';
-import { convertNrdbDeck } from '#lib/utils/decks.svelte.ts';
+import { convertNrdbPrintingDeck } from '#lib/utils/decks.svelte.ts';
 import type { PageProps } from './$types';
 import {
 	MockPlayerBob,
@@ -55,7 +55,7 @@ const user = userEvent.setup();
 
 describe('Registration', () => {
 	async function renderRegistration(
-		decks: NrdbDeck[],
+		decks: NrdbPrintingDeck[],
 		selectedCorpDeckIndex?: number,
 		selectedRunnerDeckIndex?: number
 	) {
@@ -66,7 +66,7 @@ describe('Registration', () => {
 			data: MockPageData
 		};
 
-		const convertedDecks = decks.map((d) => convertNrdbDeck(d, MockPrintings));
+		const convertedDecks = decks.map((d) => convertNrdbPrintingDeck(d, MockPrintings));
 		MockPageData.nrdbDecks = Promise.resolve(convertedDecks);
 		MockPageData.originalCorpDeck =
 			selectedCorpDeckIndex !== undefined ? convertedDecks[0] : new Deck('corp');

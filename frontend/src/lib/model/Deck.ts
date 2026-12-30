@@ -47,22 +47,13 @@ export class Deck {
 	}
 }
 
-export interface NrdbCard {
+// A deck from the user's NetrunnerDB account. The id is its NetrunnerDB UUID.
+export interface NrdbPrintingDeck {
 	id: string;
-	count: number;
-	printing?: Printing;
-}
-
-export interface NrdbDeck {
-	id: number;
-	uuid: string;
-	date_creation: string;
-	date_update: string;
 	name: string;
-	description: string;
-	mwl_code: string;
-	tags: string;
-	cards: NrdbCard[];
+	cards: { nrdb_printing_id: string; quantity: number }[];
+	created_at: string;
+	updated_at: string;
 }
 
 export interface CardSearchOption {

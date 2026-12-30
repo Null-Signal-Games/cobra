@@ -1,4 +1,4 @@
-import type { Card, CardSearchOption, Deck, NrdbDeck } from '#lib/model/Deck.ts';
+import type { Card, CardSearchOption, Deck, NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import type { Printing, PrintingsResponse } from '#lib/api/v1ApiTypes.ts';
 import { quoteCsvValue } from './files.ts';
 import { addError } from './GlobalMessageState.svelte.ts';
@@ -16,32 +16,35 @@ export async function getPrintings(altFetch = fetch) {
 	return printings;
 }
 
-export function convertNrdbDeck(nrdbDeck: NrdbDeck, printings: Map<string, Printing>): Deck {
+export function convertNrdbPrintingDeck(
+	nrdbDeck: NrdbPrintingDeck,
+	printings: Map<string, Printing>
+): Deck {
 	let identityNrdbId = '';
 	let identity: Printing | null = null;
 	const cards: Card[] = [];
 	for (const card of nrdbDeck.cards) {
-		const printing = printings.get(card.id);
+		const printing = printings.get(card.nrdb_printing_id);
 		if (!printing) {
 			continue;
 		}
 
 		if (printing.attributes.card_type_id.endsWith('identity')) {
-			identityNrdbId = card.id;
+			identityNrdbId = card.nrdb_printing_id;
 			identity = printing;
 			continue;
 		}
 
 		cards.push({
 			id: 0,
-			deck_id: nrdbDeck.id,
+			deck_id: 0,
 			title: printing.attributes.title,
-			quantity: card.count,
-			influence: (printing.attributes.influence_cost ?? 0) * card.count,
+			quantity: card.quantity,
+			influence: (printing.attributes.influence_cost ?? 0) * card.quantity,
 			nrdb_card_id: printing.attributes.card_id,
 			created_at: '',
 			updated_at: '',
-			nrdb_printing_id: card.id,
+			nrdb_printing_id: card.nrdb_printing_id,
 			card_type_id: printing.attributes.card_type_id,
 			faction_id: printing.attributes.faction_id,
 			influence_cost: printing.attributes.influence_cost ?? 0
@@ -57,10 +60,10 @@ export function convertNrdbDeck(nrdbDeck: NrdbDeck, printings: Map<string, Print
 			identity_title: identity?.attributes.title ?? '',
 			min_deck_size: identity?.attributes.minimum_deck_size ?? 0,
 			max_influence: identity?.attributes.influence_limit ?? 0,
-			nrdb_uuid: nrdbDeck.uuid,
+			nrdb_uuid: nrdbDeck.id,
 			identity_nrdb_card_id: identity?.attributes.card_id ?? '',
-			created_at: nrdbDeck.date_creation,
-			updated_at: nrdbDeck.date_update,
+			created_at: nrdbDeck.created_at,
+			updated_at: nrdbDeck.updated_at,
 			identity_nrdb_printing_id: identityNrdbId,
 			user_id: 0,
 			faction_id: identity?.attributes.faction_id ?? '',
