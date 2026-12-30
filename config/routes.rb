@@ -36,6 +36,10 @@ Rails.application.routes.draw do
       namespace :private do
         get :user, to: 'users#show'
         get 'user/tournaments', to: 'user_tournaments#index'
+        get 'user/nrdb_printing_decks', to: 'user_nrdb_printing_decks#index'
+        # The id goes into the NRDB URL, so only accept a UUID.
+        get 'user/nrdb_printing_decks/:id', to: 'user_nrdb_printing_decks#show', as: :user_nrdb_printing_deck,
+                                            constraints: { id: /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/ }
       end
     end
   end
