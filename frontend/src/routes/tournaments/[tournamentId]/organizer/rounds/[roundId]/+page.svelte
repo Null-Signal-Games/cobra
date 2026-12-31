@@ -272,7 +272,7 @@
 		{#if data.unpairedPlayers.length}
 			<div class="unpaired-players">
 				{#each data.unpairedPlayers as player (player.id)}
-					<span class="badge badge-secondary" class:dropped={player.active === false}>
+					<span class={['badge badge-secondary', { dropped: player.active === false }]}>
 						{player.name}{#if player.active === false}&nbsp;(Dropped){/if}
 					</span>
 				{/each}

@@ -114,7 +114,7 @@
 		height={height - 4}
 	>
 		<div xmlns="http://www.w3.org/1999/xhtml" class="small content">
-			<div class="player-line d-flex" class:mb-1={$showIdentities}>
+			<div class={['player-line d-flex', {'mb-1': $showIdentities}]}>
 				<div
 					class="flex-fill pr-2 {!hasWinner(match)
 						? ''
@@ -153,7 +153,7 @@
 					{:else if match.player1_seed != null}
 						<span class="truncate placeholder-text">New {match.player1_seed} seed</span>
 					{:else if topPlayerName ?? topFallback}
-						<span class="truncate" class:placeholder-text={topPlayerName == null}>
+						<span class={['truncate', {'placeholder-text': topPlayerName == null}]}>
 							{topPlayerName ?? topFallback}
 						</span>
 					{:else}
@@ -200,7 +200,7 @@
 					{:else if match.player2_seed != null}
 						<span class="truncate placeholder-text">New {match.player2_seed} seed</span>
 					{:else if bottomPlayerName ?? bottomFallback}
-						<span class="truncate" class:placeholder-text={bottomPlayerName == null}>
+						<span class={['truncate', {'placeholder-text': bottomPlayerName == null}]}>
 							{bottomPlayerName ?? bottomFallback}
 						</span>
 					{:else}
