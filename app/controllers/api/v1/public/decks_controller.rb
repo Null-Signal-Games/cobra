@@ -35,8 +35,8 @@ module Api
           visible_decks(tournament)
         end
 
-        # Same rule as PlayerPolicy#decks?: the tournament organizer sees every deck and players always see
-        # their own. Anyone else sees the decks of players in a stage that shares decks with them.
+        # The tournament organizer sees every deck and players always see their own.
+        # Anyone else sees the decks of players in a stage that shares decks with them.
         def visible_decks(tournament)
           decks = Deck.where(tournament:)
           return decks if current_user.present? && tournament.user_id == current_user.id

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 # Beta::PlayersController, as called by the SvelteKit frontend (frontend/src/lib/api/beta.ts).
-# Decks (#decks) are covered separately in players_controller_decks_spec.rb.
 RSpec.describe 'Beta::PlayersController' do
   let(:tournament) { create(:tournament, self_registration: true) }
 

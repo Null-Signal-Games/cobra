@@ -121,21 +121,6 @@ module Beta
       head :ok
     end
 
-    def decks
-      authorize @tournament, :show?
-
-      if params[:id]
-        player = @tournament.players.find(params[:id])
-        authorize player
-        decks = player.decks
-      else
-        decks = @tournament.players.includes(decks: %i[cards player user]).sort_by(&:name).flat_map(&:decks)
-        decks = decks.select { |d| d.user_id == current_user&.id } unless current_user == @tournament.user
-      end
-
-      render json: decks.sort_by(&:side_id).map { |d| d.as_view(current_user) }
-    end
-
     def nrdb_decks
       authorize @tournament, :show?
 
