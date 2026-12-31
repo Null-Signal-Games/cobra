@@ -4,7 +4,7 @@ module Beta
   class PlayersController < ApplicationController # rubocop:disable Metrics/ClassLength,Style/Documentation
     before_action :set_tournament
     before_action :set_player,
-                  only: %i[update destroy lock_registration unlock_registration drop reinstate nrdb_decks]
+                  only: %i[update destroy lock_registration unlock_registration drop reinstate]
 
     def players_data
       authorize @tournament, :update?
@@ -119,38 +119,6 @@ module Beta
       @player.update(active: true)
 
       head :ok
-    end
-
-    def nrdb_decks
-      authorize @tournament, :show?
-
-      decks = []
-
-      unless current_user && [@player.user_id, @tournament.user_id].include?(current_user.id)
-        render json: decks, status: :unauthorized
-        return
-      end
-
-      begin
-        decks = Nrdb::Connection.new(current_user).decks.map do |deck|
-          {
-            id: deck[:id],
-            uuid: deck[:uuid],
-            date_creation: deck[:date_creation],
-            date_update: deck[:date_update],
-            name: deck[:name],
-            description: deck[:description],
-            mwl_code: deck[:mwl_code],
-            tags: deck[:tags],
-            cards: deck[:cards].map { |id, count| { id:, count: } }
-          }
-        end
-      rescue StandardError
-        render json: decks, status: :unprocessable_content
-        return
-      end
-
-      render json: decks
     end
 
     private
