@@ -10,6 +10,7 @@
 	import RegistrationCard from './RegistrationCard.svelte';
 	import Markdown from '@magidoc/plugin-svelte-marked';
 	import { qr } from '@svelte-put/qr/svg';
+    import { fromAction } from 'svelte/attachments';
 
 	let { data }: PageProps = $props();
 
@@ -171,13 +172,13 @@
 												class="d-inline-block bg-white p-3 rounded shadow-sm"
 											>
 												<svg
-													use:qr={{
+													{@attach fromAction(qr, () => ({
 														data: shortcodeUrl,
 														anchorInnerFill: 'black',
 														anchorOuterFill: 'black',
 														moduleFill: 'black',
 														margin: 0.25
-													}}
+													}))}
 													class="w-100 h-100"
 												/>
 											</div>
