@@ -367,13 +367,21 @@ describe('Stats Page Container', () => {
 		// Corp ID Cut Conversion table
 		const corpIdTable = container.querySelector('#cut-corp-id-table');
 		expect(corpIdTable).not.toBeNull();
-		expect(corpIdTable?.textContent).toMatch(/MirrorMorph: Endless Iteration\s*1\s*\/\s*1\s*\(100\.0%\)/);
-		expect(corpIdTable?.textContent).toMatch(/Editorial Division: Ad Nihilum\s*1\s*\/\s*2\s*\(50\.0%\)/);
+		expect(corpIdTable?.textContent).toMatch(
+			/MirrorMorph: Endless Iteration\s*1\s*\/\s*1\s*\(100\.0%\)/
+		);
+		expect(corpIdTable?.textContent).toMatch(
+			/Editorial Division: Ad Nihilum\s*1\s*\/\s*2\s*\(50\.0%\)/
+		);
 
 		// Runner ID Cut Conversion table
 		const runnerIdTable = container.querySelector('#cut-runner-id-table');
 		expect(runnerIdTable).not.toBeNull();
-		expect(runnerIdTable?.textContent).toMatch(/Esâ Afontov: Eco-Insurrectionist\s*2\s*\/\s*2\s*\(100\.0%\)/);
-		expect(runnerIdTable?.textContent).toMatch(/Barry “Baz” Wong: Tri-Maf Veteran\s*0\s*\/\s*2\s*\(0\.0%\)/);
+		expect(runnerIdTable?.textContent).toMatch(
+			/Esâ Afontov: Eco-Insurrectionist\s*2\s*\/\s*2\s*\(100\.0%\)/
+		);
+		expect(runnerIdTable?.textContent).toMatch(
+			/Barry “Baz” Wong: Tri-Maf Veteran\s*0\s*\/\s*2\s*\(0\.0%\)/
+		);
 	});
 });

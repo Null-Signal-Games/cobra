@@ -93,7 +93,7 @@
 		class="form-check-input"
 		bind:checked={tournamentEdit.assign_ids}
 	/>
-	<label for="assign_ids" class="form-check-label"> Assign random IDs for players? </label>
+	<label for="assign_ids" class="form-check-label">Assign random IDs for players?</label>
 </div>
 
 <ProgressButton
