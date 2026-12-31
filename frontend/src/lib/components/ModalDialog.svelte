@@ -30,13 +30,7 @@
 
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
-		return {
-			destroy() {
-				if (node.parentNode) {
-					node.parentNode.removeChild(node);
-				}
-			}
-		};
+		return () => node.remove();
 	}
 
 	export function close() {
@@ -44,7 +38,7 @@
 	}
 </script>
 
-<div {id} class="modal fade" role="dialog" tabindex="-1" use:portal>
+<div {id} class="modal fade" role="dialog" tabindex="-1" {@attach portal}>
 	<div class="modal-dialog modal-dialog-centered {className}" role="document">
 		<div class="modal-content">
 			<div class="modal-header">

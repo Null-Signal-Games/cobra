@@ -39,7 +39,8 @@
 	<p>
 		Deleting {entityType === 'stage' ? 'a stage' : 'a tournament'} is
 		<strong>permanent and cannot be undone.</strong>
-		All data associated with {entityType === 'stage' ? 'this stage' : 'the tournament'} will be lost.
+		All data associated with {entityType === 'stage' ? 'this stage' : 'the tournament'} will be
+		lost.
 	</p>
 	<p class="w-100">{instructionsText}</p>
 	<div class="d-flex flex-column align-items-center">

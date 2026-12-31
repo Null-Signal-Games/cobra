@@ -72,7 +72,10 @@
 		{pairing.table_label}
 
 		{#if tournament.allow_streaming_opt_out}
-			{#if playersById.get(pairing.player1_id)?.include_in_stream && playersById.get(pairing.player2_id)?.include_in_stream}
+			{#if
+				playersById.get(pairing.player1_id)?.include_in_stream &&
+				playersById.get(pairing.player2_id)?.include_in_stream
+			}
 				<span title="May be included in video coverage.">
 					<FontAwesomeIcon icon="video-camera" cssClass="text-success" />
 				</span>
@@ -146,11 +149,16 @@
 				{#if !pairing.reported}
 					{#if selfReports.length === 1}
 						<div class="badge badge-warning">Partial</div>
-					{:else if selfReports.length === 2 && !reportsMatch(selfReports[0], selfReports[1])}
+					{:else if
+						selfReports.length === 2 && !reportsMatch(selfReports[0], selfReports[1])
+					}
 						<div class="badge badge-warning">Mismatch</div>
 					{/if}
 				{/if}
-				{#if (selfReports.length > 0 && !isPreset(stage, selfReports[0])) || (selfReports.length > 1 && !isPreset(stage, selfReports[1]))}
+				{#if
+					(selfReports.length > 0 && !isPreset(stage, selfReports[0])) ||
+					(selfReports.length > 1 && !isPreset(stage, selfReports[1]))
+				}
 					<div class="badge badge-secondary">Custom</div>
 				{/if}
 			</div>

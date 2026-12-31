@@ -202,7 +202,7 @@
 						type="checkbox"
 						bind:checked={playerEdit.include_in_stream}
 					/>
-					<label for="include_in_stream"> Include my games in video coverage </label>
+					<label for="include_in_stream">Include my games in video coverage</label>
 				</div>
 			{/if}
 

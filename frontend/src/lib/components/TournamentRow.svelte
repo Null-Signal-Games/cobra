@@ -46,7 +46,8 @@
 					day: 'numeric',
 					year: 'numeric',
 					timeZone: 'UTC'
-				})} -
+				})}
+				-
 			{/if}
 			{tournament.attributes.active_player_count}
 			{new Intl.PluralRules(navigator.languages).select(

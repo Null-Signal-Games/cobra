@@ -59,9 +59,11 @@
 		{#each tournaments as tournament (tournament.id)}
 			<TournamentRow
 				{tournament}
-				tournamentTypeName={tournament.attributes.tournament_type_id
-					? tournamentTypes[tournament.attributes.tournament_type_id.toString()]
-					: undefined}
+				tournamentTypeName={
+					tournament.attributes.tournament_type_id
+						? tournamentTypes[tournament.attributes.tournament_type_id.toString()]
+						: undefined
+				}
 			/>
 		{/each}
 	{/if}

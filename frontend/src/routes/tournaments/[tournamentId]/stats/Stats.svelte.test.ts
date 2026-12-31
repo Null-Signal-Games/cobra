@@ -351,35 +351,37 @@ describe('Stats Page Container', () => {
 		// Corp Faction Cut Conversion table
 		const corpFactionTable = container.querySelector('#cut-corp-faction-table');
 		expect(corpFactionTable).not.toBeNull();
-		expect(corpFactionTable?.textContent).toContain('Haas-Bioroid');
-		expect(corpFactionTable?.textContent).toContain('2 / 2 (100.0%)');
-		expect(corpFactionTable?.textContent).toContain('NBN');
-		expect(corpFactionTable?.textContent).toContain('1 / 2 (50.0%)');
-		expect(corpFactionTable?.textContent).toContain('Jinteki');
-		expect(corpFactionTable?.textContent).toContain('0 / 1 (0.0%)');
+		console.log(corpFactionTable?.textContent);
+		// .textContent strips some formatting out so use optional whitespace matches to make these matches less brittle to formatting changes.
+		expect(corpFactionTable?.textContent).toMatch(/Haas-Bioroid\s*2\s*\/\s*2\s*\(100\.0%\)/s);
+		expect(corpFactionTable?.textContent).toMatch(/NBN\s*1\s*\/\s*2\s*\(50\.0%\)/s);
+		expect(corpFactionTable?.textContent).toMatch(/Jinteki\s*0\s*\/\s*1\s*\(0\.0%\)/s);
 
 		// Runner Faction Cut Conversion table
 		const runnerFactionTable = container.querySelector('#cut-runner-faction-table');
 		expect(runnerFactionTable).not.toBeNull();
-		expect(runnerFactionTable?.textContent).toContain('Anarch');
-		expect(runnerFactionTable?.textContent).toContain('2 / 2 (100.0%)');
-		expect(runnerFactionTable?.textContent).toContain('Criminal');
-		expect(runnerFactionTable?.textContent).toContain('0 / 2 (0.0%)');
+
+		expect(runnerFactionTable?.textContent).toMatch(/Anarch\s*2\s*\/\s*2\s*\(100\.0%\)/s);
+		expect(runnerFactionTable?.textContent).toMatch(/Criminal\s*0\s*\/\s*2\s*\(0\.0%\)/s);
 
 		// Corp ID Cut Conversion table
 		const corpIdTable = container.querySelector('#cut-corp-id-table');
 		expect(corpIdTable).not.toBeNull();
-		expect(corpIdTable?.textContent).toContain('MirrorMorph: Endless Iteration');
-		expect(corpIdTable?.textContent).toContain('1 / 1 (100.0%)');
-		expect(corpIdTable?.textContent).toContain('Editorial Division: Ad Nihilum');
-		expect(corpIdTable?.textContent).toContain('1 / 2 (50.0%)');
+		expect(corpIdTable?.textContent).toMatch(
+			/MirrorMorph: Endless Iteration\s*1\s*\/\s*1\s*\(100\.0%\)/
+		);
+		expect(corpIdTable?.textContent).toMatch(
+			/Editorial Division: Ad Nihilum\s*1\s*\/\s*2\s*\(50\.0%\)/
+		);
 
 		// Runner ID Cut Conversion table
 		const runnerIdTable = container.querySelector('#cut-runner-id-table');
 		expect(runnerIdTable).not.toBeNull();
-		expect(runnerIdTable?.textContent).toContain('Esâ Afontov: Eco-Insurrectionist');
-		expect(runnerIdTable?.textContent).toContain('2 / 2 (100.0%)');
-		expect(runnerIdTable?.textContent).toContain('Barry “Baz” Wong: Tri-Maf Veteran');
-		expect(runnerIdTable?.textContent).toContain('0 / 2 (0.0%)');
+		expect(runnerIdTable?.textContent).toMatch(
+			/Esâ Afontov: Eco-Insurrectionist\s*2\s*\/\s*2\s*\(100\.0%\)/
+		);
+		expect(runnerIdTable?.textContent).toMatch(
+			/Barry “Baz” Wong: Tri-Maf Veteran\s*0\s*\/\s*2\s*\(0\.0%\)/
+		);
 	});
 });

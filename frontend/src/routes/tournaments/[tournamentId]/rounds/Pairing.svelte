@@ -106,14 +106,8 @@
 				{reportScoreCallback}
 			/>
 		{:else if myReport}
-			Report: {selfReportDisplay(
-				stage,
-				player1Side,
-				player1,
-				player2,
-				myReport,
-				page.data.user?.id
-			)}
+			Report:
+			{selfReportDisplay(stage, player1Side, player1, player2, myReport, page.data.user?.id)}
 		{:else}
 			<ScoreDisplay {pairing} isSingleSided={stage.is_single_sided} />
 		{/if}

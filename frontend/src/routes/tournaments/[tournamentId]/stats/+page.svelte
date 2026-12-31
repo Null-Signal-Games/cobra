@@ -6,6 +6,7 @@
 	import Identity from '#lib/components/identity/Identity.svelte';
 	import Faction from '#lib/components/Faction.svelte';
 	import { getFaction } from '#lib/utils/factions.ts';
+	import { fromAction } from 'svelte/attachments';
 
 	let { data }: PageProps = $props();
 	let { stats, stages, rounds, cutStats } = $derived(data);
@@ -129,9 +130,7 @@
 									icon_if_missing="interrupt"
 								/>
 							</td>
-							<td>
-								{id.count} ({((id.count / num_players) * 100).toFixed(1)}%)
-							</td>
+							<td>{id.count} ({((id.count / num_players) * 100).toFixed(1)}%)</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -153,9 +152,8 @@
 								<Faction name={faction.name} />
 							</td>
 							<td>
-								{faction.numCutPlayers} / {faction.numSwissPlayers} ({faction.cutConversion.toFixed(
-									1
-								)}%)
+								{faction.numCutPlayers} /
+								{faction.numSwissPlayers} ({faction.cutConversion.toFixed(1)}%)
 							</td>
 						</tr>
 					{/each}
@@ -182,9 +180,8 @@
 								/>
 							</td>
 							<td>
-								{id.numCutPlayers} / {id.numSwissPlayers} ({id.cutConversion.toFixed(
-									1
-								)}%)
+								{id.numCutPlayers} /
+								{id.numSwissPlayers} ({id.cutConversion.toFixed(1)}%)
 							</td>
 						</tr>
 					{/each}
@@ -212,7 +209,10 @@
 											<td>
 												<div
 													id="swiss-corp-faction-chart"
-													use:pieChart={stats.swiss.corp.factions}
+													{@attach fromAction(
+														pieChart,
+														() => stats.swiss.corp.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -231,7 +231,10 @@
 											<td>
 												<div
 													id="swiss-runner-faction-chart"
-													use:pieChart={stats.swiss.runner.factions}
+													{@attach fromAction(
+														pieChart,
+														() => stats.swiss.runner.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -284,7 +287,10 @@
 											<td>
 												<div
 													id="elim-corp-faction-chart"
-													use:pieChart={stats.elim.corp.factions}
+													{@attach fromAction(
+														pieChart,
+														() => stats.elim.corp.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -303,7 +309,10 @@
 											<td>
 												<div
 													id="elim-runner-faction-chart"
-													use:pieChart={stats.elim.runner.factions}
+													{@attach fromAction(
+														pieChart,
+														() => stats.elim.runner.factions
+													)}
 												></div>
 											</td>
 										</tr>

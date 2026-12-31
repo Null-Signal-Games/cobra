@@ -173,7 +173,12 @@
 	<AdminReportOptions {stage} {pairing} reportScoreCallback={reportScore} />
 	<hr />
 
-	{#if changePlayerSideCallback && stage.is_single_sided && pairing.player1_id && pairing.player2_id}
+	{#if
+		changePlayerSideCallback &&
+		stage.is_single_sided &&
+		pairing.player1_id &&
+		pairing.player2_id
+	}
 		<h5>Change Player Sides</h5>
 		<div class="container">
 			<div class="row mb-2 align-items-center">

@@ -395,9 +395,9 @@
 	{#if editMode}
 		<table
 			class="table table-bordered table-striped"
-			aria-label={deck.details.side_id === 'corp'
-				? 'corp deck changes'
-				: 'runner deck changes'}
+			aria-label={
+				deck.details.side_id === 'corp' ? 'corp deck changes' : 'runner deck changes'
+			}
 		>
 			<thead class="thead-dark">
 				<tr>
@@ -434,7 +434,7 @@
 		</thead>
 		<tbody>
 			<tr>
-				<td> No deck selected </td>
+				<td>No deck selected</td>
 			</tr>
 		</tbody>
 	</table>

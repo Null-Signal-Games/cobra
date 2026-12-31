@@ -174,8 +174,8 @@
 		</div>
 
 		<div class="alert alert-danger dontprint">
-			<FontAwesomeIcon icon="exclamation-triangle" /> Deck legality is not yet checked. Please ensure
-			your decks are legal.
+			<FontAwesomeIcon icon="exclamation-triangle" /> Deck legality is not yet checked. Please
+			ensure your decks are legal.
 		</div>
 
 		<!-- Deck display -->
