@@ -221,9 +221,7 @@ export class V1Adapter {
 			faction_id: d.attributes.faction_id,
 			min_deck_size: d.attributes.min_deck_size,
 			max_influence: d.attributes.max_influence,
-			nrdb_uuid: d.attributes.nrdb_uuid,
-			created_at: d.attributes.created_at,
-			updated_at: d.attributes.updated_at
+			nrdb_uuid: d.attributes.nrdb_uuid
 		});
 		deck.cards = cards.map((c) => this.adaptDeckCard(c));
 		return deck;
@@ -238,7 +236,6 @@ export class V1Adapter {
 
 		return {
 			id: id,
-			deck_id: c.attributes.deck_id,
 			title: c.attributes.title,
 			quantity: c.attributes.quantity,
 			influence: c.attributes.influence,
@@ -246,9 +243,7 @@ export class V1Adapter {
 			card_type_id: c.attributes.card_type_id,
 			faction_id: c.attributes.faction_id,
 			nrdb_card_id: c.attributes.nrdb_card_id,
-			nrdb_printing_id: c.attributes.nrdb_printing_id,
-			created_at: '',
-			updated_at: ''
+			nrdb_printing_id: c.attributes.nrdb_printing_id
 		};
 	}
 
@@ -256,9 +251,7 @@ export class V1Adapter {
 		return {
 			id: d.id,
 			name: d.attributes.name,
-			cards: d.attributes.cards,
-			created_at: d.attributes.created_at,
-			updated_at: d.attributes.updated_at
+			cards: d.attributes.cards
 		};
 	}
 

@@ -148,13 +148,10 @@
 
 		deck.cards.splice(i, 1, {
 			id: deck.cards[i].id,
-			deck_id: deck.cards[i].deck_id,
 			title: printing.attributes.title,
 			quantity: deck.cards[i].quantity,
 			influence: (printing.attributes.influence_cost ?? 0) * deck.cards[i].quantity,
 			nrdb_card_id: printing.attributes.card_id,
-			created_at: '',
-			updated_at: '',
 			nrdb_printing_id: deck.cards[i].nrdb_printing_id,
 			card_type_id: printing.attributes.card_type_id,
 			faction_id: printing.attributes.faction_id,
@@ -172,13 +169,10 @@
 		if (!deck.cards.find((c) => c.nrdb_printing_id === selection.value.id)) {
 			deck.cards.push({
 				id: 0,
-				deck_id: deck.details.id,
 				title: selection.value.attributes.title,
 				quantity: 1,
 				influence: selection.value.attributes.influence_cost ?? 0,
 				nrdb_card_id: selection.value.attributes.card_id,
-				created_at: '',
-				updated_at: '',
 				nrdb_printing_id: selection.value.id,
 				card_type_id: selection.value.attributes.card_type_id,
 				faction_id: selection.value.attributes.faction_id,

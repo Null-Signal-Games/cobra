@@ -16,8 +16,6 @@ module Private
     attribute :id, :uuid, filterable: true
     attribute :name, :string
     attribute :cards, :array
-    attribute :created_at, :datetime
-    attribute :updated_at, :datetime
 
     filter :id, only: %i[eq] do
       eq { |decks, ids| decks.select { |deck| ids.include?(deck.id) } }

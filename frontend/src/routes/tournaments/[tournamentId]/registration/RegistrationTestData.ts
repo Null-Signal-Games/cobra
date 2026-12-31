@@ -51,8 +51,6 @@ export const MockPlayerBob: Player = {
 export const MockPlayerBobNrdbDecks: NrdbPrintingDeck[] = [
 	{
 		id: '11111111-1111-1111-1111-111111111111',
-		created_at: '2026-06-13T00:00:00+00:00',
-		updated_at: '2026-06-13T00:00:00+00:00',
 		name: "Bob's BANGUN",
 		cards: [
 			{ nrdb_printing_id: '35068', quantity: 1 },
@@ -61,8 +59,6 @@ export const MockPlayerBobNrdbDecks: NrdbPrintingDeck[] = [
 	},
 	{
 		id: '22222222-2222-2222-2222-222222222222',
-		created_at: '2026-06-13T00:00:00+00:00',
-		updated_at: '2026-06-13T00:00:00+00:00',
 		name: "Bob's Baz",
 		cards: [
 			{ nrdb_printing_id: '35012', quantity: 1 },

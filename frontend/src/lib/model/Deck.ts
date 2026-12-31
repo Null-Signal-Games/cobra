@@ -2,13 +2,10 @@ import type { Printing } from '#lib/api/v1ApiTypes.ts';
 
 export interface Card {
 	id: number;
-	deck_id: number;
 	title: string;
 	quantity: number;
 	influence: number;
 	nrdb_card_id: string;
-	created_at: string;
-	updated_at: string;
 	nrdb_printing_id: string | null;
 	card_type_id: string;
 	faction_id: string;
@@ -25,8 +22,6 @@ export class DeckDetails {
 	max_influence: number | null = null;
 	nrdb_uuid: string | null = null;
 	identity_nrdb_card_id: string | null = null;
-	created_at = '';
-	updated_at = '';
 	identity_nrdb_printing_id: string | null = null;
 	user_id: number | null = null;
 	faction_id: string | null = null;
@@ -52,8 +47,6 @@ export interface NrdbPrintingDeck {
 	id: string;
 	name: string;
 	cards: { nrdb_printing_id: string; quantity: number }[];
-	created_at: string;
-	updated_at: string;
 }
 
 export interface CardSearchOption {
@@ -62,14 +55,13 @@ export interface CardSearchOption {
 }
 
 export function cardRequestObject(card: Card) {
-	const { id, deck_id, created_at, updated_at, ...newCard } = card;
+	const { id, ...newCard } = card;
 
 	return newCard;
 }
 
 export function deckRequestObject(deck: Deck) {
-	const { id, user_id, player_id, player_name, created_at, updated_at, ...details } =
-		deck.details;
+	const { id, user_id, player_id, player_name, ...details } = deck.details;
 
 	return {
 		details,
