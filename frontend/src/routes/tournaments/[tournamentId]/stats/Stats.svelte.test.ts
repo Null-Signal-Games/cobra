@@ -351,7 +351,7 @@ describe('Stats Page Container', () => {
 		// Corp Faction Cut Conversion table
 		const corpFactionTable = container.querySelector('#cut-corp-faction-table');
 		expect(corpFactionTable).not.toBeNull();
-		console.log(corpFactionTable?.textContent);
+
 		// .textContent strips some formatting out so use optional whitespace matches to make these matches less brittle to formatting changes.
 		expect(corpFactionTable?.textContent).toMatch(/Haas-Bioroid\s*2\s*\/\s*2\s*\(100\.0%\)/s);
 		expect(corpFactionTable?.textContent).toMatch(/NBN\s*1\s*\/\s*2\s*\(50\.0%\)/s);
