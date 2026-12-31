@@ -1,0 +1,23 @@
+---
+http_interactions:
+  - request:
+      method: get
+      uri: https://netrunnerdb.com/api/2.0/private/decks
+      body:
+        encoding: US-ASCII
+        string: ''
+      headers:
+        Authorization:
+          - Bearer a_token
+    response:
+      status:
+        code: 401
+        message: Unauthorized
+      headers:
+        content-type:
+          - application/json
+      body:
+        encoding: UTF-8
+        string: '{"error":"invalid_grant","error_description":"The access token provided has expired."}'
+    recorded_at: Tue, 29 Dec 2026 12:00:00 GMT
+recorded_with: VCR 6.4.1
