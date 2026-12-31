@@ -700,4 +700,68 @@ describe('V1Api', () => {
 			});
 		});
 	});
+
+	describe('loadDecks', () => {
+		it('returns decks with their own cards', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [
+						{ id: '1', attributes: { player_id: 5, side_id: 'corp', name: 'Rush' } },
+						{ id: '2', attributes: { player_id: 5, side_id: 'runner' } },
+						{ id: '3', attributes: { player_id: 6, side_id: 'corp' } }
+					],
+					included: [
+						{ id: '10', attributes: { deck_id: 1, title: 'Hedge Fund', quantity: 3 } },
+						{ id: '11', attributes: { deck_id: 2, title: 'Sure Gamble' } },
+						{ id: '12', attributes: { deck_id: 1, title: 'Ice Wall' } }
+					]
+				})
+			);
+
+			const decks = await api.loadDecks(42, undefined, mockFetch);
+
+			expect(decks).toMatchObject([
+				{
+					details: { id: 1, player_id: 5, side_id: 'corp', name: 'Rush' },
+					cards: [
+						{ id: 10, title: 'Hedge Fund', quantity: 3 },
+						{ id: 12, title: 'Ice Wall' }
+					]
+				},
+				{ details: { id: 2 }, cards: [{ id: 11, title: 'Sure Gamble' }] },
+				{ details: { id: 3 }, cards: [] }
+			]);
+			const url = new URL(getFetchCall().url);
+			expect(url.pathname).toBe('/api/v1/public/tournaments/42/decks');
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				include: 'cards',
+				'page[size]': '1000',
+				sort: 'id'
+			});
+		});
+
+		it('filters by player and side', async () => {
+			mockFetch.mockResolvedValueOnce(Response.json({ data: [] }));
+
+			expect(await api.loadDecks(42, { playerId: 5, sideId: 'corp' }, mockFetch)).toEqual([]);
+			expect(Object.fromEntries(new URL(getFetchCall().url).searchParams)).toMatchObject({
+				'filter[player_id]': '5',
+				'filter[side_id]': 'corp'
+			});
+		});
+
+		it('follows the next links until every page is loaded', async () => {
+			const next = '/api/v1/public/tournaments/42/decks?page[number]=2';
+			mockFetch
+				.mockResolvedValueOnce(
+					Response.json({ data: [{ id: '1', attributes: {} }], links: { next } })
+				)
+				.mockResolvedValueOnce(Response.json({ data: [{ id: '2', attributes: {} }] }));
+
+			const decks = await api.loadDecks(42, undefined, mockFetch);
+
+			expect(decks.map((d) => d.details.id)).toEqual([1, 2]);
+			expect(getFetchCall(1).url).toBe(`https://tournaments.nullsignal.games${next}`);
+		});
+	});
 });

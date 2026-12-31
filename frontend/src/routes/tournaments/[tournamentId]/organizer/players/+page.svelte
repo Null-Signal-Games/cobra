@@ -11,6 +11,7 @@
 		SwissDeckVisibility
 	} from '#lib/model/Tournament.ts';
 	import { downloadBlob, quoteCsvValue } from '#lib/utils/files.ts';
+	import { loadTournamentDecks } from '#lib/utils/deckData.ts';
 	import { deckCsv } from '#lib/utils/decks.svelte.ts';
 	import { betaApi } from '#lib/api/beta.ts';
 
@@ -129,7 +130,10 @@
 	}
 
 	async function downloadDecksSpreadsheet() {
-		const decks = await betaApi.loadDecks(tournamentId);
+		const decks = await loadTournamentDecks(tournamentId, [
+			...data.activePlayers,
+			...data.droppedPlayers
+		]);
 		downloadBlob(
 			`Decks for ${tournament.name}.csv`,
 			new Blob([deckCsv(decks)], { type: 'text/csv' })

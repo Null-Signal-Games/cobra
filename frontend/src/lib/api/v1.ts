@@ -2,6 +2,7 @@ import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
 import {
 	DEFAULT_TIMER,
 	type CurrentUserResponse,
+	type DecksResponse,
 	type IdentitiesResponse,
 	type IdentityInfo,
 	type PairingsResponse,
@@ -15,8 +16,9 @@ import {
 	type TournamentTypeInfo,
 	type TournamentTypesResponse
 } from '#lib/api/v1ApiTypes.ts';
+import type { Deck } from '#lib/model/Deck.ts';
 import type { IdentityNames } from '#lib/model/Identity.ts';
-import type { SlimPairing } from '#lib/model/Pairing.ts';
+import type { Side, SlimPairing } from '#lib/model/Pairing.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { RoundTimer, SlimRound } from '#lib/model/Round.ts';
 import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
@@ -25,6 +27,7 @@ import type { StageSideIdentityStat } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { v1Adapter } from '#lib/model/v1Adapter.ts';
 import { addError } from '#lib/utils/GlobalMessageState.svelte.ts';
+import { groupBy } from '#lib/utils/groupBy.ts';
 
 const JSON_API_HEADERS = {
 	Accept: 'application/vnd.api+json'
@@ -299,6 +302,48 @@ export class V1Api {
 		}
 
 		return { pairings, selfReports };
+	}
+
+	// Loads every page of the decks the viewer can see, with their cards.
+	// Permissions and visibility are handled server-side.
+	async loadDecks(
+		tournamentId: number,
+		options?: { playerId?: number; sideId?: Side },
+		altFetch = fetch
+	): Promise<Deck[]> {
+		const params = new URLSearchParams({
+			include: 'cards',
+			'page[size]': '1000',
+			sort: 'id'
+		});
+
+		if (options?.playerId !== undefined) {
+			params.set('filter[player_id]', String(options.playerId));
+		}
+
+		if (options?.sideId !== undefined) {
+			params.set('filter[side_id]', options.sideId);
+		}
+
+		const decks: Deck[] = [];
+		let url: string | null | undefined =
+			`/api/v1/public/tournaments/${tournamentId}/decks?${params.toString()}`;
+
+		while (url) {
+			const res: DecksResponse = await this.api.getOrThrow<DecksResponse>(url, {
+				altFetch,
+				headers: JSON_API_HEADERS
+			});
+			const cardsByDeckId = groupBy(res.included ?? [], (c) => c.attributes.deck_id);
+			decks.push(
+				...res.data.map((d) =>
+					v1Adapter.adaptDeck(d, cardsByDeckId.get(Number(d.id)) ?? [])
+				)
+			);
+			url = res.links?.next;
+		}
+
+		return decks;
 	}
 }
 

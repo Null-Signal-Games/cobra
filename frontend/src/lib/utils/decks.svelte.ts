@@ -127,6 +127,7 @@ export function deckCsv(decks: Deck[]) {
 	return `\ufeff${headerCsv}\n\n${cardCsv}`;
 }
 
+// TODO(plural): Update sort to match default NRDB Deck sorting display or add multiple sorting options.
 export function sortCards(cards: Card[]) {
 	cards.sort((a, b) => {
 		if (a.card_type_id != b.card_type_id) {
