@@ -5,6 +5,7 @@ import {
 	type DecksResponse,
 	type IdentitiesResponse,
 	type IdentityInfo,
+	type NrdbPrintingDecksResponse,
 	type PairingsResponse,
 	type PlayerResponse,
 	type PlayersResponse,
@@ -16,7 +17,7 @@ import {
 	type TournamentTypeInfo,
 	type TournamentTypesResponse
 } from '#lib/api/v1ApiTypes.ts';
-import type { Deck } from '#lib/model/Deck.ts';
+import type { Deck, NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import type { IdentityNames } from '#lib/model/Identity.ts';
 import type { Side, SlimPairing } from '#lib/model/Pairing.ts';
 import { Player } from '#lib/model/Player.ts';
@@ -344,6 +345,16 @@ export class V1Api {
 		}
 
 		return decks;
+	}
+
+	// Loads the signed-in user's NetrunnerDB decks, most recently updated first.
+	async loadNrdbPrintingDecks(altFetch = fetch): Promise<NrdbPrintingDeck[]> {
+		const res = await this.api.getOrThrow<NrdbPrintingDecksResponse>(
+			'/api/v1/private/user/nrdb_printing_decks',
+			{ altFetch, headers: JSON_API_HEADERS }
+		);
+
+		return res.data.map((d) => v1Adapter.adaptNrdbPrintingDeck(d));
 	}
 }
 

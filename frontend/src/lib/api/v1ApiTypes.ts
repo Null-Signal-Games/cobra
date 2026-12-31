@@ -114,6 +114,19 @@ export interface DeckCardInfo {
 
 export type DecksResponse = ApiResponse<DeckInfo, DeckCardInfo>;
 
+export interface NrdbPrintingDeckInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		name: string;
+		cards: { nrdb_printing_id: string; quantity: number }[];
+		created_at: string;
+		updated_at: string;
+	};
+}
+
+export type NrdbPrintingDecksResponse = ApiResponse<NrdbPrintingDeckInfo>;
+
 export interface Printing {
 	id: string;
 	type: string;

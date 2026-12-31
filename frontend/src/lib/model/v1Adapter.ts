@@ -3,6 +3,7 @@ import {
 	type DeckCardInfo,
 	type DeckInfo,
 	type IdentityInfo,
+	type NrdbPrintingDeckInfo,
 	type PairingInfo,
 	type PlayerInfo,
 	type RoundInfo,
@@ -11,7 +12,7 @@ import {
 	type StageSideIdentityStatInfo,
 	type TournamentInfo
 } from '#lib/api/v1ApiTypes.ts';
-import { Deck, DeckDetails, type Card } from '#lib/model/Deck.ts';
+import { Deck, DeckDetails, type Card, type NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import type { IdentityName, IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { SlimRound } from '#lib/model/Round.ts';
@@ -248,6 +249,16 @@ export class V1Adapter {
 			nrdb_printing_id: c.attributes.nrdb_printing_id,
 			created_at: '',
 			updated_at: ''
+		};
+	}
+
+	adaptNrdbPrintingDeck(d: NrdbPrintingDeckInfo): NrdbPrintingDeck {
+		return {
+			id: d.id,
+			name: d.attributes.name,
+			cards: d.attributes.cards,
+			created_at: d.attributes.created_at,
+			updated_at: d.attributes.updated_at
 		};
 	}
 
