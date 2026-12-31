@@ -190,6 +190,32 @@ RSpec.describe 'Public API Pairings' do
       )
     end
 
+    it 'includes which side player 1 is on' do
+      expect(pairing_attributes['side']).to eq('player1_is_corp')
+
+      pairing.update!(side: :player1_is_runner)
+      expect(pairing_attributes['side']).to eq('player1_is_runner')
+    end
+
+    it 'has no scores until the pairing is reported' do
+      pairing.update!(score1: nil, score2: nil, score1_corp: nil, score1_runner: nil,
+                      score2_corp: nil, score2_runner: nil)
+
+      expect(pairing_attributes).to include('reported' => false, 'score1' => nil, 'score2' => nil)
+    end
+
+    it 'reports a bye as a 6-0 win' do
+      bye_tournament = create(:tournament, player_count: 1)
+      bye = bye_tournament.pair_new_round!.pairings.first
+
+      get "/api/v1/public/tournaments/#{bye_tournament.id}/pairings/#{bye.id}"
+
+      expect(jsonapi_body['data']['attributes']).to include(
+        'player1_id' => bye_tournament.players.first.id, 'player2_id' => nil,
+        'reported' => true, 'score1' => 6, 'score2' => 0
+      )
+    end
+
     it 'labels elimination tables as games' do
       stage.update!(format: :single_elim)
       expect(pairing_attributes['table_label']).to eq('Game 1')

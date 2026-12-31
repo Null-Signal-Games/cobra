@@ -42,11 +42,6 @@ import {
 	MockSelfReport2,
 	MockSelfReport1
 } from './RoundsTestData.ts';
-import type { TournamentPolicies } from '#lib/model/Tournament.ts';
-
-const MockPolicy: TournamentPolicies = {
-	update: false
-};
 
 const MockPageData: PageProps['data'] = {
 	user: null,
@@ -68,7 +63,6 @@ const MockPageData: PageProps['data'] = {
 		}
 	},
 	player: MockPlayerAlice,
-	policy: MockPolicy,
 	stages: [MockSwissStage],
 	playersById: new Map([MockPlayerAlice, MockPlayerBob].map((p) => [p.id, p])),
 	roundsByStageId: new Map([[MockSwissStage.id, [MockRound1]]]),
@@ -82,7 +76,6 @@ vi.mock('#lib/api/beta.ts', () => ({
 		completeRound: vi.fn(),
 		createStage: vi.fn(),
 		deletePairing: vi.fn(),
-		loadPairings: vi.fn(),
 		pairRound: vi.fn(),
 		reportScore: vi.fn(),
 		resetReports: vi.fn(),

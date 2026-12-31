@@ -1,4 +1,4 @@
-import type { NrdbDeck } from '#lib/model/Deck.ts';
+import type { NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import type { Player } from '#lib/model/Player.ts';
 import { Tournament } from '#lib/model/Tournament.ts';
 import type { Printing } from '#lib/api/v1ApiTypes.ts';
@@ -48,33 +48,21 @@ export const MockPlayerBob: Player = {
 	fixed_table_number: null
 };
 
-export const MockPlayerBobNrdbDecks: NrdbDeck[] = [
+export const MockPlayerBobNrdbDecks: NrdbPrintingDeck[] = [
 	{
-		id: 1,
-		uuid: '11111111-1111-1111-1111-111111111111',
-		date_creation: '2026-06-13T00:00:00+00:00',
-		date_update: '2026-06-13T00:00:00+00:00',
+		id: '11111111-1111-1111-1111-111111111111',
 		name: "Bob's BANGUN",
-		description: "Bob's Bangun deck",
-		mwl_code: '',
-		tags: '',
 		cards: [
-			{ id: '35068', count: 1 },
-			{ id: '30075', count: 3 }
+			{ nrdb_printing_id: '35068', quantity: 1 },
+			{ nrdb_printing_id: '30075', quantity: 3 }
 		]
 	},
 	{
-		id: 2,
-		uuid: '22222222-2222-2222-2222-222222222222',
-		date_creation: '2026-06-13T00:00:00+00:00',
-		date_update: '2026-06-13T00:00:00+00:00',
+		id: '22222222-2222-2222-2222-222222222222',
 		name: "Bob's Baz",
-		description: "Bob's Baz deck",
-		mwl_code: '',
-		tags: '',
 		cards: [
-			{ id: '35012', count: 1 },
-			{ id: '30030', count: 3 }
+			{ nrdb_printing_id: '35012', quantity: 1 },
+			{ nrdb_printing_id: '30030', quantity: 3 }
 		]
 	}
 ];

@@ -12,6 +12,7 @@
 	import { globalMessages } from '#lib/utils/GlobalMessageState.svelte.ts';
 
 	let { data, params }: PageProps = $props();
+	let isOrganizer = $derived(data.user?.id === data.tournamentData.tournament.user_id);
 
 	async function reportScoreCallback(
 		roundId: number,
@@ -67,7 +68,7 @@
 					>
 						<FontAwesomeIcon icon="question" /> FAQ
 					</button>
-					{#if data.policy.update}
+					{#if isOrganizer}
 						<a
 							href={resolve(`tournaments/${params.tournamentId}/organizer/rounds`)}
 							class="btn btn-primary float-right"

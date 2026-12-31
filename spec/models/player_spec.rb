@@ -60,6 +60,17 @@ RSpec.describe Player do
       expect(player.runner_identity).to be_nil
       expect(player.corp_identity).to be_nil
     end
+
+    it 'unlinks identities when they are cleared' do
+      corp = create(:id_ampere)
+      runner = create(:id_ari)
+      player.update!(corp_identity: corp.name, runner_identity: runner.name)
+      expect(player.reload).to have_attributes(corp_identity_ref: corp, runner_identity_ref: runner)
+
+      player.update!(corp_identity: '', runner_identity: '')
+
+      expect(player.reload).to have_attributes(corp_identity_ref: nil, runner_identity_ref: nil)
+    end
   end
 
   describe 'opponents' do

@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { betaApi } from '#lib/api/beta.ts';
 import { v1Api } from '#lib/api/v1.ts';
 import {
 	makeRound,
@@ -9,7 +8,6 @@ import {
 } from '#lib/testing/fixtures.ts';
 import { loadRoundsData } from './roundsData.ts';
 
-vi.mock('#lib/api/beta.ts', () => ({ betaApi: { loadPairings: vi.fn() } }));
 vi.mock('#lib/api/v1.ts', () => ({
 	v1Api: {
 		loadPlayers: vi.fn(),
@@ -21,14 +19,12 @@ vi.mock('#lib/api/v1.ts', () => ({
 
 describe('loadRoundsData', () => {
 	it('groups the tournament data by its parent, in playing order', async () => {
-		const policy = { update: true };
 		const stages = [makeStage({ id: 1 }), makeStage({ id: 2, number: 2 })];
 		const round = (id: number, stage_id: number, number: number) =>
 			makeRound({ id, stage_id, number });
 		const pairing = (id: number, round_id: number, table_number: number) =>
 			makeSlimPairing({ id, round_id, table_number });
 		const report = makeSlimSelfReport({ pairing_id: 101 });
-		vi.mocked(betaApi.loadPairings).mockResolvedValue({ policy, stages: [] });
 		vi.mocked(v1Api.loadPlayers).mockResolvedValue({
 			data: [{ id: '5', attributes: { name: 'plural' } }],
 			included: []
@@ -46,7 +42,6 @@ describe('loadRoundsData', () => {
 
 		const data = await loadRoundsData(42, vi.fn<typeof fetch>());
 
-		expect(data.policy).toEqual(policy);
 		expect(data.stages).toEqual(stages);
 		expect(data.playersById.get(5)?.name).toBe('plural');
 		expect(data.roundsByStageId.get(1)?.map((r) => r.id)).toEqual([11, 12]);

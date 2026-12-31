@@ -45,6 +45,33 @@ RSpec.describe Nrdb::Connection do
             .to eq(['Some Deck', 'A Perfect Deck', 'My Best Deck'])
         end
       end
+
+      it 'raises an error when NetrunnerDB rejects the request' do
+        VCR.use_cassette 'nrdb_decks/rejected' do
+          expect { connection.decks }.to raise_error(Nrdb::Connection::Error)
+        end
+      end
+    end
+
+    describe '#deck' do
+      it 'fetches one deck by UUID' do
+        VCR.use_cassette 'nrdb_decks/single_deck' do
+          expect(connection.deck('11111111-1111-4111-8111-111111111111'))
+            .to include('uuid' => '11111111-1111-4111-8111-111111111111', 'name' => 'My Best Deck')
+        end
+      end
+
+      it 'returns nil when the user has no such deck' do
+        VCR.use_cassette 'nrdb_decks/single_deck' do
+          expect(connection.deck('22222222-2222-4222-8222-222222222222')).to be_nil
+        end
+      end
+
+      it 'raises an error when NetrunnerDB rejects the request' do
+        VCR.use_cassette 'nrdb_decks/single_deck' do
+          expect { connection.deck('33333333-3333-4333-8333-333333333333') }.to raise_error(Nrdb::Connection::Error)
+        end
+      end
     end
   end
 

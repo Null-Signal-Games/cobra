@@ -22,6 +22,8 @@ Rails.application.routes.draw do
           resources :players, only: %i[index show]
           resources :rounds, only: %i[index show]
           resources :stages, only: %i[index show]
+          resources :stage_side_identity_stats, only: %i[index show]
+          resources :decks, only: %i[index show]
         end
         resources :tournament_types, only: %i[index show]
         resources :users, only: %i[show]
@@ -34,6 +36,10 @@ Rails.application.routes.draw do
       namespace :private do
         get :user, to: 'users#show'
         get 'user/tournaments', to: 'user_tournaments#index'
+        get 'user/nrdb_printing_decks', to: 'user_nrdb_printing_decks#index'
+        # The id goes into the NRDB URL, so only accept a UUID.
+        get 'user/nrdb_printing_decks/:id', to: 'user_nrdb_printing_decks#show', as: :user_nrdb_printing_deck,
+                                            constraints: { id: /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}/ }
       end
     end
   end
@@ -57,7 +63,6 @@ Rails.application.routes.draw do
       end
       resources :rounds, only: [] do
         get :brackets, on: :collection
-        get 'pairings_data(/:user_id)', on: :collection, action: 'pairings_data', as: :pairings_data
       end
       resources :stages, only: %i[update] do
         get :settings, on: :member
@@ -74,7 +79,6 @@ Rails.application.routes.draw do
         end
         patch :repair, on: :member
         patch :complete, on: :member
-        get :round_data, on: :member
         patch :update_timer, on: :member
         get :pairings_data, on: :collection
       end
@@ -84,9 +88,6 @@ Rails.application.routes.draw do
         patch :unlock_registration, on: :member
         patch :drop, on: :member
         patch :reinstate, on: :member
-        get :decks, on: :collection
-        get :decks, on: :member
-        get :nrdb_decks, on: :member
       end
       resources :stages, only: %i[create destroy]
       patch :open_registration, on: :member
@@ -94,8 +95,6 @@ Rails.application.routes.draw do
       patch :lock_player_registrations, on: :member
       patch :unlock_player_registrations, on: :member
       post :cut, on: :member
-      get :id_and_faction_data, on: :member
-      get :cut_conversion_rates, on: :member
     end
   end
 

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 # Beta::PlayersController, as called by the SvelteKit frontend (frontend/src/lib/api/beta.ts).
-# Decks (#decks) are covered separately in players_controller_decks_spec.rb.
 RSpec.describe 'Beta::PlayersController' do
   let(:tournament) { create(:tournament, self_registration: true) }
 
@@ -426,59 +425,6 @@ RSpec.describe 'Beta::PlayersController' do
       expect(response).to have_http_status(:ok)
       expect(json_body['activePlayers'].pluck('name')).to eq(%w[Alice bob carol])
       expect(json_body['droppedPlayers'].pluck('name')).to eq(['Dropped Dave'])
-    end
-  end
-
-  describe 'GET nrdb_decks' do
-    let(:player_user) { create(:user, nrdb_access_token: 'a_token') }
-    let!(:player) { create(:player, tournament:, user_id: player_user.id) }
-
-    def fetch_nrdb_decks
-      VCR.use_cassette('nrdb_decks/az_palantir_full_deck') do
-        json_get nrdb_decks_beta_tournament_player_path(tournament, player)
-      end
-    end
-
-    it "returns the player's NetrunnerDB decks to the player" do
-      sign_in player_user
-
-      fetch_nrdb_decks
-
-      expect(response).to have_http_status(:ok)
-      expect(json_body.pluck('name')).to eq(['The Palantir - 1st/Undefeated @ Silver Goblin Store Champs'])
-    end
-
-    it 'returns NetrunnerDB decks to the tournament organizer' do
-      sign_in tournament.user
-
-      fetch_nrdb_decks
-
-      expect(response).to have_http_status(:ok)
-    end
-
-    it 'is rejected for another player' do
-      sign_in create(:user)
-
-      fetch_nrdb_decks
-
-      expect(response).to have_http_status(:unauthorized)
-    end
-
-    it 'is rejected for a signed out user' do
-      sign_out
-
-      fetch_nrdb_decks
-
-      expect(response).to have_http_status(:unauthorized)
-    end
-
-    it 'returns unprocessable content when NetrunnerDB fails' do
-      allow(Nrdb::Connection).to receive(:new).and_raise(StandardError, 'NRDB down')
-      sign_in player_user
-
-      json_get nrdb_decks_beta_tournament_player_path(tournament, player)
-
-      expect(response).to have_http_status(:unprocessable_content)
     end
   end
 end

@@ -9,6 +9,8 @@
 
 	let { data }: PageProps = $props();
 	let { stats, stages, rounds, cutStats } = $derived(data);
+	let hasSwiss = $derived(stages.some((s) => !s.is_elimination));
+	let hasElim = $derived(stages.some((s) => s.is_elimination));
 
 	interface PieChartData {
 		series: number[];
@@ -192,77 +194,79 @@
 
 		<div>
 			{#if rounds.length > 0}
-				<h3>Swiss Rounds</h3>
+				{#if hasSwiss}
+					<h3>Swiss Rounds</h3>
 
-				{#if stats.swiss}
-					<!-- Swiss stage faction pie charts -->
-					<div class="row">
-						<div class="col-md-6">
-							<table class="table">
-								<thead>
-									<tr>
-										<th>Corp Factions</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<td>
-											<div
-												id="swiss-corp-faction-chart"
-												use:pieChart={stats.swiss.corp.factions}
-											></div>
-										</td>
-									</tr>
-								</tbody>
-							</table>
+					{#if stats.swiss}
+						<!-- Swiss stage faction pie charts -->
+						<div class="row">
+							<div class="col-md-6">
+								<table class="table">
+									<thead>
+										<tr>
+											<th>Corp Factions</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>
+												<div
+													id="swiss-corp-faction-chart"
+													use:pieChart={stats.swiss.corp.factions}
+												></div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<div class="col-md-6">
+								<table class="table">
+									<thead>
+										<tr>
+											<th>Runner Factions</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr>
+											<td>
+												<div
+													id="swiss-runner-faction-chart"
+													use:pieChart={stats.swiss.runner.factions}
+												></div>
+											</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
 						</div>
-						<div class="col-md-6">
-							<table class="table">
-								<thead>
-									<tr>
-										<th>Runner Factions</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<td>
-											<div
-												id="swiss-runner-faction-chart"
-												use:pieChart={stats.swiss.runner.factions}
-											></div>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</div>
-					</div>
 
-					<!-- Swiss stage ID tables -->
-					<div class="row mt-3 dontprint">
-						<div class="col-md-6">
-							{@render idTable(
-								'swiss-corp-table',
-								'Corp',
-								stats.swiss.corp.ids.toSorted(idTableComparator),
-								stats.swiss.num_players
-							)}
+						<!-- Swiss stage ID tables -->
+						<div class="row mt-3 dontprint">
+							<div class="col-md-6">
+								{@render idTable(
+									'swiss-corp-table',
+									'Corp',
+									stats.swiss.corp.ids.toSorted(idTableComparator),
+									stats.swiss.num_players
+								)}
+							</div>
+							<div class="col-md-6">
+								{@render idTable(
+									'swiss-runner-table',
+									'Runner',
+									stats.swiss.runner.ids.toSorted(idTableComparator),
+									stats.swiss.num_players
+								)}
+							</div>
 						</div>
-						<div class="col-md-6">
-							{@render idTable(
-								'swiss-runner-table',
-								'Runner',
-								stats.swiss.runner.ids.toSorted(idTableComparator),
-								stats.swiss.num_players
-							)}
+					{:else}
+						<div class="d-flex align-items-center m-2">
+							<div class="spinner-border m-auto"></div>
 						</div>
-					</div>
-				{:else}
-					<div class="d-flex align-items-center m-2">
-						<div class="spinner-border m-auto"></div>
-					</div>
+					{/if}
 				{/if}
 
-				{#if stages.length > 1}
+				{#if hasElim}
 					<h3>Elimination Rounds</h3>
 
 					{#if stats.elim}
@@ -372,7 +376,7 @@
 							)}
 						</div>
 					</div>
-				{:else}
+				{:else if !hasElim}
 					<h3>No elimination stage</h3>
 					<p>
 						If an elimination stage is played, cut conversion rate info will be

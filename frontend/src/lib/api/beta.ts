@@ -1,10 +1,7 @@
 import { api as defaultApi, type ApiBase } from '#lib/api/apiBase.ts';
-import type { PairingsData, RoundData } from '#lib/api/betaTypes.ts';
-import type { Deck, NrdbDeck } from '#lib/model/Deck.ts';
 import type { NewPairing } from '#lib/model/Pairing.ts';
-import { type Player, playerRequestObject, type PlayersData } from '#lib/model/Player.ts';
+import { type Player, playerRequestObject } from '#lib/model/Player.ts';
 import type { ScoreReport } from '#lib/model/ScoreReport.ts';
-import type { Stats, CutStats } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import { addError, setErrors } from '#lib/utils/GlobalMessageState.svelte.ts';
 import { ValidationError } from '#lib/utils/errors.ts';
@@ -76,34 +73,6 @@ export class BetaApi {
 		});
 	}
 
-	loadPairings(tournamentId: number, altFetch = fetch): Promise<PairingsData> {
-		return this.api.getOrThrow<PairingsData>(
-			`/beta/tournaments/${tournamentId}/rounds/pairings_data`,
-			altFetch
-		);
-	}
-
-	loadStats(tournamentId: number, altFetch = fetch): Promise<Stats> {
-		return this.api.getOrThrow<Stats>(
-			`/beta/tournaments/${tournamentId}/id_and_faction_data`,
-			altFetch
-		);
-	}
-
-	loadCutStats(tournamentId: number, altFetch = fetch): Promise<CutStats> {
-		return this.api.getOrThrow<CutStats>(
-			`/beta/tournaments/${tournamentId}/cut_conversion_rates`,
-			altFetch
-		);
-	}
-
-	loadPlayers(tournamentId: number, altFetch = fetch): Promise<PlayersData> {
-		return this.api.getOrThrow<PlayersData>(
-			`/beta/tournaments/${tournamentId}/players/players_data`,
-			altFetch
-		);
-	}
-
 	setPlayerRegistrationStatus(tournamentId: number, locked: boolean): Promise<boolean> {
 		const action = locked ? 'lock_player_registrations' : 'unlock_player_registrations';
 		return this.api.patchAction(`/beta/tournaments/${tournamentId}/${action}`);
@@ -112,21 +81,6 @@ export class BetaApi {
 	setRegistrationStatus(tournamentId: number, open: boolean): Promise<boolean> {
 		const action = open ? 'open_registration' : 'close_registration';
 		return this.api.patchAction(`/beta/tournaments/${tournamentId}/${action}`);
-	}
-
-	loadDecks(tournamentId: number, playerId?: number, altFetch = fetch): Promise<Deck[]> {
-		const path =
-			playerId === undefined
-				? `/beta/tournaments/${tournamentId}/players/decks`
-				: `/beta/tournaments/${tournamentId}/players/${playerId}/decks`;
-		return this.api.getOrThrow<Deck[]>(path, altFetch);
-	}
-
-	loadNrdbDecks(tournamentId: number, playerId: number, altFetch = fetch): Promise<NrdbDeck[]> {
-		return this.api.getOrThrow<NrdbDeck[]>(
-			`/beta/tournaments/${tournamentId}/players/${playerId}/nrdb_decks`,
-			altFetch
-		);
 	}
 
 	async saveTournament(tournament: Tournament): Promise<boolean> {
@@ -298,14 +252,6 @@ export class BetaApi {
 			`/beta/tournaments/${tournamentId}/stages/${stageId}`,
 			confirmationName,
 			'stage',
-			altFetch
-		);
-	}
-
-	// TODO(plural): Remove, now that the round edit page uses v1 data.
-	loadRound(tournamentId: number, roundId: number, altFetch = fetch): Promise<RoundData> {
-		return this.api.getOrThrow<RoundData>(
-			`/beta/tournaments/${tournamentId}/rounds/${roundId}/round_data`,
 			altFetch
 		);
 	}

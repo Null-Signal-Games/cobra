@@ -536,6 +536,35 @@ describe('V1Api', () => {
 		});
 	});
 
+	describe('loadTableCountWarning', () => {
+		it("returns the current stage's warning", async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '12', attributes: { table_count_warning: 'Not enough tables' } }]
+				})
+			);
+
+			expect(await api.loadTableCountWarning(42, mockFetch)).toBe('Not enough tables');
+			const url = new URL(getFetchCall().url);
+			expect(url.pathname).toBe('/api/v1/public/tournaments/42/stages');
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				sort: '-number',
+				'page[size]': '1',
+				'extra_fields[stages]': 'table_count_warning'
+			});
+		});
+
+		it.each([
+			['there is no warning', { data: [{ id: '12', attributes: {} }] }, 200],
+			['there are no stages', { data: [] }, 200],
+			['the request fails', { error: 'Oh no' }, 500]
+		])('returns null when %s', async (_, body, status) => {
+			mockFetch.mockResolvedValueOnce(Response.json(body, { status }));
+
+			expect(await api.loadTableCountWarning(42, mockFetch)).toBeNull();
+		});
+	});
+
 	describe('loadRounds', () => {
 		it('asks for the timer, which is not returned by default', async () => {
 			mockFetch.mockResolvedValueOnce(
@@ -566,6 +595,28 @@ describe('V1Api', () => {
 			const rounds = await api.loadRounds(42, mockFetch);
 
 			expect(rounds.map((r) => r.id)).toEqual([3, 2, 1]);
+		});
+	});
+
+	describe('loadStageSideIdentityStats', () => {
+		it('returns the stats the page needs, sorted by faction and identity', async () => {
+			const stat = {
+				stage_id: 11,
+				side: 'corp',
+				identity: 'A Teia: IP Recovery',
+				faction: 'jinteki',
+				num_players: 2
+			};
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '11:corp:5', attributes: { ...stat, tournament_id: 42 } }]
+				})
+			);
+
+			expect(await api.loadStageSideIdentityStats(42, mockFetch)).toEqual([stat]);
+			expect(getFetchCall().url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/stage_side_identity_stats?sort=faction,identity'
+			);
 		});
 	});
 
@@ -647,6 +698,102 @@ describe('V1Api', () => {
 				'filter[round_id]': '9',
 				'filter[user_id]': '3'
 			});
+		});
+	});
+
+	describe('loadDecks', () => {
+		it('returns decks with their own cards', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [
+						{ id: '1', attributes: { player_id: 5, side_id: 'corp', name: 'Rush' } },
+						{ id: '2', attributes: { player_id: 5, side_id: 'runner' } },
+						{ id: '3', attributes: { player_id: 6, side_id: 'corp' } }
+					],
+					included: [
+						{ id: '10', attributes: { deck_id: 1, title: 'Hedge Fund', quantity: 3 } },
+						{ id: '11', attributes: { deck_id: 2, title: 'Sure Gamble' } },
+						{ id: '12', attributes: { deck_id: 1, title: 'Ice Wall' } }
+					]
+				})
+			);
+
+			const decks = await api.loadDecks(42, undefined, mockFetch);
+
+			expect(decks).toMatchObject([
+				{
+					details: { id: 1, player_id: 5, side_id: 'corp', name: 'Rush' },
+					cards: [
+						{ id: 10, title: 'Hedge Fund', quantity: 3 },
+						{ id: 12, title: 'Ice Wall' }
+					]
+				},
+				{ details: { id: 2 }, cards: [{ id: 11, title: 'Sure Gamble' }] },
+				{ details: { id: 3 }, cards: [] }
+			]);
+			const url = new URL(getFetchCall().url);
+			expect(url.pathname).toBe('/api/v1/public/tournaments/42/decks');
+			expect(Object.fromEntries(url.searchParams)).toEqual({
+				include: 'cards',
+				'page[size]': '1000',
+				sort: 'id'
+			});
+		});
+
+		it('filters by player and side', async () => {
+			mockFetch.mockResolvedValueOnce(Response.json({ data: [] }));
+
+			expect(await api.loadDecks(42, { playerId: 5, sideId: 'corp' }, mockFetch)).toEqual([]);
+			expect(Object.fromEntries(new URL(getFetchCall().url).searchParams)).toMatchObject({
+				'filter[player_id]': '5',
+				'filter[side_id]': 'corp'
+			});
+		});
+
+		it('follows the next links until every page is loaded', async () => {
+			const next = '/api/v1/public/tournaments/42/decks?page[number]=2';
+			mockFetch
+				.mockResolvedValueOnce(
+					Response.json({ data: [{ id: '1', attributes: {} }], links: { next } })
+				)
+				.mockResolvedValueOnce(Response.json({ data: [{ id: '2', attributes: {} }] }));
+
+			const decks = await api.loadDecks(42, undefined, mockFetch);
+
+			expect(decks.map((d) => d.details.id)).toEqual([1, 2]);
+			expect(getFetchCall(1).url).toBe(`https://tournaments.nullsignal.games${next}`);
+		});
+	});
+
+	describe('loadNrdbPrintingDecks', () => {
+		it("returns the signed-in user's NetrunnerDB decks", async () => {
+			const attributes = {
+				name: 'Rush',
+				cards: [{ nrdb_printing_id: '30075', quantity: 3 }]
+			};
+			mockFetch.mockResolvedValueOnce(
+				Response.json({ data: [{ id: 'uuid-1', type: 'nrdb_printing_decks', attributes }] })
+			);
+
+			expect(await api.loadNrdbPrintingDecks(mockFetch)).toEqual([
+				{ id: 'uuid-1', ...attributes }
+			]);
+			expect(getFetchCall().url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/private/user/nrdb_printing_decks'
+			);
+		});
+
+		it('throws when NetrunnerDB is unavailable, so the page can offer to sign in again', async () => {
+			mockFetch.mockResolvedValueOnce(
+				Response.json(
+					{ errors: [{ detail: 'Could not load decks from NetrunnerDB.' }] },
+					{ status: 502 }
+				)
+			);
+
+			await expect(api.loadNrdbPrintingDecks(mockFetch)).rejects.toThrow(
+				'Could not load decks from NetrunnerDB.'
+			);
 		});
 	});
 });

@@ -3,18 +3,6 @@
 class RoundsController < ApplicationController # rubocop:disable Metrics/ClassLength,Style/Documentation
   before_action :set_tournament
 
-  def pairings_data
-    authorize @tournament, :show?
-
-    render json: {
-      policy: {
-        update: @tournament.user == current_user
-      },
-      stages: pairings_data_stages(params[:user_id]&.to_i),
-      warnings: ([@tournament.current_stage&.validate_table_count] if policy(@tournament).update?)
-    }
-  end
-
   def brackets
     authorize @tournament, :show?
 

@@ -48,10 +48,82 @@ export interface StageInfo {
 		is_single_sided: boolean;
 		is_elimination: boolean;
 		view_decks: boolean;
+		table_count_warning?: string | null;
 	};
 }
 
 export type StageResponse = ApiResponse<StageInfo, RoundInfo>;
+
+export interface StageSideIdentityStatInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		stage_id: number;
+		stage_number: number;
+		stage_format: string;
+		side: 'corp' | 'runner';
+		identity_id: number | null;
+		// identity and faction will never be null, returning Undefined and undefined respectively.
+		identity: string;
+		faction: string;
+		num_players: number;
+	};
+}
+
+export type StageSideIdentityStatsResponse = ApiResponse<StageSideIdentityStatInfo>;
+
+export interface DeckInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		player_id: number;
+		user_id: number | null;
+		side_id: string;
+		name: string | null;
+		identity_title: string | null;
+		identity_nrdb_card_id: string | null;
+		identity_nrdb_printing_id: string | null;
+		faction_id: string | null;
+		min_deck_size: number | null;
+		max_influence: number | null;
+		nrdb_uuid: string | null;
+		created_at: string;
+		updated_at: string;
+	};
+}
+
+export interface DeckCardInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		tournament_id: number;
+		player_id: number;
+		deck_id: number;
+		title: string;
+		quantity: number;
+		influence: number;
+		influence_cost: number;
+		card_type_id: string;
+		faction_id: string;
+		nrdb_card_id: string;
+		nrdb_printing_id: string | null;
+	};
+}
+
+export type DecksResponse = ApiResponse<DeckInfo, DeckCardInfo>;
+
+export interface NrdbPrintingDeckInfo {
+	id: string;
+	type?: string;
+	attributes: {
+		name: string;
+		cards: { nrdb_printing_id: string; quantity: number }[];
+	};
+}
+
+export type NrdbPrintingDecksResponse = ApiResponse<NrdbPrintingDeckInfo>;
 
 export interface Printing {
 	id: string;

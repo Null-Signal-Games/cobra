@@ -11,6 +11,7 @@
 		SwissDeckVisibility
 	} from '#lib/model/Tournament.ts';
 	import { downloadBlob, quoteCsvValue } from '#lib/utils/files.ts';
+	import { loadTournamentDecks } from '#lib/utils/deckData.ts';
 	import { deckCsv } from '#lib/utils/decks.svelte.ts';
 	import { betaApi } from '#lib/api/beta.ts';
 
@@ -18,7 +19,6 @@
 
 	let tournamentId: number = $derived(parseInt(params.tournamentId));
 
-	let players = $derived(data.players);
 	let tournament = $derived(data.tournamentData.tournament);
 	let identityNames = $derived(data.identities);
 	let newPlayer = $state(new Player());
@@ -130,7 +130,10 @@
 	}
 
 	async function downloadDecksSpreadsheet() {
-		const decks = await betaApi.loadDecks(tournamentId);
+		const decks = await loadTournamentDecks(tournamentId, [
+			...data.activePlayers,
+			...data.droppedPlayers
+		]);
 		downloadBlob(
 			`Decks for ${tournament.name}.csv`,
 			new Blob([deckCsv(decks)], { type: 'text/csv' })
@@ -140,7 +143,7 @@
 	function downloadStreamingSpreadsheet() {
 		const contents =
 			'Player,"Include in video coverage? (players were notified that in the cut it may not be possible to exclude them)"\n' +
-			players.activePlayers
+			data.activePlayers
 				.map(
 					(player) =>
 						`${quoteCsvValue(player.name)},${player.include_in_stream ? 'Yes' : 'No'}`
@@ -178,7 +181,6 @@
 				<PlayerForm
 					player={newPlayer}
 					{tournament}
-					tournamentPolicies={players.tournamentPolicies}
 					{identityNames}
 					organizerView={true}
 					savedCallback={newPlayerSavedCallback}
@@ -339,12 +341,11 @@
 			{/if}
 		</h3>
 		<ul class="list-group">
-			{#each players.activePlayers as player (player.id)}
+			{#each data.activePlayers as player (player.id)}
 				<li class="list-group-item">
 					<PlayerForm
 						{player}
 						{tournament}
-						tournamentPolicies={players.tournamentPolicies}
 						{identityNames}
 						organizerView={true}
 						savedCallback={() => refreshAll()}
@@ -356,11 +357,11 @@
 		</ul>
 
 		<!-- Dropped players -->
-		{#if players.droppedPlayers}
+		{#if data.droppedPlayers}
 			<h3 class="mt-4">Dropped Players</h3>
 			<table class="table table-striped">
 				<tbody>
-					{#each players.droppedPlayers as player (player.id)}
+					{#each data.droppedPlayers as player (player.id)}
 						<tr>
 							<td>
 								{player.name} ({player.corp_id.name}, {player.runner_id.name})

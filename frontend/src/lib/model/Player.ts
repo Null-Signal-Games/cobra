@@ -1,12 +1,5 @@
 import { deckRequestObject, type Deck } from './Deck.ts';
 import { Identity } from './Identity.ts';
-import type { TournamentPolicies } from './Tournament.ts';
-
-export interface PlayersData {
-	tournamentPolicies: TournamentPolicies;
-	activePlayers: Player[];
-	droppedPlayers: Player[];
-}
 
 export class Player {
 	id: number | null = 0;

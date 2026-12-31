@@ -1,17 +1,23 @@
 import {
 	DEFAULT_TIMER,
+	type DeckCardInfo,
+	type DeckInfo,
 	type IdentityInfo,
+	type NrdbPrintingDeckInfo,
 	type PairingInfo,
 	type PlayerInfo,
 	type RoundInfo,
 	type SelfReportInfo,
 	type StageInfo,
+	type StageSideIdentityStatInfo,
 	type TournamentInfo
 } from '#lib/api/v1ApiTypes.ts';
+import { Deck, DeckDetails, type Card, type NrdbPrintingDeck } from '#lib/model/Deck.ts';
 import type { IdentityName, IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { SlimRound } from '#lib/model/Round.ts';
 import type { SlimStage } from '#lib/model/Stage.ts';
+import type { StageSideIdentityStat } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
 import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
@@ -86,6 +92,16 @@ export class V1Adapter {
 			is_single_sided: s.attributes.is_single_sided,
 			is_elimination: s.attributes.is_elimination,
 			view_decks: s.attributes.view_decks
+		};
+	}
+
+	adaptStageSideIdentityStat(s: StageSideIdentityStatInfo): StageSideIdentityStat {
+		return {
+			stage_id: s.attributes.stage_id,
+			side: s.attributes.side,
+			identity: s.attributes.identity,
+			faction: s.attributes.faction,
+			num_players: s.attributes.num_players
 		};
 	}
 
@@ -182,6 +198,60 @@ export class V1Adapter {
 			score1_runner: r.attributes.score1_runner,
 			score2_runner: r.attributes.score2_runner,
 			intentional_draw: r.attributes.intentional_draw
+		};
+	}
+
+	adaptDeck(d: DeckInfo, cards: DeckCardInfo[]): Deck {
+		const id = Number.parseInt(d.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid deck id: ${d.id}`);
+		}
+
+		const deck = new Deck();
+		deck.details = new DeckDetails({
+			id: id,
+			player_id: d.attributes.player_id,
+			user_id: d.attributes.user_id,
+			side_id: d.attributes.side_id,
+			name: d.attributes.name,
+			identity_title: d.attributes.identity_title,
+			identity_nrdb_card_id: d.attributes.identity_nrdb_card_id,
+			identity_nrdb_printing_id: d.attributes.identity_nrdb_printing_id,
+			faction_id: d.attributes.faction_id,
+			min_deck_size: d.attributes.min_deck_size,
+			max_influence: d.attributes.max_influence,
+			nrdb_uuid: d.attributes.nrdb_uuid
+		});
+		deck.cards = cards.map((c) => this.adaptDeckCard(c));
+		return deck;
+	}
+
+	adaptDeckCard(c: DeckCardInfo): Card {
+		const id = Number.parseInt(c.id, 10);
+
+		if (Number.isNaN(id)) {
+			throw new Error(`Invalid deck card id: ${c.id}`);
+		}
+
+		return {
+			id: id,
+			title: c.attributes.title,
+			quantity: c.attributes.quantity,
+			influence: c.attributes.influence,
+			influence_cost: c.attributes.influence_cost,
+			card_type_id: c.attributes.card_type_id,
+			faction_id: c.attributes.faction_id,
+			nrdb_card_id: c.attributes.nrdb_card_id,
+			nrdb_printing_id: c.attributes.nrdb_printing_id
+		};
+	}
+
+	adaptNrdbPrintingDeck(d: NrdbPrintingDeckInfo): NrdbPrintingDeck {
+		return {
+			id: d.id,
+			name: d.attributes.name,
+			cards: d.attributes.cards
 		};
 	}
 

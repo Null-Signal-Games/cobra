@@ -141,27 +141,6 @@ RSpec.describe 'Beta::RoundsController' do
     end
   end
 
-  describe 'GET round_data' do
-    def organizer_only_request
-      json_get round_data_beta_tournament_round_path(tournament, round)
-    end
-
-    it_behaves_like 'a tournament organizer only endpoint'
-
-    it 'returns the round with its unpaired players' do
-      round
-      unpaired = create(:player, tournament:, name: 'Late Arrival')
-      sign_in tournament.user
-
-      organizer_only_request
-
-      expect(response).to have_http_status(:ok)
-      expect(json_body['round']['id']).to eq(round.id)
-      expect(json_body['round']['pairings'].size).to eq(2)
-      expect(json_body['round']['unpaired_players'].pluck('id')).to eq([unpaired.id])
-    end
-  end
-
   describe 'GET pairings_data' do
     def fetch_pairings_data
       json_get pairings_data_beta_tournament_rounds_path(tournament)
@@ -236,16 +215,6 @@ RSpec.describe 'Beta::RoundsController' do
         fetch_pairings_data
 
         expect(json_body['warnings']).to eq([])
-      end
-
-      it 'also warns the tournament organizer in round_data' do
-        tournament.current_stage.table_ranges.create!(first_table: 101, last_table: 106, tournament_id: tournament.id)
-        round = tournament.current_stage.pair_new_round!
-        sign_in tournament.user
-
-        json_get round_data_beta_tournament_round_path(tournament, round)
-
-        expect(json_body['warnings']).to contain_exactly(a_string_starting_with(warning))
       end
 
       it 'does not warn players' do

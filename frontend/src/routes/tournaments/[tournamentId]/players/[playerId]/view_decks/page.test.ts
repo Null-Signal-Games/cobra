@@ -1,16 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { betaApi } from '#lib/api/beta.ts';
 import { v1Api } from '#lib/api/v1.ts';
 import { Player } from '#lib/model/Player.ts';
 import { load } from './+page.ts';
 
-vi.mock('#lib/api/beta.ts', () => ({
-	betaApi: {
-		loadDecks: vi.fn()
-	}
-}));
 vi.mock('#lib/api/v1.ts', () => ({
 	v1Api: {
+		loadDecks: vi.fn(),
 		loadPlayer: vi.fn()
 	}
 }));
@@ -22,18 +17,20 @@ describe('view_decks load', () => {
 
 	it('loads the player from the public API. Viewers who are not the player or TO can see decks', async () => {
 		const player = new Player();
+		player.id = 60436;
 		player.name = 'plural';
 		vi.mocked(v1Api.loadPlayer).mockResolvedValue(player);
-		vi.mocked(betaApi.loadDecks).mockResolvedValue([]);
+		vi.mocked(v1Api.loadDecks).mockResolvedValue([]);
 		const fetch = vi.fn<typeof globalThis.fetch>();
 
 		const result = await load({
 			params: { tournamentId: '5132', playerId: '60436' },
-			fetch
+			fetch,
+			parent: () => Promise.resolve({ user: null })
 		} as never);
 
 		expect(v1Api.loadPlayer).toHaveBeenCalledWith(5132, 60436, fetch);
-		expect(betaApi.loadDecks).toHaveBeenCalledWith(5132, 60436, fetch);
+		expect(v1Api.loadDecks).toHaveBeenCalledExactlyOnceWith(5132, { playerId: 60436 }, fetch);
 		expect(result).toMatchObject({ playerName: 'plural' });
 	});
 });
