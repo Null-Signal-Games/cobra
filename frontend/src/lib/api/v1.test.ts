@@ -598,6 +598,28 @@ describe('V1Api', () => {
 		});
 	});
 
+	describe('loadStageSideIdentityStats', () => {
+		it('returns the stats the page needs, sorted by faction and identity', async () => {
+			const stat = {
+				stage_id: 11,
+				side: 'corp',
+				identity: 'A Teia: IP Recovery',
+				faction: 'jinteki',
+				num_players: 2
+			};
+			mockFetch.mockResolvedValueOnce(
+				Response.json({
+					data: [{ id: '11:corp:5', attributes: { ...stat, tournament_id: 42 } }]
+				})
+			);
+
+			expect(await api.loadStageSideIdentityStats(42, mockFetch)).toEqual([stat]);
+			expect(getFetchCall().url).toBe(
+				'https://tournaments.nullsignal.games/api/v1/public/tournaments/42/stage_side_identity_stats?sort=faction,identity'
+			);
+		});
+	});
+
 	describe('loadPairings', () => {
 		it('returns pairings and their self reports separately', async () => {
 			mockFetch.mockResolvedValueOnce(

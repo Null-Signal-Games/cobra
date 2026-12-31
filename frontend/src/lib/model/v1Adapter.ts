@@ -6,12 +6,14 @@ import {
 	type RoundInfo,
 	type SelfReportInfo,
 	type StageInfo,
+	type StageSideIdentityStatInfo,
 	type TournamentInfo
 } from '#lib/api/v1ApiTypes.ts';
 import type { IdentityName, IdentityNames } from '#lib/model/Identity.ts';
 import { Player } from '#lib/model/Player.ts';
 import type { SlimRound } from '#lib/model/Round.ts';
 import type { SlimStage } from '#lib/model/Stage.ts';
+import type { StageSideIdentityStat } from '#lib/model/Stats.ts';
 import type { Tournament } from '#lib/model/Tournament.ts';
 import type { SlimPairing } from '#lib/model/Pairing.ts';
 import type { SlimSelfReport } from '#lib/model/ScoreReport.ts';
@@ -86,6 +88,16 @@ export class V1Adapter {
 			is_single_sided: s.attributes.is_single_sided,
 			is_elimination: s.attributes.is_elimination,
 			view_decks: s.attributes.view_decks
+		};
+	}
+
+	adaptStageSideIdentityStat(s: StageSideIdentityStatInfo): StageSideIdentityStat {
+		return {
+			stage_id: s.attributes.stage_id,
+			side: s.attributes.side,
+			identity: s.attributes.identity,
+			faction: s.attributes.faction,
+			num_players: s.attributes.num_players
 		};
 	}
 
