@@ -6,7 +6,7 @@
 	import Identity from '#lib/components/identity/Identity.svelte';
 	import Faction from '#lib/components/Faction.svelte';
 	import { getFaction } from '#lib/utils/factions.ts';
-    import { fromAction } from 'svelte/attachments';
+	import { fromAction } from 'svelte/attachments';
 
 	let { data }: PageProps = $props();
 	let { stats, stages, rounds, cutStats } = $derived(data);
@@ -209,7 +209,10 @@
 											<td>
 												<div
 													id="swiss-corp-faction-chart"
-													{@attach fromAction(pieChart, () => stats.swiss.corp.factions)}
+													{@attach fromAction(
+														pieChart,
+														() => stats.swiss.corp.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -228,7 +231,10 @@
 											<td>
 												<div
 													id="swiss-runner-faction-chart"
-													{@attach fromAction(pieChart, () => stats.swiss.runner.factions)}
+													{@attach fromAction(
+														pieChart,
+														() => stats.swiss.runner.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -281,7 +287,10 @@
 											<td>
 												<div
 													id="elim-corp-faction-chart"
-													{@attach fromAction(pieChart, () => stats.elim.corp.factions)}
+													{@attach fromAction(
+														pieChart,
+														() => stats.elim.corp.factions
+													)}
 												></div>
 											</td>
 										</tr>
@@ -300,7 +309,10 @@
 											<td>
 												<div
 													id="elim-runner-faction-chart"
-													{@attach fromAction(pieChart, () => stats.elim.runner.factions)}
+													{@attach fromAction(
+														pieChart,
+														() => stats.elim.runner.factions
+													)}
 												></div>
 											</td>
 										</tr>

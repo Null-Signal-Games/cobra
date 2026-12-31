@@ -10,7 +10,7 @@
 	import RegistrationCard from './RegistrationCard.svelte';
 	import Markdown from '@magidoc/plugin-svelte-marked';
 	import { qr } from '@svelte-put/qr/svg';
-    import { fromAction } from 'svelte/attachments';
+	import { fromAction } from 'svelte/attachments';
 
 	let { data }: PageProps = $props();
 

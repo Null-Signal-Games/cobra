@@ -38,7 +38,7 @@
 	<li class="nav-item">
 		<a
 			href={resolve(`tournaments/${tournament.id}`)}
-			class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]'}]}
+			class={['nav-link', { active: page.route.id === '/tournaments/[tournamentId]' }]}
 		>
 			<FontAwesomeIcon icon="trophy" /> Tournament
 		</a>
@@ -48,7 +48,7 @@
 		<li class="nav-item">
 			<a
 				href={resolve(`tournaments/${tournament.id}/me`)}
-				class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]/me'}]}
+				class={['nav-link', { active: page.route.id === '/tournaments/[tournamentId]/me' }]}
 			>
 				<FontAwesomeIcon icon="user" /> Me
 			</a>
@@ -58,7 +58,10 @@
 		<li class="nav-item">
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/players`)}
-				class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]/organizer/players'}]}
+				class={[
+					'nav-link',
+					{ active: page.route.id === '/tournaments/[tournamentId]/organizer/players' }
+				]}
 			>
 				<FontAwesomeIcon icon="users" /> Players
 			</a>
@@ -71,13 +74,16 @@
 					? `tournaments/${tournament.id}/organizer/rounds`
 					: `tournaments/${tournament.id}/rounds`
 			)}
-			class={['nav-link',
-			{active:
-				(page.route.id as string) ===
-				(canEdit
-					? '/tournaments/[tournamentId]/organizer/rounds'
-					: '/tournaments/[tournamentId]/rounds')
-			}]}
+			class={[
+				'nav-link',
+				{
+					active:
+						(page.route.id as string) ===
+						(canEdit
+							? '/tournaments/[tournamentId]/organizer/rounds'
+							: '/tournaments/[tournamentId]/rounds')
+				}
+			]}
 		>
 			<FontAwesomeIcon icon="calendar-check-o" /> Pairings
 		</a>
@@ -85,7 +91,10 @@
 	<li class="nav-item">
 		<a
 			href={resolve(`tournaments/${tournament.id}/standings`)}
-			class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]/standings'}]}
+			class={[
+				'nav-link',
+				{ active: page.route.id === '/tournaments/[tournamentId]/standings' }
+			]}
 		>
 			<FontAwesomeIcon icon="list-ol" /> Standings
 		</a>
@@ -94,7 +103,10 @@
 		<li class="nav-item">
 			<a
 				href={resolve(`tournaments/${tournament.id}/bracket`)}
-				class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]/bracket'}]}
+				class={[
+					'nav-link',
+					{ active: page.route.id === '/tournaments/[tournamentId]/bracket' }
+				]}
 			>
 				<FontAwesomeIcon icon="sitemap" /> Bracket
 			</a>
@@ -103,7 +115,7 @@
 	<li class="nav-item">
 		<a
 			href={resolve(`tournaments/${tournament.id}/stats`)}
-			class={['nav-link', {active: page.route.id === '/tournaments/[tournamentId]/stats'}]}
+			class={['nav-link', { active: page.route.id === '/tournaments/[tournamentId]/stats' }]}
 		>
 			<FontAwesomeIcon icon="pie-chart" /> Stats
 		</a>
@@ -112,8 +124,10 @@
 		<li class="nav-item">
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/settings`)}
-				class={['nav-link', {active: (page.route.id as string) === '/tournaments/[tournamentId]/settings'}]}
-				
+				class={[
+					'nav-link',
+					{ active: (page.route.id as string) === '/tournaments/[tournamentId]/settings' }
+				]}
 			>
 				<FontAwesomeIcon icon="cog" /> Settings
 			</a>
@@ -123,7 +137,14 @@
 		<li class="nav-item">
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/danger_zone`)}
-				class={['nav-link', {active: (page.route.id as string) === '/tournaments/[tournamentId]/organizer/danger_zone'}]}
+				class={[
+					'nav-link',
+					{
+						active:
+							(page.route.id as string) ===
+							'/tournaments/[tournamentId]/organizer/danger_zone'
+					}
+				]}
 			>
 				<FontAwesomeIcon icon="trash" /> Danger Zone
 			</a>
