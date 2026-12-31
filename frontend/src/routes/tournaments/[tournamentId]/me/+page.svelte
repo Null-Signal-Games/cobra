@@ -31,9 +31,7 @@
 </script>
 
 {#snippet record(score: ScoreSummary)}
-	<h4 class="text-bold">
-		{score.wins} - {score.losses} - {score.ties}
-	</h4>
+	<h4 class="text-bold">{score.wins} - {score.losses} - {score.ties}</h4>
 {/snippet}
 
 {#snippet sideSummary(title: string, identity: IdentityType, score: ScoreSummary)}
@@ -85,9 +83,7 @@
 					onclick={() => (showPreviousRounds = !showPreviousRounds)}
 				>
 					<FontAwesomeIcon icon={showPreviousRounds ? 'chevron-down' : 'chevron-right'} />
-					<span class="ml-2">
-						{showPreviousRounds ? 'Hide' : 'Show'} previous rounds
-					</span>
+					<span class="ml-2">{showPreviousRounds ? 'Hide' : 'Show'} previous rounds</span>
 				</button>
 			{/if}
 
@@ -117,7 +113,11 @@
 							{@const player1Side = sideOf(pairing, pairing.player1_id)}
 							{@const result = resultFor(pairing, myId)}
 							{@const myReport = data.myReportsByPairingId.get(pairing.id)}
-							{#if stage && round && (showPreviousRounds || round.id === data.latestRoundId)}
+							{#if
+								stage &&
+								round &&
+								(showPreviousRounds || round.id === data.latestRoundId)
+							}
 								<tr>
 									<td>{stage.is_elimination ? 'Cut ' : ''}{round.number}</td>
 									<td>{isBye(pairing) ? '' : pairing.table_number}</td>
@@ -180,7 +180,8 @@
 												/>
 											{/if}
 											{#if myReport}
-												Report: {selfReportDisplay(
+												Report:
+												{selfReportDisplay(
 													stage,
 													player1Side,
 													player1,

@@ -61,8 +61,9 @@
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/players`)}
 				class="nav-link"
-				class:active={(page.route.id as string) ===
-					'/tournaments/[tournamentId]/organizer/players'}
+				class:active={
+					(page.route.id as string) === '/tournaments/[tournamentId]/organizer/players'
+				}
 			>
 				<FontAwesomeIcon icon="users" /> Players
 			</a>
@@ -76,10 +77,12 @@
 					: `tournaments/${tournament.id}/rounds`
 			)}
 			class="nav-link"
-			class:active={(page.route.id as string) ===
+			class:active={
+				(page.route.id as string) ===
 				(canEdit
 					? '/tournaments/[tournamentId]/organizer/rounds'
-					: '/tournaments/[tournamentId]/rounds')}
+					: '/tournaments/[tournamentId]/rounds')
+			}
 		>
 			<FontAwesomeIcon icon="calendar-check-o" /> Pairings
 		</a>
@@ -118,8 +121,9 @@
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/settings`)}
 				class="nav-link"
-				class:active={(page.route.id as string) ===
-					'/tournaments/[tournamentId]/organizer/settings'}
+				class:active={
+					(page.route.id as string) === '/tournaments/[tournamentId]/organizer/settings'
+				}
 			>
 				<FontAwesomeIcon icon="cog" /> Settings
 			</a>
@@ -130,8 +134,10 @@
 			<a
 				href={resolve(`tournaments/${tournament.id}/organizer/danger_zone`)}
 				class="nav-link"
-				class:active={(page.route.id as string) ===
-					'/tournaments/[tournamentId]/organizer/danger_zone'}
+				class:active={
+					(page.route.id as string) ===
+					'/tournaments/[tournamentId]/organizer/danger_zone'
+				}
 			>
 				<FontAwesomeIcon icon="trash" /> Danger Zone
 			</a>

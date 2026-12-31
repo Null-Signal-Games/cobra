@@ -270,7 +270,8 @@
 							style="cursor: pointer"
 							onclick={() => setSwissDeckVisibility(SwissDeckVisibility.Open)}
 						>
-							<FontAwesomeIcon icon="eye" /> Make decks in swiss open, visible to participants
+							<FontAwesomeIcon icon="eye" /> Make decks in swiss open, visible to
+							participants
 						</button>
 						<button
 							class="dropdown-item {tournament.swiss_deck_visibility ===
@@ -302,7 +303,8 @@
 							style="cursor: pointer"
 							onclick={() => setCutDeckVisibility(CutDeckVisibility.Open)}
 						>
-							<FontAwesomeIcon icon="eye" /> Make decks in cut open, visible to participants
+							<FontAwesomeIcon icon="eye" /> Make decks in cut open, visible to
+							participants
 						</button>
 						<button
 							class="dropdown-item {tournament.cut_deck_visibility ===
@@ -312,7 +314,8 @@
 							style="cursor: pointer"
 							onclick={() => setCutDeckVisibility(CutDeckVisibility.Public)}
 						>
-							<FontAwesomeIcon icon="eye" /> Make decks in cut public, visible to anyone
+							<FontAwesomeIcon icon="eye" /> Make decks in cut public, visible to
+							anyone
 						</button>
 					</div>
 				</span>
@@ -363,9 +366,7 @@
 				<tbody>
 					{#each data.droppedPlayers as player (player.id)}
 						<tr>
-							<td>
-								{player.name} ({player.corp_id.name}, {player.runner_id.name})
-							</td>
+							<td>{player.name} ({player.corp_id.name}, {player.runner_id.name})</td>
 							<td>
 								<button
 									type="button"

@@ -30,9 +30,9 @@
 	<span style="margin-left: 1rem">Page {page}</span>
 </h3>
 
-<textarea readonly={true} style="width: 100%; min-height: 15rem; box-sizing: border-box;"
-	>{text}</textarea
->
+<textarea readonly={true} style="width: 100%; min-height: 15rem; box-sizing: border-box;">{
+	text
+}</textarea>
 
 {#if error}
 	<div class="alert alert-danger">{error}</div>

@@ -13,8 +13,8 @@
 
 {readablePairingScore(pairing, isSingleSided)}
 {#if pairing.intentional_draw}
-	<span class="badge badge-pill badge-secondary score-badge"> ID </span>
+	<span class="badge badge-pill badge-secondary score-badge">ID</span>
 {/if}
 {#if pairing.two_for_one}
-	<span class="badge badge-pill badge-secondary score-badge"> 2 for 1 </span>
+	<span class="badge badge-pill badge-secondary score-badge">2 for 1</span>
 {/if}

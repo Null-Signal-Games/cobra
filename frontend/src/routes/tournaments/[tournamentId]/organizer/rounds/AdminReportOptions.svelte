@@ -40,7 +40,12 @@
 	{#if showScorePresets}
 		<div class="form-row justify-content-center">
 			<div>
-				{#each scorePresets(stage, sideOf(pairing, pairing.player1_id)) as report (report.label)}
+				{#each
+					scorePresets(
+						stage,
+						sideOf(pairing, pairing.player1_id)
+					) as report (report.label)
+				}
 					<button
 						type="button"
 						class="btn btn-primary mr-1"

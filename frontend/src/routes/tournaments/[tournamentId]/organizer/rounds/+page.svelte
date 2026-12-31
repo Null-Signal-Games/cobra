@@ -276,7 +276,9 @@
 				>
 					<FontAwesomeIcon icon="lock" /> Close registration
 				</button>
-			{:else if data.tournamentData.tournament.self_registration && data.roundsByStageId.size === 0}
+			{:else if
+				data.tournamentData.tournament.self_registration && data.roundsByStageId.size === 0
+			}
 				<button
 					type="button"
 					class="btn btn-secondary"
@@ -310,9 +312,11 @@
 				{/if}
 			{/if}
 
-			{#if Array.from(data.roundsByStageId.values())
-				.flat()
-				.every((r) => r.completed)}
+			{#if
+				Array.from(data.roundsByStageId.values())
+					.flat()
+					.every((r) => r.completed)
+			}
 				<button type="button" class="btn btn-success" onclick={pairNewRound}>
 					<FontAwesomeIcon icon="plus" /> Pair new round!
 				</button>
@@ -348,9 +352,11 @@
 		</div>
 
 		<!-- Elimination stage controls -->
-		{#if data.stages.length === 1 && !data.stages[0].is_elimination && data.roundsByStageId
-				.get(data.stages[0].id)
-				?.every((r) => r.completed)}
+		{#if
+			data.stages.length === 1 &&
+			!data.stages[0].is_elimination &&
+			data.roundsByStageId.get(data.stages[0].id)?.every((r) => r.completed)
+		}
 			<h4>Cut to...</h4>
 			<table>
 				<tbody>

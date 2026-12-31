@@ -31,14 +31,14 @@
 						What is "Completing" a round?
 					</a>
 				</nav>
-				<a class="nav-link" href="#help_editround"> Something Went Wrong! </a>
-				<a class="nav-link" href="#help_standings"> Standings </a>
+				<a class="nav-link" href="#help_editround">Something Went Wrong!</a>
+				<a class="nav-link" href="#help_standings">Standings</a>
 				<a class="nav-link" href="#help_settings">Settings</a>
 				<nav class="nav nav-pills flex-column">
 					<a class="nav-link ml-3" href="#help_abr">
 						What is "Upload to Always Be Running?"
 					</a>
-					<a class="nav-link ml-3" href="#help_cut"> What is "Cut to Top X"? </a>
+					<a class="nav-link ml-3" href="#help_cut">What is "Cut to Top X"?</a>
 				</nav>
 			</nav>
 		</div>
@@ -54,8 +54,8 @@
 		<p>Click on "Sign in as TO" in the top bar to use NetrunnerDB to log in.</p>
 
 		<div class="alert alert-warning">
-			<FontAwesomeIcon icon="warning" /> Cobra uses NRDB to identify you but will not manipulate
-			your decks in any way.
+			<FontAwesomeIcon icon="warning" /> Cobra uses NRDB to identify you but will not
+			manipulate your decks in any way.
 		</div>
 
 		<hr class="my-4" />
@@ -74,8 +74,8 @@
 		</p>
 
 		<div class="alert alert-info">
-			<FontAwesomeIcon icon="qrcode" /> A printable QR code is available, to let players quickly
-			read the tournament's short URL.
+			<FontAwesomeIcon icon="qrcode" /> A printable QR code is available, to let players
+			quickly read the tournament's short URL.
 		</div>
 
 		<hr class="my-4" />
@@ -88,8 +88,8 @@
 		</p>
 
 		<div class="alert alert-info">
-			<FontAwesomeIcon icon="magic" /> The identity fields will auto-complete. If you fill these
-			correctly, the data will transfer correctly to Always Be Running.
+			<FontAwesomeIcon icon="magic" /> The identity fields will auto-complete. If you fill
+			these correctly, the data will transfer correctly to Always Be Running.
 		</div>
 
 		<p>
@@ -104,11 +104,11 @@
 		</p>
 
 		<div class="alert alert-danger">
-			<FontAwesomeIcon icon="warning" /> You can "Delete" players, but be careful! This will delete
-			them from the standings,
+			<FontAwesomeIcon icon="warning" /> You can "Delete" players, but be careful! This will
+			delete them from the standings,
 			<strong>AND ALSO DELETE ALL PAIRINGS THEY WERE INVOLVED IN.</strong>
-			Only use this feature for an incorrect registration. If you need to remove a player from future
-			pairings, "Drop" them instead.
+			Only use this feature for an incorrect registration. If you need to remove a player from
+			future pairings, "Drop" them instead.
 		</div>
 
 		<h4 id="help_otherplayers">Can players see other players when I register them?</h4>
@@ -147,8 +147,8 @@
 		<p>"Match slips" provides you with printable match slips you can cut out and distribute.</p>
 
 		<div class="alert alert-info">
-			<FontAwesomeIcon icon="magic" /> The "Collate" option will collate the slips so that you can
-			slice all the pages in one stack and they will already be sorted by table number.
+			<FontAwesomeIcon icon="magic" /> The "Collate" option will collate the slips so that you
+			can slice all the pages in one stack and they will already be sorted by table number.
 		</div>
 
 		<hr class="my-4" />
@@ -162,8 +162,8 @@
 		</p>
 
 		<div class="alert alert-warning">
-			<FontAwesomeIcon icon="frown-o" /> At this time, Cobra does not differentiate between Runner
-			splits and Corporation splits, or handle game-level results. Sorry.
+			<FontAwesomeIcon icon="frown-o" /> At this time, Cobra does not differentiate between
+			Runner splits and Corporation splits, or handle game-level results. Sorry.
 		</div>
 
 		<p>Once a result has been entered, you can edit it; don't forget to click "Save" again.</p>
@@ -176,14 +176,14 @@
 		</p>
 
 		<div class="alert alert-warning">
-			<FontAwesomeIcon icon="hand-stop-o" /> You will not be able to create a new round until the
-			previous round has been "Completed"
+			<FontAwesomeIcon icon="hand-stop-o" /> You will not be able to create a new round until
+			the previous round has been "Completed"
 		</div>
 
 		<div class="alert alert-danger">
-			<FontAwesomeIcon icon="warning" /> You can edit results from previous rounds at any time!
-			This will update the standings, but will not affect previous rounds' pairings. It will affect
-			any future pairings you create.
+			<FontAwesomeIcon icon="warning" /> You can edit results from previous rounds at any
+			time! This will update the standings, but will not affect previous rounds' pairings. It
+			will affect any future pairings you create.
 		</div>
 
 		<hr class="my-4" />
@@ -238,8 +238,8 @@
 		</p>
 
 		<div class="alert alert-info">
-			<FontAwesomeIcon icon="calendar" /> The homepage of the site will display all events taking
-			place today to make it easier for your players to find.
+			<FontAwesomeIcon icon="calendar" /> The homepage of the site will display all events
+			taking place today to make it easier for your players to find.
 		</div>
 		<p>
 			You can also amend how table numbers are assigned. By default, they are "random", which
@@ -254,8 +254,8 @@
 		</p>
 
 		<div class="alert alert-warning">
-			<FontAwesomeIcon icon="warning" /> Make sure to note down your tournament's shortcode before
-			marking it as "Private" or you won't be able to find it!
+			<FontAwesomeIcon icon="warning" /> Make sure to note down your tournament's shortcode
+			before marking it as "Private" or you won't be able to find it!
 		</div>
 
 		<h4 id="help_abr">What is "Upload to Always Be Running"?</h4>
@@ -270,8 +270,8 @@
 		</p>
 
 		<div class="alert alert-info">
-			<FontAwesomeIcon icon="upload" /> Choose the "Conclude with NRTM code" option when importing
-			Cobra tournaments into ABR; Cobra uses NRTM's upload process.
+			<FontAwesomeIcon icon="upload" /> Choose the "Conclude with NRTM code" option when
+			importing Cobra tournaments into ABR; Cobra uses NRTM's upload process.
 		</div>
 
 		<p>

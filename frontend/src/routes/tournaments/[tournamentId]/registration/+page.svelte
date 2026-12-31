@@ -134,7 +134,11 @@
 			</li>
 		</ul>
 		<ul class="list-group list-group-flush overflow-auto" style="height: 24em;">
-			{#each decks.filter((d) => d.details.side_id === (isCorp ? 'corp' : 'runner')) as deck (deck.details.nrdb_uuid)}
+			{#each
+				decks.filter(
+					(d) => d.details.side_id === (isCorp ? 'corp' : 'runner')
+				) as deck (deck.details.nrdb_uuid)
+			}
 				{@render deckListItem(deck, isCorp)}
 			{/each}
 		</ul>
@@ -236,17 +240,15 @@
 		</div>
 
 		<div class="alert alert-warning dontprint">
-			<FontAwesomeIcon icon="exclamation-triangle" /> Deck legality is not yet checked. Please ensure
-			your decks are legal.
+			<FontAwesomeIcon icon="exclamation-triangle" /> Deck legality is not yet checked. Please
+			ensure your decks are legal.
 		</div>
 
 		<!-- Deck selection -->
 		{#if !player.registration_locked}
 			<div class="alert alert-secondary dontprint">
-				Please select from your decks below. <a
-					href="https://netrunnerdb.com/en/decks"
-					target="_blank"
-				>
+				Please select from your decks below.
+				<a href="https://netrunnerdb.com/en/decks" target="_blank">
 					See your decks in NetrunnerDB
 				</a>. Refresh the page to reload from NetrunnerDB.
 			</div>

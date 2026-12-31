@@ -71,9 +71,11 @@
 			{#each tournamentsResponse.data as tournament (tournament.id)}
 				<TournamentRow
 					{tournament}
-					tournamentTypeName={tournament.attributes.tournament_type_id
-						? getTournamentTypeName(tournament.attributes.tournament_type_id)
-						: null}
+					tournamentTypeName={
+						tournament.attributes.tournament_type_id
+							? getTournamentTypeName(tournament.attributes.tournament_type_id)
+							: null
+					}
 				/>
 			{/each}
 		{/if}

@@ -240,7 +240,7 @@
 		class="form-check-input"
 		bind:checked={tournamentEdit.decklist_required}
 	/>
-	<label for="decklist_required" class="form-check-label"> Decklist required for event </label>
+	<label for="decklist_required" class="form-check-label">Decklist required for event</label>
 </div>
 
 <div class="form-group">
@@ -266,7 +266,10 @@
 
 <div class="form-group">
 	<label for="description">Event Description (Markdown format supported)</label>
-	<textarea id="description" class="form-control" bind:value={tournamentEdit.description}
+	<textarea
+		id="description"
+		class="form-control"
+		bind:value={tournamentEdit.description}
 	></textarea>
 	{#if errors.description}
 		<div class="invalid-feedback d-block">{errors.description}</div>
@@ -296,7 +299,8 @@
 	<textarea
 		id="additional_prizes_description"
 		class="form-control"
-		bind:value={tournamentEdit.additional_prizes_description}></textarea>
+		bind:value={tournamentEdit.additional_prizes_description}
+	></textarea>
 	{#if errors.additional_prizes_description}
 		<div class="invalid-feedback d-block">
 			{errors.additional_prizes_description}
@@ -321,7 +325,7 @@
 				class="form-check-input"
 				bind:checked={tournamentEdit.self_registration}
 			/>
-			<label for="self_registration" class="form-check-label"> Self-Registration </label>
+			<label for="self_registration" class="form-check-label">Self-Registration</label>
 			{@render helpTip(selfRegistrationHelp)}
 		</div>
 	</div>
@@ -333,7 +337,7 @@
 				class="form-check-input"
 				bind:checked={tournamentEdit.allow_self_reporting}
 			/>
-			<label for="allow_self_reporting" class="form-check-label"> Self Reporting </label>
+			<label for="allow_self_reporting" class="form-check-label">Self Reporting</label>
 			{@render helpTip(selfReportingHelp)}
 		</div>
 	</div>
@@ -361,7 +365,7 @@
 				class="form-check-input"
 				bind:checked={tournamentEdit.private}
 			/>
-			<label for="private" class="form-check-label"> Private Tournament </label>
+			<label for="private" class="form-check-label">Private Tournament</label>
 			{@render helpTip(privateTournamentHelp)}
 		</div>
 	</div>

@@ -110,7 +110,10 @@
 								</div>
 							{/if}
 
-							{#if (tournament.registration_starts ?? tournament.tournament_starts) && tournament.time_zone}
+							{#if
+								(tournament.registration_starts ?? tournament.tournament_starts) &&
+								tournament.time_zone
+							}
 								<div style="align-self: flex-end" aria-label="time zone">
 									{tournament.time_zone}
 								</div>
@@ -230,7 +233,8 @@
 						/>
 					{:else}
 						<div
-							class="card card-body alert alert-warning" /* User is not logged in and not registered */
+							class="card card-body alert alert-warning"
+							/* User is not logged in and not registered */
 						>
 							<h5 class="card-title">Register for this Event</h5>
 
@@ -285,7 +289,8 @@
 							{/if}
 							{#if tournament.deckbuilding_restriction_id}
 								<div>
-									Deckbuilding Restrictions: {tournament.deckbuilding_restriction_name}
+									Deckbuilding Restrictions:
+									{tournament.deckbuilding_restriction_name}
 								</div>
 							{/if}
 							{#if tournament.decklist_required}
@@ -294,7 +299,10 @@
 						</li>
 
 						<!-- Prizes -->
-						{#if tournament.official_prize_kit_id ?? tournament.additional_prizes_description}
+						{#if
+							tournament.official_prize_kit_id ??
+							tournament.additional_prizes_description
+						}
 							{#if tournament.official_prize_kit_id}
 								<li class="list-group-item">
 									<h5>Official Prize Kit</h5>

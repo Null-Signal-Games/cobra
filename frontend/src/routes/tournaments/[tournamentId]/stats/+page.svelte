@@ -129,9 +129,7 @@
 									icon_if_missing="interrupt"
 								/>
 							</td>
-							<td>
-								{id.count} ({((id.count / num_players) * 100).toFixed(1)}%)
-							</td>
+							<td>{id.count} ({((id.count / num_players) * 100).toFixed(1)}%)</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -153,9 +151,8 @@
 								<Faction name={faction.name} />
 							</td>
 							<td>
-								{faction.numCutPlayers} / {faction.numSwissPlayers} ({faction.cutConversion.toFixed(
-									1
-								)}%)
+								{faction.numCutPlayers} /
+								{faction.numSwissPlayers} ({faction.cutConversion.toFixed(1)}%)
 							</td>
 						</tr>
 					{/each}
@@ -182,9 +179,8 @@
 								/>
 							</td>
 							<td>
-								{id.numCutPlayers} / {id.numSwissPlayers} ({id.cutConversion.toFixed(
-									1
-								)}%)
+								{id.numCutPlayers} /
+								{id.numSwissPlayers} ({id.cutConversion.toFixed(1)}%)
 							</td>
 						</tr>
 					{/each}
