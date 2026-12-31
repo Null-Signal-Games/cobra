@@ -123,7 +123,7 @@
 							: 'loser'}"
 				>
 					{#if topPlayer}
-						{@const identity = getIdentity(topPlayer)}
+						{const identity = $derived(getIdentity(topPlayer))}
 						<div class="player-info">
 							{#if isSingleElim && topPlayer.seed != null}
 								<span class="seed-label">{topPlayer.seed}</span>
@@ -170,7 +170,7 @@
 							: 'loser'}"
 				>
 					{#if bottomPlayer}
-						{@const identity = getIdentity(bottomPlayer)}
+						{const identity = $derived(getIdentity(bottomPlayer))}
 						<div class="player-info">
 							{#if isSingleElim && bottomPlayer.seed != null}
 								<span class="seed-label">{bottomPlayer.seed}</span>

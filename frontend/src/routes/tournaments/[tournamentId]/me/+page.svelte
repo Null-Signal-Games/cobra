@@ -103,16 +103,20 @@
 					</thead>
 					<tbody>
 						{#each data.pairings as pairing (pairing.id)}
-							{@const stage = data.stagesById.get(pairing.stage_id)}
-							{@const round = data.roundsById.get(pairing.round_id)}
-							{@const player1 =
-								data.playersById.get(pairing.player1_id) ?? new Player()}
-							{@const player2 =
-								data.playersById.get(pairing.player2_id) ?? new Player()}
-							{@const opponent = pairing.player1_id === myId ? player2 : player1}
-							{@const player1Side = sideOf(pairing, pairing.player1_id)}
-							{@const result = resultFor(pairing, myId)}
-							{@const myReport = data.myReportsByPairingId.get(pairing.id)}
+							{const stage = $derived(data.stagesById.get(pairing.stage_id))}
+							{const round = $derived(data.roundsById.get(pairing.round_id))}
+							{const player1 = $derived(
+								data.playersById.get(pairing.player1_id) ?? new Player()
+							)}
+							{const player2 = $derived(
+								data.playersById.get(pairing.player2_id) ?? new Player()
+							)}
+							{const opponent = $derived(
+								pairing.player1_id === myId ? player2 : player1
+							)}
+							{const player1Side = $derived(sideOf(pairing, pairing.player1_id))}
+							{const result = $derived(resultFor(pairing, myId))}
+							{const myReport = $derived(data.myReportsByPairingId.get(pairing.id))}
 							{#if
 								stage &&
 								round &&
